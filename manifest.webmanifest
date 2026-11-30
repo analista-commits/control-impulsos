@@ -1,0 +1,8 @@
+{
+  "name": "Control de Impulsos · Andes Gourmet",
+  "short_name": "Impulsos AG",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1F4E8C",
+  "theme_color": "#1F4E8C"
+}

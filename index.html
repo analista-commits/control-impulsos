@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de Impulsos · Andes Gourmet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbzN6m5kR0deTMBcK9MIj9533jFipmC7iGiW8Tf3YnyFg2J6t_ZjvvNkJYtqC0B-Sm02WQ/exec";</script>
+<style>
+:root{--azul:#1F4E8C;--azul-claro:#D6E6FA;--amarillo:#F8DDA4;--amarillo-borde:#E9C77F;--verde:#0A8A0A;--verde-h:#087508;
+--borde:#D0D0D0;--gris:#F2F2F2;--txt:#1E1E1E;--txt2:#6B6B6B;--rojo:#A32D2D;--rojo-claro:#FCEBEB;--fondo:#F5F5F3}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--txt);background:var(--fondo);font-size:15px}
+.app{max-width:1100px;margin:18px auto;background:#fff;border:1px solid #E4E4E4;border-radius:14px;overflow:hidden}
+nav{display:flex;gap:4px;align-items:center;padding:8px 14px;border-bottom:1px solid #E4E4E4;overflow-x:auto}
+nav button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;color:#333;cursor:pointer;white-space:nowrap}
+nav button.activo{background:var(--azul-claro);color:var(--azul)}
+nav .marca{margin-left:auto;color:var(--txt2);font-size:12px;white-space:nowrap}
+.vista{display:none;padding:18px 22px 26px}.vista.activa{display:block}
+h1{font-size:21px;font-weight:600;margin:4px 0 14px}
+h2{font-size:15px;font-weight:600;color:var(--azul);margin:18px 0 10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px}
+.campo{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.campo>label{color:var(--txt2)}
+input,select,textarea{font:inherit;color:var(--txt);border:1px solid var(--borde);border-radius:7px;padding:8px 10px;width:100%;background:#fff;min-height:38px}
+input:focus,select:focus,textarea:focus{outline:2px solid #8DB4E8;outline-offset:0;border-color:#8DB4E8}
+.amarillo{background:var(--amarillo);border-color:var(--amarillo-borde)}
+.pista{font-size:12px;color:var(--txt2);margin:-4px 0 8px 140px}
+.lineas{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 28px;gap:6px 8px;align-items:center}
+.lineas .cab{font-size:13px;color:var(--txt2)}
+.sub{font-size:14px;padding-left:4px}.sub.mal{color:var(--rojo);font-size:12px}
+.quitar{border:0;background:none;color:#999;cursor:pointer;font-size:18px;padding:0}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #E4E4E4;margin-top:16px;padding-top:12px}
+.total b{font-size:16px}.total .monto{font-size:22px;font-weight:600}
+.panel{background:var(--gris);border-radius:10px;padding:12px 14px}
+.panel .k{color:var(--txt2);font-size:13px}.panel .v{font-size:26px;font-weight:600;line-height:1.3}.panel .alerta{color:var(--rojo);font-size:13px}
+.btn{display:block;width:100%;border:1px solid var(--borde);background:#fff;border-radius:9px;padding:10px;font:inherit;cursor:pointer;margin-top:12px;color:var(--txt)}
+.btn:hover{background:#FAFAFA}.btn:disabled{opacity:.6;cursor:wait}
+.btn.verde{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:600;padding:12px;font-size:16px}
+.btn.verde:hover{background:var(--verde-h)}
+.btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.peq{display:inline-block;width:auto;padding:6px 12px;margin:0;font-size:13px}
+.nota{font-size:12px;color:var(--txt2);margin-top:12px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--borde);background:#fff;border-radius:16px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.activo{background:var(--azul-claro);border-color:var(--azul-claro);color:var(--azul)}
+.dia{font-size:13px;color:var(--txt2);margin:14px 0 6px;font-weight:600}
+.tarjeta{border:1px solid #E1E1E1;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.tarjeta:hover{border-color:#B9B9B9}
+.tarjeta .t1{font-weight:600}.tarjeta .t2{color:var(--txt2);font-size:13px}
+.estado{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.e-Programado{background:#FAEEDA;color:#854F0B}.e-Vencido{background:var(--rojo-claro);color:var(--rojo)}
+.e-Realizado{background:#EAF3DE;color:#27500A}.e-Cancelado{background:#EEE;color:#555}.e-SinFecha{background:var(--rojo-claro);color:var(--rojo)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--txt2);font-weight:500;border-bottom:1px solid #E4E4E4;padding:6px}
+td{border-bottom:1px solid #F0F0F0;padding:7px 6px}td.n,th.n{text-align:right}
+.fila-dato{display:flex;gap:10px;align-items:center;border-bottom:1px solid #EFEFEF;padding:8px 0}
+.fila-dato .t2{color:var(--txt2);font-size:13px}.fila-dato .acc{margin-left:auto;display:flex;gap:6px}
+.inactivo{opacity:.55}
+.fondo-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto;z-index:10}
+.fondo-modal.abierto{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:18px 20px}
+.modal h3{margin:0 0 12px;font-size:18px}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.botones .btn{width:auto;flex:1;margin:0}
+.hist{font-size:12px;color:var(--txt2);margin-top:14px;border-top:1px solid #EEE;padding-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E1E1E;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20;max-width:90%;white-space:pre-line}
+.toast.mal{background:var(--rojo)}
+.vacio{color:var(--txt2);padding:20px 0}
+.seg{display:flex;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;font:inherit;font-size:13px;padding:7px;cursor:pointer}
+.seg button.on{background:var(--azul-claro);color:var(--azul)}
+.dsem{display:flex;gap:5px;flex-wrap:wrap}
+.dsem button{width:36px;height:34px;border:1px solid var(--borde);background:#fff;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+.dsem button.on{background:var(--azul-claro);color:var(--azul);border-color:#8DB4E8}
+.pill{display:inline-block;font-size:12px;padding:2px 7px;margin:0 4px 4px 0;border-radius:6px;background:var(--gris)}
+/* calendario */
+.cal-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cal-cab .mes{font-size:18px;font-weight:600;min-width:170px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #E4E4E4;border-left:1px solid #E4E4E4}
+.cal .ds{font-size:12px;color:var(--txt2);text-align:center;padding:6px 0;border-right:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4;background:#FAFAFA}
+.cal .c{min-height:96px;border-right:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4;padding:4px;cursor:pointer;overflow:hidden}
+.cal .c:hover{background:#FBFBFB}.cal .c.fuera{background:#FAFAFA;color:#BBB}.cal .c.sel{outline:2px solid #8DB4E8;outline-offset:-2px}
+.cal .num{font-size:12px;color:var(--txt2)}.cal .c.hoy .num{background:var(--azul);color:#fff;border-radius:10px;padding:0 6px}
+.ev{font-size:11px;border-radius:5px;padding:2px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.e-Programado{background:#FAEEDA;color:#854F0B}.ev.e-Vencido{background:var(--rojo-claro);color:var(--rojo)}
+.ev.e-Realizado{background:#EAF3DE;color:#27500A}.ev.e-Cancelado{background:#EEE;color:#777;text-decoration:line-through}
+.mas{font-size:11px;color:var(--txt2);margin-top:2px}
+.puntos{display:none}
+.leyenda{display:flex;gap:12px;font-size:12px;color:var(--txt2);margin:8px 0;flex-wrap:wrap}
+.leyenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.pin{max-width:340px;margin:80px auto;text-align:center}
+.pin input{font-size:22px;text-align:center;letter-spacing:6px}
+@media (max-width:760px){
+ .app{margin:0;border-radius:0;border:0}
+ .vista{padding:14px}
+ .grid2{grid-template-columns:1fr;gap:10px}
+ .campo{grid-template-columns:1fr;gap:4px}.pista{margin-left:0}
+ input,select,textarea{font-size:16px}
+ .lineas{grid-template-columns:minmax(0,1fr) 64px 74px 22px}
+ nav .marca{display:none}
+ .cal .c{min-height:54px}.cal .ev,.cal .mas{display:none}
+ .cal .puntos{display:flex;gap:2px;flex-wrap:wrap;margin-top:4px}
+ .cal .puntos i{width:7px;height:7px;border-radius:50%;background:#E9C77F}
+ .cal .puntos i.e-Realizado{background:#97C459}.cal .puntos i.e-Vencido{background:#E24B4A}.cal .puntos i.e-Cancelado{background:#BBB}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" style="display:none">
+<nav>
+ <button data-ir="inicio">Inicio</button>
+ <button data-ir="formulario">Formulario</button>
+ <button data-ir="calendario">Calendario</button>
+ <button data-ir="agenda">Agenda</button>
+ <button data-ir="resumen">Resumen</button>
+ <button data-ir="datos">Impulsadores y locales</button>
+ <span class="marca">Control de Impulsos · Andes Gourmet</span>
+</nav>
+
+<!-- INICIO -->
+<section class="vista" id="v-inicio">
+ <h1>Control de Impulsos</h1>
+ <div class="kpis">
+  <div class="panel"><div class="k">Pendientes</div><div class="v" id="i-pend">–</div></div>
+  <div class="panel"><div class="k">Ya pasaron sin registrar</div><div class="v" id="i-venc" style="color:var(--rojo)">–</div></div>
+  <div class="panel"><div class="k">Hoy</div><div class="v" id="i-hoy">–</div></div>
+  <div class="panel"><div class="k">Gasto del mes</div><div class="v" id="i-gasto">–</div></div>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+  <button class="btn verde" data-ir="formulario">Registrar impulso</button>
+  <button class="btn azul" data-ir="calendario">Ver calendario</button>
+  <button class="btn" data-accion="programar">Programar impulsos</button>
+  <button class="btn" data-accion="cronograma">Cargar cronograma</button>
+ </div>
+ <h2>Hoy</h2><div id="i-lista"></div>
+</section>
+
+<!-- FORMULARIO -->
+<section class="vista" id="v-formulario">
+ <div class="grid2">
+  <div>
+   <h1>Registrar impulso realizado</h1>
+   <h2>1. ¿Qué impulso?</h2>
+   <div class="campo"><label for="f-prog">Del cronograma</label><select id="f-prog" class="amarillo"></select></div>
+   <div class="campo"><label for="f-fecha">Fecha</label><input id="f-fecha" type="date"></div>
+   <div class="campo"><label for="f-local">Local</label><input id="f-local" list="dl-locales" placeholder="escribe para buscar…" autocomplete="off"></div>
+   <div class="pista" id="f-dir"></div>
+   <div class="campo"><label for="f-imp">Impulsadora</label><input id="f-imp" list="dl-imp" placeholder="escribe para buscar…" autocomplete="off"></div>
+   <div class="campo"><label for="f-tarifa">Tarifa (S/)</label><input id="f-tarifa" type="number" min="0" step="0.01" inputmode="decimal"></div>
+   <h2>2. Botellas usadas</h2>
+   <div class="lineas" id="lineas"><div class="cab">SKU</div><div class="cab">Botellas</div><div class="cab">Subtotal</div><div></div></div>
+   <div class="campo" style="margin-top:12px"><label for="f-obs">Observaciones</label><input id="f-obs" placeholder="opcional"></div>
+   <div class="total"><b>Gasto total</b><span class="monto" id="f-total">S/ 0.00</span></div>
+  </div>
+  <aside>
+   <div class="panel"><div class="k">Pendientes</div><div class="v" id="f-pend">–</div><div class="alerta" id="f-venc"></div></div>
+   <button class="btn verde" id="b-guardar">Guardar impulso</button>
+   <button class="btn" id="b-cambiar">Cambiar local</button>
+   <button class="btn" data-accion="cronograma">Cargar cronograma</button>
+   <button class="btn" id="b-limpiar" style="font-size:13px;color:var(--txt2)">Limpiar formulario</button>
+   <p class="nota">Las celdas amarillas se llenan; el resto es automático.</p>
+  </aside>
+ </div>
+</section>
+
+<!-- CALENDARIO -->
+<section class="vista" id="v-calendario">
+ <div class="filtros" style="justify-content:space-between">
+  <div class="cal-cab"><button class="btn peq" id="c-ant" aria-label="Mes anterior">‹</button><span class="mes" id="c-mes"></span><button class="btn peq" id="c-sig" aria-label="Mes siguiente">›</button><button class="btn peq" id="c-hoy">Hoy</button></div>
+  <span style="display:flex;gap:6px;flex-wrap:wrap"><select class="f-vend" style="width:auto;min-height:32px;padding:4px 8px"></select><button class="btn peq azul" data-accion="programar">+ Programar</button></span>
+ </div>
+ <div class="leyenda"><span style="--c:#FAC775">Programado</span><span style="--c:#97C459">Realizado</span><span style="--c:#F09595">Ya pasó sin registrar</span><span style="--c:#D3D1C7">No se hizo</span></div>
+ <div class="cal" id="cal"></div>
+ <h2 id="c-dia-tit"></h2><div id="c-dia"></div>
+</section>
+
+<!-- AGENDA -->
+<section class="vista" id="v-agenda">
+ <h1>Agenda de impulsos</h1>
+ <div class="filtros">
+  <button class="chip activo" data-est="pend">Pendientes</button>
+  <button class="chip" data-est="Vencido">Ya pasaron</button>
+  <button class="chip" data-est="Realizado">Realizados</button>
+  <button class="chip" data-est="Cancelado">No se hicieron</button>
+  <button class="chip" data-est="todas">Todas</button>
+  <select class="f-vend" style="width:auto;min-height:32px;padding:4px 8px"></select>
+  <input id="a-buscar" placeholder="Buscar local o impulsadora" style="width:220px;min-height:32px;padding:4px 10px">
+  <span style="margin-left:auto;display:flex;gap:6px"><button class="btn peq" data-accion="programar">+ Programar</button><button class="btn peq" data-accion="cronograma">Cargar cronograma</button></span>
+ </div>
+ <div id="a-lista"></div>
+</section>
+
+<!-- RESUMEN -->
+<section class="vista" id="v-resumen">
+ <h1>Resumen de gasto</h1>
+ <div class="filtros"><label for="r-mes">Mes</label><input id="r-mes" type="month" style="width:auto"></div>
+ <div class="kpis">
+  <div class="panel"><div class="k">Gasto del mes</div><div class="v" id="r-gasto">–</div></div>
+  <div class="panel"><div class="k">Impulsos realizados</div><div class="v" id="r-imp">–</div></div>
+  <div class="panel"><div class="k">Botellas</div><div class="v" id="r-bot">–</div></div>
+  <div class="panel"><div class="k">Programados / realizados / no se hicieron</div><div class="v" id="r-prog">–</div></div>
+ </div>
+ <h2>Por vendedor</h2><div id="r-t-ven"></div>
+ <h2>Por impulsadora</h2><div id="r-t-imp"></div>
+ <h2>Por local</h2><div id="r-t-sed"></div>
+ <h2>Por SKU</h2><div id="r-t-sku"></div>
+ <p class="nota">El análisis completo va en el Excel de control, que lee estos mismos datos.</p>
+</section>
+
+<!-- DATOS -->
+<section class="vista" id="v-datos">
+ <h1>Impulsadores y locales</h1>
+ <div class="filtros"><button class="chip activo" data-mae="imp">Impulsadores</button><button class="chip" data-mae="cli">Clientes y sedes</button><button class="chip" data-mae="ven">Vendedores</button>
+  <input id="d-buscar" placeholder="Buscar" style="width:200px;min-height:32px;padding:4px 10px"><button class="btn peq azul" id="d-nuevo" style="margin-left:auto">+ Nuevo</button></div>
+ <div id="d-lista"></div>
+</section>
+</div>
+
+<!-- CLAVE -->
+<div class="pin" id="pin" style="display:none">
+ <h1>Control de Impulsos</h1>
+ <p class="nota" style="font-size:14px">Escribe la clave del supervisor.</p>
+ <input id="pin-in" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
+ <button class="btn azul" id="pin-ok">Entrar</button>
+ <p class="nota" id="pin-err" style="color:var(--rojo)"></p>
+</div>
+
+<datalist id="dl-locales"></datalist><datalist id="dl-imp"></datalist><datalist id="dl-sku"></datalist>
+<div class="fondo-modal" id="modal"><div class="modal" id="modal-c"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let D = null, PIN = localStorage.getItem("ci_pin") || "";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const soles = n => "S/ " + (Number(n) || 0).toLocaleString("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fCorta = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "sin fecha";
+const fLarga = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "sin fecha";
+const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const diaSem = iso => iso ? DIAS[new Date(iso + "T12:00:00").getDay()] : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ETQ = {Sede_ID: "Local", Impulsador_ID: "Impulsadora", Fecha: "Fecha", Actividad: "Actividad", Estado: "Estado"};
+const activo = x => String(x.Activo || "SI").toUpperCase() !== "NO";
+const isoDe = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+
+// ---------------------------------------------------------- servidor
+// Página publicada: window.API_URL (fetch, sin sesiones de Google). Vista previa en la PC: google.script.run del simulador.
+function llamar(accion, datos) {
+  let p;
+  if (window.API_URL) {
+    p = fetch(window.API_URL, {method: "POST", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({accion, pin: PIN, datos})}).then(r => r.json())
+      .catch(() => { throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo."); })
+      .then(r => { if (!r.ok) throw new Error(r.error); return r.datos; });
+  } else {
+    p = new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => mal(new Error(String(e.message || e).replace(/^Exception: /, "")))).api(accion, PIN, datos));
+  }
+  return p.catch(e => { if (String(e.message).startsWith("CLAVE:")) { pedirPin("Clave incorrecta."); } throw e; });
+}
+function aviso(msg, mal) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast" + (mal ? " mal" : ""); t.style.display = "block";
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.style.display = "none", mal ? 7000 : 3500);
+}
+
+// ---------------------------------------------------------- clave del supervisor
+function pedirPin(err) {
+  localStorage.removeItem("ci_pin"); PIN = "";
+  $("#app").style.display = "none"; $("#pin").style.display = "block"; $("#pin-err").textContent = err || ""; $("#pin-in").focus();
+}
+$("#pin-ok").onclick = async () => {
+  PIN = $("#pin-in").value.trim(); if (!PIN) return;
+  $("#pin-ok").disabled = true;
+  try { await cargar(); localStorage.setItem("ci_pin", PIN); $("#pin").style.display = "none"; $("#app").style.display = "block"; ir((location.hash || "#inicio").slice(1)); }
+  catch (e) { if (!String(e.message).startsWith("CLAVE:")) $("#pin-err").textContent = e.message; }
+  finally { $("#pin-ok").disabled = false; }
+};
+$("#pin-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#pin-ok").click(); });
+
+// ---------------------------------------------------------- índices
+const IX = {};
+function indexar() {
+  IX.cli = Object.fromEntries(D.clientes.map(c => [c.ID, c]));
+  IX.sede = Object.fromEntries(D.sedes.map(s => [s.ID, s]));
+  IX.imp = Object.fromEntries(D.impulsadores.map(i => [i.ID, i]));
+  IX.ven = Object.fromEntries(D.vendedores.map(v => [v.ID, v]));
+  IX.locLabel = {}; IX.labelLoc = {};
+  D.sedes.forEach(s => { const c = IX.cli[s.Cliente_ID] || {}; const l = `${c.Cliente || "?"} · ${s.Sede}`; IX.locLabel[s.ID] = l; IX.labelLoc[l.toUpperCase()] = s.ID; });
+  IX.impNombre = {}; D.impulsadores.forEach(i => IX.impNombre[i.Impulsador.toUpperCase()] = i.ID);
+  IX.skuCod = {}; IX.codSku = {}; D.skus.forEach(s => { IX.skuCod[s.sku.toUpperCase()] = s.codigo; IX.codSku[s.codigo] = s.sku; });
+  const hoy = D.hoy;
+  D.programacion.forEach(p => {
+    p.Vista = p.Estado !== "Programado" ? p.Estado : (!p.Fecha ? "SinFecha" : (p.Fecha < hoy ? "Vencido" : "Programado"));
+  });
+}
+const localDe = p => IX.locLabel[p.Sede_ID] || "(sin local)";
+// Nombre corto para el calendario: la sede, o el cliente si la sede es genérica ("Principal", "Sede 2")
+function corto(p) {
+  const s = IX.sede[p.Sede_ID] || {}, c = IX.cli[s.Cliente_ID] || {};
+  if (!s.Sede || /^(principal|sede \d+)$/i.test(s.Sede)) return (c.Cliente || "?").replace(/^(SUPERMERCADO|DISTRIBUIDORA|INVERSIONES)\s+/i, "").replace(/\s+(S\.?A\.?C?\.?|E\.?I\.?R\.?L\.?)$/i, "");
+  return s.Sede;
+}
+const sedeDeLabel = l => IX.labelLoc[(l || "").trim().toUpperCase()] || "";
+const impDeNombre = n => IX.impNombre[(n || "").trim().toUpperCase()] || "";
+const nomImp = id => (IX.imp[id] || {}).Impulsador || "";
+const pendiente = p => ["Programado", "Vencido", "SinFecha"].includes(p.Vista);
+const ESTADO_TXT = {Programado: "Programado", Vencido: "Ya pasó", Realizado: "Realizado", Cancelado: "No se hizo", SinFecha: "Sin fecha"};
+function vigente(lista, fecha) {
+  if (!lista) return null; fecha = fecha || D.hoy; let mejor = null, val = null;
+  for (const [d, v] of lista) if (d <= fecha && (mejor === null || d >= mejor)) { mejor = d; val = v; }
+  return val;
+}
+
+// ---------------------------------------------------------- navegación
+const VISTAS = ["inicio", "formulario", "calendario", "agenda", "resumen", "datos"];
+function ir(v) {
+  if (!VISTAS.includes(v)) v = "inicio";
+  $$(".vista").forEach(s => s.classList.toggle("activa", s.id === "v-" + v));
+  $$("nav button").forEach(b => b.classList.toggle("activo", b.dataset.ir === v));
+  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  if (v === "resumen") cargarResumen();
+  if (v === "calendario") pintarCal();
+  window.scrollTo(0, 0);
+}
+$$("[data-ir]").forEach(b => b.addEventListener("click", () => ir(b.dataset.ir)));
+window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-accion]"); if (!a) return;
+  if (a.dataset.accion === "programar") programarModal();
+  if (a.dataset.accion === "cronograma") cronogramaModal();
+});
+
+// ---------------------------------------------------------- carga
+async function cargar() {
+  D = await llamar("datos", {}); indexar();
+  $("#dl-locales").innerHTML = D.sedes.filter(s => activo(s) && activo(IX.cli[s.Cliente_ID] || {})).map(s => `<option value="${esc(IX.locLabel[s.ID])}">${esc(s.Direccion || "")}</option>`).join("");
+  $("#dl-imp").innerHTML = D.impulsadores.filter(activo).map(i => `<option value="${esc(i.Impulsador)}">`).join("");
+  $("#dl-sku").innerHTML = D.skus.map(s => `<option value="${esc(s.sku)}">`).join("");
+  $$(".f-vend").forEach(sel => { const v = sel.value; sel.innerHTML = `<option value="">Todos los vendedores</option>` + D.vendedores.filter(activo).map(x => `<option value="${x.ID}">${esc(x.Vendedor)}</option>`).join(""); sel.value = v; });
+  const pend = D.programacion.filter(pendiente), venc = D.programacion.filter(p => p.Vista === "Vencido");
+  const deHoy = D.programacion.filter(p => p.Fecha === D.hoy && p.Vista !== "Cancelado");
+  $("#f-pend").textContent = $("#i-pend").textContent = pend.length;
+  $("#i-venc").textContent = venc.length; $("#i-hoy").textContent = deHoy.length;
+  $("#f-venc").textContent = venc.length ? `${venc.length} ya pasaron sin registrar` : "";
+  $("#i-lista").innerHTML = deHoy.length ? deHoy.map(tarjeta).join("") : `<p class="vacio">No hay impulsos programados para hoy.</p>`;
+  enlazarTarjetas("#i-lista");
+  const sel = $("#f-prog"), actual = sel.value;
+  const orden = [...pend].sort((a, b) => (a.Fecha || "9999") < (b.Fecha || "9999") ? -1 : 1);
+  sel.innerHTML = `<option value="">(No programado)</option>` + orden.map(p =>
+    `<option value="${p.ID}">${fCorta(p.Fecha)} · ${esc(localDe(p))} · ${esc(p.Actividad || "")}${p.Vista === "Vencido" ? " (ya pasó)" : ""}</option>`).join("");
+  if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
+  pintarAgenda(); pintarDatos(); recalcular();
+  if ($("#v-calendario").classList.contains("activa")) pintarCal();
+  llamar("resumen", {mes: D.hoy.slice(0, 7)}).then(r => $("#i-gasto").textContent = soles(r.gasto)).catch(() => {});
+}
+
+// ---------------------------------------------------------- formulario
+let ENVIO = nuevoId();
+function nuevaLinea(sku = "", bot = "") {
+  const a = document.createElement("input"); a.setAttribute("list", "dl-sku"); a.placeholder = "escribe para buscar…"; a.className = "amarillo sku"; a.value = sku; a.autocomplete = "off";
+  const b = document.createElement("input"); b.type = "number"; b.min = "1"; b.step = "1"; b.inputMode = "numeric"; b.className = "amarillo bot"; b.value = bot;
+  const s = document.createElement("div"); s.className = "sub";
+  const x = document.createElement("button"); x.className = "quitar"; x.title = "Quitar línea"; x.textContent = "×";
+  x.onclick = () => { [a, b, s, x].forEach(e => e.remove()); asegurarLineaVacia(); recalcular(); };
+  [a, b].forEach(e => e.addEventListener("input", () => { asegurarLineaVacia(); recalcular(); }));
+  $("#lineas").append(a, b, s, x);
+}
+const lineas = () => $$("#lineas .sku").map(a => ({a, b: a.nextElementSibling, s: a.nextElementSibling.nextElementSibling}));
+function asegurarLineaVacia() { const ls = lineas(); if (!ls.length || ls[ls.length - 1].a.value.trim()) nuevaLinea(); }
+function recalcular() {
+  if (!D) return;
+  let total = Number($("#f-tarifa").value) || 0;
+  for (const {a, b, s} of lineas()) {
+    const sku = a.value.trim(), n = Number(b.value) || 0;
+    if (!sku) { s.textContent = ""; s.className = "sub"; continue; }
+    const cod = IX.skuCod[sku.toUpperCase()], c = cod ? vigente(D.costos[cod], $("#f-fecha").value) : null;
+    if (c === null) { s.textContent = "elige de la lista"; s.className = "sub mal"; continue; }
+    s.className = "sub"; s.textContent = soles(c * n); total += c * n;
+  }
+  $("#f-total").textContent = soles(total);
+  const sid = sedeDeLabel($("#f-local").value), s = IX.sede[sid];
+  $("#f-dir").textContent = s ? (s.Direccion || "") : ($("#f-local").value.trim() ? "Elige un local de la lista (o créalo en Impulsadores y locales)." : "");
+}
+function sugerirTarifa(forzar) {
+  if (!forzar && $("#f-tarifa").value !== "") return;
+  const t = vigente(D.tarifas[impDeNombre($("#f-imp").value)], $("#f-fecha").value);
+  if (t !== null) $("#f-tarifa").value = t;
+}
+$("#f-prog").addEventListener("change", () => {
+  const p = D.programacion.find(x => x.ID === $("#f-prog").value);
+  if (!p) { ["#f-fecha", "#f-local", "#f-imp", "#f-tarifa"].forEach(s => $(s).value = ""); recalcular(); return; }
+  $("#f-fecha").value = p.Fecha || ""; $("#f-local").value = IX.locLabel[p.Sede_ID] || ""; $("#f-imp").value = nomImp(p.Impulsador_ID);
+  $("#f-tarifa").value = p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined ? p.Inversion : "";
+  sugerirTarifa(false); recalcular();
+});
+$("#f-imp").addEventListener("change", () => { sugerirTarifa(!$("#f-prog").value); recalcular(); });
+["#f-fecha", "#f-local", "#f-tarifa"].forEach(s => $(s).addEventListener("input", recalcular));
+function limpiar() {
+  $("#f-prog").value = ""; ["#f-fecha", "#f-local", "#f-imp", "#f-tarifa", "#f-obs"].forEach(s => $(s).value = "");
+  lineas().forEach(({a, b, s}) => { const x = s.nextElementSibling; [a, b, s, x].forEach(e => e.remove()); });
+  nuevaLinea(); nuevaLinea(); nuevaLinea(); recalcular(); ENVIO = nuevoId();
+}
+$("#b-limpiar").onclick = limpiar;
+async function guardar(extra = {}) {
+  const ls = lineas().map(({a, b}) => ({sku: a.value.trim(), botellas: b.value})).filter(l => l.sku || l.botellas);
+  const malos = ls.filter(l => l.sku && !IX.skuCod[l.sku.toUpperCase()]);
+  if (malos.length) return aviso("Elige los SKU de la lista: " + malos.map(m => m.sku).join(", "), true);
+  if ($("#f-local").value.trim() && !sedeDeLabel($("#f-local").value)) return aviso("Elige el local de la lista.", true);
+  const datos = {envio: ENVIO, prog_id: $("#f-prog").value, fecha: $("#f-fecha").value, sede_id: sedeDeLabel($("#f-local").value),
+    impulsador_id: impDeNombre($("#f-imp").value), tarifa: $("#f-tarifa").value, obs: $("#f-obs").value,
+    lineas: ls.map(l => ({codigo: IX.skuCod[(l.sku || "").toUpperCase()] || "", botellas: l.botellas})), ...extra};
+  if ($("#f-imp").value.trim() && !datos.impulsador_id) return aviso("Elige la impulsadora de la lista.", true);
+  const btn = $("#b-guardar"); btn.disabled = true; btn.textContent = "Guardando…";
+  try {
+    const r = await llamar("registrar", datos);
+    if (r.confirmar) { if (confirm(r.confirmar)) return await guardar({...extra, [r.flag]: true}); return; }
+    aviso(r.repetido ? `Ya estaba guardado (${r.id})` : `Impulso ${r.id} guardado · Gasto ${soles(r.gasto)}`);
+    limpiar(); await cargar();
+  } catch (e) { aviso(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = "Guardar impulso"; }
+}
+$("#b-guardar").onclick = () => guardar();
+$("#b-cambiar").onclick = () => {
+  const id = $("#f-prog").value;
+  if (!id) return aviso("Elige primero una actividad del cronograma. Si no estaba programada, solo escribe el local.", true);
+  editarActividad(id);
+};
+
+// ---------------------------------------------------------- modal
+function abrirModal(html) { $("#modal-c").innerHTML = html; $("#modal").classList.add("abierto"); }
+function cerrarModal() { $("#modal").classList.remove("abierto"); }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") cerrarModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
+
+// ---------------------------------------------------------- tarjetas, agenda
+function tarjeta(p) {
+  const cambiado = D.cambios.some(c => c.Clave === p.ID && c.Tabla === "Programacion");
+  const ven = (IX.ven[p.Vendedor_ID] || {}).Vendedor;
+  return `<div class="tarjeta" data-id="${p.ID}"><div><div class="t1">${esc(localDe(p))}</div>
+    <div class="t2">${esc(p.Actividad || "")} · ${esc(nomImp(p.Impulsador_ID) || "sin impulsadora")}${ven ? " · " + esc(ven) : ""}${p.Serie_ID ? " · serie" : ""}${cambiado ? " · <i>reasignado</i>" : ""}</div></div>
+    <span class="estado e-${p.Vista}">${ESTADO_TXT[p.Vista]}</span></div>`;
+}
+function enlazarTarjetas(sel) { $$(sel + " .tarjeta").forEach(t => t.onclick = () => editarActividad(t.dataset.id)); }
+let filtroEst = "pend";
+$$(".chip[data-est]").forEach(c => c.onclick = () => { filtroEst = c.dataset.est; $$(".chip[data-est]").forEach(x => x.classList.toggle("activo", x === c)); pintarAgenda(); });
+$$(".f-vend").forEach(s => s.addEventListener("change", () => { $$(".f-vend").forEach(o => o.value = s.value); pintarAgenda(); pintarCal(); }));
+$("#a-buscar").oninput = pintarAgenda;
+const filtroVend = () => $(".f-vend").value;
+function pintarAgenda() {
+  if (!D) return;
+  const q = $("#a-buscar").value.trim().toUpperCase(), ven = filtroVend();
+  let l = D.programacion.filter(p => (filtroEst === "todas" || (filtroEst === "pend" ? pendiente(p) : p.Vista === filtroEst)) &&
+    (!ven || p.Vendedor_ID === ven) && (!q || (localDe(p) + " " + nomImp(p.Impulsador_ID)).toUpperCase().includes(q)));
+  l.sort((a, b) => (a.Fecha || "0000").localeCompare(b.Fecha || "0000"));
+  if (filtroEst === "Realizado") l.reverse();
+  if (!l.length) { $("#a-lista").innerHTML = `<p class="vacio">No hay actividades con este filtro.</p>`; return; }
+  let html = "", dia = null;
+  for (const p of l) {
+    if (p.Fecha !== dia) { dia = p.Fecha; html += `<div class="dia">${dia ? diaSem(dia) + " " + fLarga(dia) : "Sin fecha"}</div>`; }
+    html += tarjeta(p);
+  }
+  $("#a-lista").innerHTML = html; enlazarTarjetas("#a-lista");
+}
+
+// ---------------------------------------------------------- calendario
+let calMes = null, calSel = null;
+function pintarCal() {
+  if (!D) return;
+  if (!calMes) calMes = D.hoy.slice(0, 7) + "-01";
+  const [y, m] = calMes.split("-").map(Number);
+  $("#c-mes").textContent = MESES[m - 1] + " " + y;
+  const ven = filtroVend();
+  const porDia = {};
+  D.programacion.filter(p => p.Fecha && (!ven || p.Vendedor_ID === ven)).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
+  const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
+  let html = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<div class="ds">${d}</div>`).join("");
+  const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;   // semanas completas del mes
+  for (let i = 0; i < celdas; i++) {
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const iso = isoDe(d);
+    const evs = (porDia[iso] || []).sort((a, b) => localDe(a).localeCompare(localDe(b)));
+    html += `<div class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${iso === D.hoy ? "hoy" : ""} ${iso === calSel ? "sel" : ""}" data-dia="${iso}">
+      <span class="num">${d.getDate()}</span>
+      ${evs.slice(0, 3).map(p => `<div class="ev e-${p.Vista}" data-id="${p.ID}" title="${esc(localDe(p) + " · " + nomImp(p.Impulsador_ID))}">${esc(corto(p))} · ${esc(nomImp(p.Impulsador_ID) || "—")}</div>`).join("")}
+      ${evs.length > 3 ? `<div class="mas">+${evs.length - 3} más</div>` : ""}
+      <div class="puntos">${evs.map(p => `<i class="e-${p.Vista}"></i>`).join("")}</div></div>`;
+  }
+  $("#cal").innerHTML = html;
+  $$("#cal .c").forEach(c => c.onclick = e => {
+    const ev = e.target.closest(".ev"); if (ev) return editarActividad(ev.dataset.id);
+    calSel = c.dataset.dia; pintarCal();
+  });
+  if (calSel) {
+    const evs = porDia[calSel] || [];
+    $("#c-dia-tit").textContent = diaSem(calSel) + " " + fLarga(calSel);
+    $("#c-dia").innerHTML = (evs.length ? evs.map(tarjeta).join("") : `<p class="vacio">No hay impulsos este día.</p>`) +
+      `<button class="btn peq azul" id="c-prog-dia">+ Programar este día</button>`;
+    enlazarTarjetas("#c-dia");
+    $("#c-prog-dia").onclick = () => programarModal({desde: calSel});
+  } else { $("#c-dia-tit").textContent = ""; $("#c-dia").innerHTML = `<p class="nota">Toca un día para ver sus impulsos o programar uno nuevo.</p>`; }
+}
+function moverMes(n) { const [y, m] = calMes.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); calMes = isoDe(d); pintarCal(); }
+$("#c-ant").onclick = () => moverMes(-1); $("#c-sig").onclick = () => moverMes(1);
+$("#c-hoy").onclick = () => { calMes = D.hoy.slice(0, 7) + "-01"; calSel = D.hoy; pintarCal(); };
+
+// ---------------------------------------------------------- editar una actividad
+function editarActividad(id) {
+  const p = D.programacion.find(x => x.ID === id); if (!p) return;
+  const hist = D.cambios.filter(c => c.Clave === id && c.Tabla === "Programacion").reverse();
+  const hecho = p.Estado === "Realizado", ven = (IX.ven[p.Vendedor_ID] || {}).Vendedor;
+  const sede = IX.sede[p.Sede_ID] || {};
+  abrirModal(`<h3>${esc(localDe(p))}</h3>
+    <p class="nota" style="margin-top:-6px">${esc(p.Actividad || "")}${ven ? " · Vendedor: " + esc(ven) : ""} · ${p.ID}${p.Serie_ID ? " · serie " + p.Serie_ID : ""}${p.Inversion !== "" && p.Inversion != null ? " · Inversión " + soles(p.Inversion) : ""}${sede.Direccion ? "<br>" + esc(sede.Direccion) : ""}</p>
+    ${hecho ? `<p>Ya se registró como <b>${esc(p.ID_Registro)}</b>.</p><div class="botones"><button class="btn" id="m-cerrar">Cerrar</button></div>` : `
+    <div class="campo"><label>Local</label><input id="m-local" list="dl-locales" value="${esc(IX.locLabel[p.Sede_ID] || "")}" autocomplete="off"></div>
+    <div class="campo"><label>Fecha</label><input id="m-fecha" type="date" value="${p.Fecha || ""}"></div>
+    <div class="campo"><label>Impulsadora</label><input id="m-imp" list="dl-imp" value="${esc(nomImp(p.Impulsador_ID))}" autocomplete="off"></div>
+    <div class="campo"><label>Actividad</label><input id="m-act" value="${esc(p.Actividad || "")}"></div>
+    <div class="campo"><label>Motivo</label><input id="m-mot" placeholder="opcional: por qué se cambia"></div>
+    ${p.Serie_ID ? `<div class="campo"><label>Aplicar a</label><div class="seg" id="m-alc"><button data-a="uno" class="on">Solo este día</button><button data-a="siguientes">Este y los siguientes</button></div></div><p class="pista">"Este y los siguientes" cambia local, impulsadora y actividad en las fechas pendientes de la serie. La fecha solo cambia en este día.</p>` : ""}
+    <div class="botones"><button class="btn azul" id="m-guardar">Guardar cambio</button><button class="btn verde" id="m-registrar">Registrar ahora</button></div>
+    <div class="botones"><button class="btn" id="m-estado">${p.Estado === "Cancelado" ? "Volver a programar" : "No se hizo"}</button><button class="btn" id="m-cerrar">Cerrar</button></div>`}
+    <div class="hist"><b>Historial</b><br>${hist.length ? hist.map(c => `${fLarga(c.Fecha_hora.slice(0, 10))} ${esc(c.Fecha_hora.slice(11, 16))} · ${esc(ETQ[c.Campo] || c.Campo)}: ${esc(textoCampo(c.Campo, c.Antes))} → ${esc(textoCampo(c.Campo, c.Despues))}${c.Motivo ? " (" + esc(c.Motivo) + ")" : ""}`).join("<br>") : "Sin cambios."}</div>`);
+  $("#m-cerrar").onclick = cerrarModal;
+  if (hecho) return;
+  let alcance = "uno";
+  $$("#m-alc button").forEach(b => b.onclick = () => { alcance = b.dataset.a; $$("#m-alc button").forEach(x => x.classList.toggle("on", x === b)); });
+  const enviar = async extra => {
+    const sid = sedeDeLabel($("#m-local").value), iid = impDeNombre($("#m-imp").value);
+    if (!sid) return aviso("Elige el local de la lista.", true);
+    if ($("#m-imp").value.trim() && !iid) return aviso("Elige la impulsadora de la lista.", true);
+    try {
+      const r = await llamar("reasignar", {id, sede_id: sid, fecha: $("#m-fecha").value, impulsador_id: iid, actividad: $("#m-act").value,
+        motivo: $("#m-mot").value, alcance, ...extra});
+      cerrarModal(); aviso(r.cambiadas ? `Cambio guardado${r.cambiadas > 1 ? " en " + r.cambiadas + " fechas" : ""}` : "No había cambios"); await cargar();
+      if ($("#f-prog").value === id) $("#f-prog").dispatchEvent(new Event("change"));
+    } catch (e) { aviso(e.message, true); }
+  };
+  $("#m-guardar").onclick = () => enviar({});
+  $("#m-estado").onclick = () => {
+    const nuevo = p.Estado === "Cancelado" ? "Programado" : "Cancelado";
+    if (nuevo === "Cancelado" && !$("#m-mot").value.trim()) { $("#m-mot").focus(); return aviso("Escribe el motivo de por qué no se hizo.", true); }
+    enviar({estado: nuevo});
+  };
+  $("#m-registrar").onclick = () => { cerrarModal(); ir("formulario"); limpiar(); $("#f-prog").value = id; $("#f-prog").dispatchEvent(new Event("change")); };
+}
+function textoCampo(campo, v) {
+  if (campo === "Sede_ID") return IX.locLabel[v] || v;
+  if (campo === "Impulsador_ID") return nomImp(v) || v;
+  if (campo === "Fecha") return v ? fLarga(v) : "sin fecha";
+  return v;
+}
+
+// ---------------------------------------------------------- programar (un día, rango o días de la semana)
+function programarModal(pre = {}) {
+  const L = ["L", "Ma", "Mi", "J", "V", "S", "D"], V = [1, 2, 3, 4, 5, 6, 0];
+  abrirModal(`<h3>Programar impulsos</h3>
+    <div class="campo"><label>Vendedor</label><select id="p-ven"><option value="">(según el cliente)</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
+    <div class="campo"><label>Local</label><input id="p-local" list="dl-locales" autocomplete="off" placeholder="escribe para buscar…"></div>
+    <div class="campo"><label>Impulsadora</label><input id="p-imp" list="dl-imp" autocomplete="off" placeholder="puede quedar vacía"></div>
+    <div class="campo"><label>Actividad</label><input id="p-act" placeholder="Degustación, impulso, ruleta…"></div>
+    <div class="campo"><label>Inversión (S/)</label><input id="p-inv" type="number" min="0" step="0.01" placeholder="tarifa pactada (opcional)"></div>
+    <div class="campo"><label>¿Qué días?</label><div class="seg" id="p-modo"><button data-m="uno">Un día</button><button data-m="rango">Rango</button><button data-m="semana">Días de la semana</button></div></div>
+    <div class="campo"><label id="p-l-desde">Desde</label><input id="p-desde" type="date"></div>
+    <div class="campo" id="p-f-hasta"><label>Hasta</label><input id="p-hasta" type="date"></div>
+    <div class="campo" id="p-f-dias"><label>Días</label><div><div class="dsem" id="p-dias">${V.map((d, i) => `<button data-d="${d}">${L[i]}</button>`).join("")}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn peq" data-at="1,3">Lun y mié</button><button class="btn peq" data-at="2,3,4,5,6">Mar a sáb</button><button class="btn peq" data-at="1,2,3,4,5">Lun a vie</button><button class="btn peq" data-at="6,0">Fin de semana</button></div></div></div>
+    <div class="panel" style="margin-top:10px"><div class="k">Se crearán</div><div class="v" id="p-n">0 fechas</div><div id="p-lista"></div></div>
+    <div class="botones"><button class="btn azul" id="p-ok">Programar</button><button class="btn" id="p-x">Cancelar</button></div>`);
+  let modo = pre.desde ? "uno" : "semana"; const dias = new Set([1, 3]);
+  $("#p-desde").value = pre.desde || D.hoy;
+  const fin = new Date((pre.desde || D.hoy) + "T12:00:00"); fin.setMonth(fin.getMonth() + 1, 0); $("#p-hasta").value = isoDe(fin);
+  const fechas = () => {
+    const a = $("#p-desde").value, z = modo === "uno" ? a : $("#p-hasta").value, out = [];
+    if (!a || !z) return out;
+    for (let d = new Date(a + "T12:00:00"); isoDe(d) <= z && out.length < 371; d.setDate(d.getDate() + 1)) if (modo !== "semana" || dias.has(d.getDay())) out.push(isoDe(d));
+    return out;
+  };
+  const pintar = () => {
+    $$("#p-modo button").forEach(b => b.classList.toggle("on", b.dataset.m === modo));
+    $$("#p-dias button").forEach(b => b.classList.toggle("on", dias.has(+b.dataset.d)));
+    $("#p-f-hasta").style.display = modo === "uno" ? "none" : ""; $("#p-f-dias").style.display = modo === "semana" ? "" : "none";
+    $("#p-l-desde").textContent = modo === "uno" ? "Fecha" : "Desde";
+    const f = fechas(); $("#p-n").textContent = f.length + (f.length === 1 ? " fecha" : " fechas");
+    $("#p-lista").innerHTML = f.slice(0, 31).map(x => `<span class="pill">${diaSem(x)} ${fCorta(x)}</span>`).join("") + (f.length > 31 ? `<span class="pill">+${f.length - 31} más</span>` : "");
+  };
+  $$("#p-modo button").forEach(b => b.onclick = () => { modo = b.dataset.m; pintar(); });
+  $$("#p-dias button").forEach(b => b.onclick = () => { const d = +b.dataset.d; dias.has(d) ? dias.delete(d) : dias.add(d); pintar(); });
+  $$("[data-at]").forEach(b => b.onclick = () => { dias.clear(); b.dataset.at.split(",").forEach(x => dias.add(+x)); modo = "semana"; pintar(); });
+  ["#p-desde", "#p-hasta"].forEach(s => $(s).oninput = pintar);
+  $("#p-local").onchange = () => { const s = IX.sede[sedeDeLabel($("#p-local").value)]; const c = s && IX.cli[s.Cliente_ID]; if (c && c.Vendedor_ID && !$("#p-ven").value) $("#p-ven").value = c.Vendedor_ID; };
+  $("#p-imp").onchange = () => { if ($("#p-inv").value === "") { const t = vigente(D.tarifas[impDeNombre($("#p-imp").value)], $("#p-desde").value); if (t !== null) $("#p-inv").value = t; } };
+  $("#p-x").onclick = cerrarModal;
+  $("#p-ok").onclick = async () => {
+    const sid = sedeDeLabel($("#p-local").value), iid = impDeNombre($("#p-imp").value);
+    if (!sid) return aviso("Elige el local de la lista.", true);
+    if ($("#p-imp").value.trim() && !iid) return aviso("Elige la impulsadora de la lista.", true);
+    if (!fechas().length) return aviso("Con esos datos no sale ninguna fecha.", true);
+    $("#p-ok").disabled = true;
+    try {
+      const r = await llamar("programar", {vendedor_id: $("#p-ven").value, sede_id: sid, impulsador_id: iid, actividad: $("#p-act").value,
+        inversion: $("#p-inv").value, modo, desde: $("#p-desde").value, hasta: $("#p-hasta").value, dias: [...dias]});
+      cerrarModal(); aviso(`Listo: ${r.creadas} impulso${r.creadas > 1 ? "s" : ""} programado${r.creadas > 1 ? "s" : ""}`); await cargar();
+    } catch (e) { aviso(e.message, true); } finally { const b = $("#p-ok"); if (b) b.disabled = false; }
+  };
+  pintar();
+}
+
+// ---------------------------------------------------------- cargar cronograma (se lee en el navegador)
+const CANON = {CLIENTE: ["RAZON SOCIAL", "CLIENTE", "TIENDA", "PUNTO DE VENTA", "LOCAL"], DIRECCION: ["DIRECCION"],
+  ACTIVIDAD: ["ACTIVIDAD", "EVENTO", "ACTIVACION"], FECHA: ["FECHA"], HORARIO: ["HORARIO", "HORA"],
+  RESPONSABLE: ["RESPONSABLE", "IMPULSADOR", "IMPULSADORA", "IMPULSADOR(A)", "IMPULSADOR/A"], INVERSION: ["INVERSION", "MONTO", "COSTO", "TARIFA", "PAGO"]};
+const normTxt = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
+function cargarXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector de Excel (¿sin internet?).")); document.head.appendChild(s); });
+}
+function leerCronograma(buf) {
+  const wb = XLSX.read(buf, {type: "array", cellDates: true}), filas = [];
+  for (const nombre of wb.SheetNames) {
+    const m = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header: 1, raw: true, defval: ""});
+    let cab = -1, mapa = {};
+    for (let i = 0; i < Math.min(30, m.length) && cab < 0; i++) {
+      const mm = {}; m[i].forEach((v, j) => { const n = normTxt(v); for (const k in CANON) if (CANON[k].includes(n) && !(k in mm)) mm[k] = j; });
+      if ("CLIENTE" in mm && "FECHA" in mm) { cab = i; mapa = mm; }
+    }
+    if (cab < 0) continue;
+    for (const r of m.slice(cab + 1)) {
+      const v = k => k in mapa ? r[mapa[k]] : "";
+      if (!String(v("CLIENTE")).trim()) continue;
+      let f = v("FECHA"); f = f instanceof Date ? isoDe(new Date(f.getTime() + 12 * 3600e3)) : String(f || "").trim();
+      filas.push({cliente: String(v("CLIENTE")).trim(), direccion: String(v("DIRECCION")).trim(), actividad: String(v("ACTIVIDAD")).trim(),
+        fecha: f, horario: String(v("HORARIO")).trim(), responsable: String(v("RESPONSABLE")).trim(), inversion: v("INVERSION")});
+    }
+  }
+  return filas;
+}
+function cronogramaModal() {
+  abrirModal(`<h3>Cargar cronograma</h3>
+    <p class="nota" style="margin-top:-4px">El Excel que envía la vendedora. Debe tener columnas como RAZÓN SOCIAL (o CLIENTE) y FECHA; las demás se reconocen solas. Si lo cargas dos veces, no se duplica.</p>
+    <div class="campo"><label>Archivo</label><input id="k-arch" type="file" accept=".xlsx,.xlsm,.xls"></div>
+    <div class="campo"><label>Vendedor</label><select id="k-ven"><option value="">Elige…</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
+    <div id="k-prev" class="nota"></div>
+    <div class="botones"><button class="btn azul" id="k-ok">Cargar</button><button class="btn" id="k-x">Cancelar</button></div>`);
+  let filas = null, archivo = "";
+  $("#k-x").onclick = cerrarModal;
+  $("#k-arch").onchange = async () => {
+    const f = $("#k-arch").files[0]; if (!f) return; archivo = f.name;
+    const v = D.vendedores.find(x => normTxt(f.name).includes(normTxt(x.Vendedor))); if (v) $("#k-ven").value = v.ID;
+    try { await cargarXLSX(); filas = leerCronograma(await f.arrayBuffer());
+      $("#k-prev").innerHTML = filas.length ? `Se leyeron <b>${filas.length}</b> actividades: ` + filas.slice(0, 6).map(x => `<span class="pill">${x.fecha ? fCorta(x.fecha) : "sin fecha"} · ${esc(x.cliente)}</span>`).join("") + (filas.length > 6 ? " …" : "")
+        : `<span style="color:var(--rojo)">No encontré columnas CLIENTE (o RAZÓN SOCIAL) y FECHA en ese archivo.</span>`;
+    } catch (e) { aviso(e.message, true); }
+  };
+  $("#k-ok").onclick = async () => {
+    if (!filas || !filas.length) return aviso("Elige un archivo con actividades.", true);
+    if (!$("#k-ven").value) return aviso("Elige el vendedor dueño del cronograma.", true);
+    $("#k-ok").disabled = true;
+    try {
+      const r = await llamar("cargar_cronograma", {vendedor_id: $("#k-ven").value, archivo, filas});
+      cerrarModal();
+      aviso(`${r.nuevas} actividades nuevas, ${r.repetidas} ya estaban` + (r.clientes_nuevos ? `, ${r.clientes_nuevos} clientes nuevos` : "") +
+        (r.sedes_nuevas ? `, ${r.sedes_nuevas} sedes nuevas` : "") + (r.sin_fecha ? `\nOjo: ${r.sin_fecha} sin fecha (ponla en la Agenda)` : ""));
+      await cargar(); ir("agenda");
+    } catch (e) { aviso(e.message, true); } finally { const b = $("#k-ok"); if (b) b.disabled = false; }
+  };
+}
+
+// ---------------------------------------------------------- resumen
+function tabla(filas, cols) {
+  if (!filas.length) return `<p class="vacio">Sin registros este mes.</p>`;
+  return `<table><tr>${cols.map(c => `<th class="${c[2] ? "n" : ""}">${c[0]}</th>`).join("")}</tr>` +
+    filas.map(f => `<tr>${cols.map(c => `<td class="${c[2] ? "n" : ""}">${c[2] === "s" ? soles(f[c[1]]) : esc(f[c[1]])}</td>`).join("")}</tr>`).join("") + `</table>`;
+}
+async function cargarResumen() {
+  if (!$("#r-mes").value) $("#r-mes").value = (D ? D.hoy : isoDe(new Date())).slice(0, 7);
+  try {
+    const r = await llamar("resumen", {mes: $("#r-mes").value});
+    $("#r-gasto").textContent = soles(r.gasto); $("#r-imp").textContent = r.impulsos; $("#r-bot").textContent = r.botellas;
+    $("#r-prog").textContent = `${r.programadas} / ${r.realizadas} / ${r.canceladas}`;
+    const g = [["Impulsos", "impulsos", "n"], ["Tarifas", "tarifas", "s"], ["Botellas S/", "botellas_s", "s"], ["Gasto", "gasto", "s"]];
+    $("#r-t-ven").innerHTML = tabla(r.por_vendedor, [["Vendedor", "nombre"], ...g]);
+    $("#r-t-imp").innerHTML = tabla(r.por_impulsador, [["Impulsadora", "nombre"], ...g]);
+    $("#r-t-sed").innerHTML = tabla(r.por_sede, [["Local", "nombre"], ...g]);
+    $("#r-t-sku").innerHTML = tabla(r.por_sku, [["SKU", "nombre"], ["Botellas", "botellas", "n"], ["Costo", "botellas_s", "s"]]);
+  } catch (e) { aviso(e.message, true); }
+}
+$("#r-mes").onchange = cargarResumen;
+
+// ---------------------------------------------------------- impulsadores, clientes y sedes, vendedores
+let mae = "imp";
+$$(".chip[data-mae]").forEach(c => c.onclick = () => { mae = c.dataset.mae; $$(".chip[data-mae]").forEach(x => x.classList.toggle("activo", x === c)); pintarDatos(); });
+$("#d-buscar").oninput = pintarDatos;
+$("#d-nuevo").onclick = () => mae === "imp" ? editarImp(null) : mae === "cli" ? editarCli(null) : editarVen(null);
+function pintarDatos() {
+  if (!D) return;
+  const q = $("#d-buscar").value.trim().toUpperCase(), ok = t => !q || t.toUpperCase().includes(q);
+  let html = "";
+  if (mae === "imp") html = D.impulsadores.filter(i => ok(i.Impulsador)).map(i => {
+    const t = vigente(D.tarifas[i.ID], D.hoy);
+    return `<div class="fila-dato ${activo(i) ? "" : "inactivo"}"><div><div>${esc(i.Impulsador)} <span class="t2">${i.ID}</span></div>
+      <div class="t2">${esc(i.Tipo || "")} · ${t !== null ? soles(t) + " por día" : "sin tarifa"}${activo(i) ? "" : " · inactivo"}${i.Notas ? " · " + esc(i.Notas) : ""}</div></div>
+      <div class="acc"><button class="btn peq" data-ed="${i.ID}">Editar</button></div></div>`; }).join("");
+  if (mae === "cli") html = D.clientes.filter(c => ok(c.Cliente + " " + c.Alias + " " + D.sedes.filter(s => s.Cliente_ID === c.ID).map(s => s.Sede).join(" "))).map(c => {
+    const ss = D.sedes.filter(s => s.Cliente_ID === c.ID);
+    return `<div class="fila-dato ${activo(c) ? "" : "inactivo"}" style="align-items:flex-start"><div><div><b>${esc(c.Cliente)}</b> <span class="t2">${c.ID}</span></div>
+      <div class="t2">${esc(c.Canal || "")}${c.Vendedor_ID ? " · " + esc((IX.ven[c.Vendedor_ID] || {}).Vendedor || c.Vendedor_ID) : ""}${c.Alias ? " · también: " + esc(c.Alias) : ""}</div>
+      <div style="margin-top:6px">${ss.map(s => `<span class="pill" style="cursor:pointer;${activo(s) ? "" : "opacity:.5"}" data-sede="${s.ID}">${esc(s.Sede)} · ${s.ID}${s.Direccion ? " · " + esc(s.Direccion) : ""}</span>`).join("")}
+      <span class="pill" style="cursor:pointer;background:var(--azul-claro);color:var(--azul)" data-nsede="${c.ID}">+ sede</span></div></div>
+      <div class="acc"><button class="btn peq" data-ed="${c.ID}">Editar</button></div></div>`; }).join("");
+  if (mae === "ven") html = D.vendedores.filter(v => ok(v.Vendedor)).map(v => `<div class="fila-dato ${activo(v) ? "" : "inactivo"}"><div><div>${esc(v.Vendedor)} <span class="t2">${v.ID}</span></div>
+      <div class="t2">${D.clientes.filter(c => c.Vendedor_ID === v.ID).length} clientes</div></div><div class="acc"><button class="btn peq" data-ed="${v.ID}">Editar</button></div></div>`).join("");
+  $("#d-lista").innerHTML = html || `<p class="vacio">Sin resultados.</p>`;
+  $$("#d-lista [data-ed]").forEach(b => b.onclick = () => mae === "imp" ? editarImp(b.dataset.ed) : mae === "cli" ? editarCli(b.dataset.ed) : editarVen(b.dataset.ed));
+  $$("#d-lista [data-sede]").forEach(b => b.onclick = () => editarSede(b.dataset.sede));
+  $$("#d-lista [data-nsede]").forEach(b => b.onclick = () => editarSede(null, b.dataset.nsede));
+}
+const selActivo = v => `<select id="x-act"><option value="SI">Sí</option><option value="NO"${activo({Activo: v}) ? "" : " selected"}>No</option></select>`;
+async function guardarMae(tipo, id, campos, extra = {}) {
+  try { await llamar("guardar_maestro", {tipo, id, campos, ...extra}); cerrarModal(); aviso("Guardado"); await cargar(); } catch (e) { aviso(e.message, true); }
+}
+const pieModal = `<div class="botones"><button class="btn azul" id="x-ok">Guardar</button><button class="btn" id="x-x">Cancelar</button></div>`;
+const nota = t => `<p class="pista" style="margin-left:0">${t}</p>`;
+function editarImp(id) {
+  const i = id ? IX.imp[id] : null, t = i ? vigente(D.tarifas[i.ID], D.hoy) : null;
+  abrirModal(`<h3>${i ? "Impulsador " + i.ID : "Nuevo impulsador"}</h3>
+    <div class="campo"><label>Nombre</label><input id="x-nom" value="${esc(i ? i.Impulsador : "")}"></div>
+    ${i ? nota("Puedes corregir el nombre: el código no cambia y los impulsos ya guardados se actualizan.") : ""}
+    <div class="campo"><label>Tipo</label><select id="x-tipo"><option>Interna</option><option>Externa</option></select></div>
+    <div class="campo"><label>Tarifa por día (S/)</label><input id="x-tar" type="number" min="0" step="0.01" value="${t ?? ""}"></div>
+    <div class="campo"><label>Vale desde</label><input id="x-desde" type="date" value="${D.hoy}"></div>
+    ${nota("Si cambias la tarifa, los impulsos anteriores a esa fecha conservan la tarifa de antes.")}
+    <div class="campo"><label>Activo</label>${selActivo(i ? i.Activo : "SI")}</div>
+    <div class="campo"><label>Notas</label><input id="x-not" value="${esc(i ? i.Notas || "" : "")}"></div>${pieModal}`);
+  if (i) $("#x-tipo").value = i.Tipo || "Interna";
+  $("#x-x").onclick = cerrarModal;
+  $("#x-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#x-nom").value, Tipo: $("#x-tipo").value, Activo: $("#x-act").value, Notas: $("#x-not").value},
+    {tarifa: $("#x-tar").value, desde: $("#x-desde").value});
+}
+function editarCli(id) {
+  const c = id ? IX.cli[id] : null;
+  abrirModal(`<h3>${c ? "Cliente " + c.ID : "Nuevo cliente"}</h3>
+    <div class="campo"><label>Razón social</label><input id="x-nom" value="${esc(c ? c.Cliente : "")}"></div>
+    <div class="campo"><label>También llega como</label><input id="x-ali" value="${esc(c ? c.Alias || "" : "")}" placeholder="otros nombres, separados por ;"></div>
+    ${nota("Sirve para reconocer el cliente cuando llega con otro nombre en un cronograma.")}
+    <div class="campo"><label>Vendedor</label><select id="x-ven"><option value="">(sin asignar)</option>${D.vendedores.map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
+    <div class="campo"><label>Canal / cadena</label><input id="x-can" value="${esc(c ? c.Canal || "" : "")}"></div>
+    <div class="campo"><label>Activo</label>${selActivo(c ? c.Activo : "SI")}</div>
+    ${c ? "" : nota("Después de crearlo, agrégale sus sedes con “+ sede”.")}${pieModal}`);
+  if (c) $("#x-ven").value = c.Vendedor_ID || "";
+  $("#x-x").onclick = cerrarModal;
+  $("#x-ok").onclick = () => guardarMae("cliente", id, {Cliente: $("#x-nom").value, Alias: $("#x-ali").value, Vendedor_ID: $("#x-ven").value, Canal: $("#x-can").value, Activo: $("#x-act").value});
+}
+function editarSede(id, clienteId) {
+  const s = id ? IX.sede[id] : null, c = IX.cli[s ? s.Cliente_ID : clienteId] || {};
+  abrirModal(`<h3>${s ? "Sede " + s.ID : "Nueva sede"} · ${esc(c.Cliente || "")}</h3>
+    <div class="campo"><label>Nombre de la sede</label><input id="x-nom" value="${esc(s ? s.Sede : "")}"></div>
+    <div class="campo"><label>Dirección</label><input id="x-dir" value="${esc(s ? s.Direccion || "" : "")}"></div>
+    <div class="campo"><label>Distrito</label><input id="x-dis" value="${esc(s ? s.Distrito || "" : "")}"></div>
+    <div class="campo"><label>Activa</label>${selActivo(s ? s.Activo : "SI")}</div>${pieModal}`);
+  $("#x-x").onclick = cerrarModal;
+  $("#x-ok").onclick = () => guardarMae("sede", id, {Cliente_ID: c.ID, Sede: $("#x-nom").value, Direccion: $("#x-dir").value, Distrito: $("#x-dis").value, Activo: $("#x-act").value});
+}
+function editarVen(id) {
+  const v = id ? IX.ven[id] : null;
+  abrirModal(`<h3>${v ? "Vendedor " + v.ID : "Nuevo vendedor"}</h3>
+    <div class="campo"><label>Nombre</label><input id="x-nom" value="${esc(v ? v.Vendedor : "")}"></div>
+    <div class="campo"><label>Activo</label>${selActivo(v ? v.Activo : "SI")}</div>${pieModal}`);
+  $("#x-x").onclick = cerrarModal;
+  $("#x-ok").onclick = () => guardarMae("vendedor", id, {Vendedor: $("#x-nom").value, Activo: $("#x-act").value});
+}
+
+// ---------------------------------------------------------- arranque
+limpiar();
+if (!PIN) pedirPin();
+else cargar().then(() => { $("#app").style.display = "block"; ir((location.hash || "#inicio").slice(1)); }).catch(e => { if (!String(e.message).startsWith("CLAVE:")) { $("#app").style.display = "block"; aviso(e.message, true); } });
+</script>
+</body>
+</html>
