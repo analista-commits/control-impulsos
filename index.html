@@ -598,8 +598,40 @@ function cargarXLSX() {
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo abrir el lector de Excel. Revisa tu internet.")); document.head.appendChild(s); });
 }
+// Plantilla de las vendedoras (plantillas\Plantilla_Impulsos_Vendedoras.xlsx): hoja LISTA con menús.
+// La tienda viene como "RAZÓN SOCIAL · Sede" (o "· sede por confirmar"), igual que el menú; nada se inventa.
+function leerPlantilla(wb) {
+  const hojaL = wb.Sheets["LISTA"]; if (!hojaL) return null;
+  const m = XLSX.utils.sheet_to_json(hojaL, {header: 1, raw: true, defval: ""});
+  const cab = (m[0] || []).map(v => norm(v));
+  const col = t => cab.findIndex(c => c.startsWith(t));
+  const C = {f: col("FECHA"), v: col("VENDEDORA"), t: col("TIENDA"), i: col("IMPULSADORA"), tu: col("TURNO"), h: col("HORAS"), a: col("ACTIVIDAD")};
+  if ([C.f, C.t, C.i, C.tu].some(x => x < 0)) return null;
+  const tiendas = {};
+  D.clientes.forEach(c => {
+    const ss = D.sedes.filter(s => s.Cliente_ID === c.ID);
+    ss.forEach(s => tiendas[norm(c.Cliente + " · " + s.Sede)] = {cliente_id: c.ID, sede_id: s.ID});
+    tiendas[norm(c.Cliente + " · sede por confirmar")] = {cliente_id: c.ID, sede_id: ""};
+  });
+  const imp = {};
+  D.impulsadores.forEach(i => [i.Impulsador, ...String(i.Alias || "").split(";")].forEach(n => { if (n.trim()) imp[norm(n)] = i.ID; }));
+  const ven = {}; D.vendedores.forEach(v => ven[norm(v.Vendedor)] = v.ID);
+  const filas = [], errores = [];
+  m.slice(1).forEach((r, k) => {
+    const g = j => j < 0 ? "" : r[j], fila = k + 2;
+    if (![C.f, C.t, C.i].some(j => String(g(j)).trim())) return;
+    let f = g(C.f); f = f instanceof Date ? iso(new Date(f.getTime() + 12 * 3600e3)) : "";
+    const t = tiendas[norm(g(C.t))], i = imp[norm(g(C.i))], vId = ven[norm(g(C.v))] || "";
+    const mal = [!f && "fecha", !t && "tienda", !i && "impulsadora"].filter(Boolean);
+    if (mal.length) { errores.push(`Fila ${fila}: revisa ${mal.join(", ")}`); return; }
+    filas.push({fecha: f, vendedor_id: vId, ...t, impulsador_id: i, turno: String(g(C.tu)).trim(), horas: Number(g(C.h)) || 7,
+      actividad: String(g(C.a)).trim() || "Impulso", tienda: String(g(C.t)).trim(), responsable: String(g(C.i)).trim()});
+  });
+  return {filas, errores};
+}
 function leerLista(buf) {
   const wb = XLSX.read(buf, {type: "array", cellDates: true}), filas = [];
+  const pl = leerPlantilla(wb); if (pl) return pl;
   for (const nombre of wb.SheetNames) {
     const m = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header: 1, raw: true, defval: ""});
     let cab = -1, mapa = {};
@@ -621,30 +653,47 @@ function leerLista(buf) {
 function vCargar() {
   const c = S.carga || {};
   if (c.res) return `<div style="text-align:center;margin-top:8vh"><div style="font-size:70px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Lista cargada</p></div>
-    <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
+    <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>${c.plantilla ? `<br>· ${c.res.programadas} programado${c.res.programadas === 1 ? "" : "s"} · ${c.res.hechas} ya hecho${c.res.hechas === 1 ? "" : "s"}<br>` : ""}↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
     <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
   return `<button class="atras" onclick="ir('muestras')">← Muestras</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las vendedoras.</p>
   <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${c.ven === v.ID ? "on" : ""}" onclick="S.carga={...(S.carga||{}),ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>
   <div class="dia">2. Elige el archivo</div>
   <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " impulsos" : ".xlsx o .xlsm"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
-  ${c.filas ? `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
-  <p class="sub">Si algo ya estaba cargado, no se repite.</p><button class="btn" onclick="subirLista()">Cargar ${c.filas.length} impulsos</button>` : ""}`;
+  ${c.errores && c.errores.length ? `<div class="dia">Hay que corregir el Excel</div><div class="caja" style="background:#FDECEA;color:#9B2C2C">${c.errores.slice(0, 10).map(esc).join("<br>")}${c.errores.length > 10 ? `<br>… y ${c.errores.length - 10} más` : ""}</div>
+  <p class="sub">La tienda y la impulsadora tienen que elegirse del menú de la plantilla. Si falta una tienda, agrégala primero en Ajustes.</p>` : ""}
+  ${c.filas && c.filas.length ? `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.tienda || x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}${x.turno ? " · " + esc(x.turno) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
+  ${c.plantilla ? (() => { const h = D.hoy, fut = c.filas.filter(x => x.fecha >= h).length; return `<p class="sub">Plantilla de vendedoras ✓ · ${fut} por venir (quedan programados) · ${c.filas.length - fut} ya pasaron (quedan como hechos)</p>`; })() : ""}
+  <p class="sub">Si algo ya estaba cargado, no se repite.</p>${c.errores && c.errores.length ? "" : `<button class="btn" onclick="subirLista()">Cargar ${c.filas.length} impulsos</button>`}` : ""}`;
 }
 async function leerArchivo(inp) {
   const f = inp.files[0]; if (!f) return;
   try {
     await conEspera(cargarXLSX);
-    const filas = leerLista(await f.arrayBuffer());
-    if (!filas.length) return aviso("No encontré las columnas RAZÓN SOCIAL (o CLIENTE) y FECHA en ese archivo.", true);
-    const ven = (S.carga && S.carga.ven) || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
-    S.carga = {ven, archivo: f.name, filas}; pintar();
+    const leido = leerLista(await f.arrayBuffer());
+    const plantilla = !Array.isArray(leido), filas = plantilla ? leido.filas : leido, errores = plantilla ? leido.errores : [];
+    if (!filas.length && !errores.length) return aviso("No encontré las columnas RAZÓN SOCIAL (o CLIENTE) y FECHA en ese archivo.", true);
+    const deFila = plantilla && filas.find(x => x.vendedor_id);
+    const ven = (deFila && deFila.vendedor_id) || (S.carga && S.carga.ven) || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
+    S.carga = {ven, archivo: f.name, filas, plantilla, errores}; pintar();
   } catch (e) { aviso(e.message, true); }
 }
 async function subirLista() {
   const c = S.carga;
   if (!c.ven) return aviso("Toca de quién es la lista.", true);
-  try { const res = await conEspera(() => llamar("cargar_cronograma", {vendedor_id: c.ven, archivo: c.archivo, filas: c.filas})); await conEspera(cargar); S.carga = {...c, res}; pintar(); }
-  catch (e) { aviso(e.message, true); }
+  if (c.plantilla && c.errores.length) return aviso("Hay filas por corregir en el Excel. Corrígelas y vuelve a elegir el archivo.", true);
+  try {
+    let res;
+    if (c.plantilla) {
+      // una llamada por vendedora (cada fila trae la suya; si no, la elegida arriba)
+      const grupos = {}; c.filas.forEach(x => (grupos[x.vendedor_id || c.ven] = grupos[x.vendedor_id || c.ven] || []).push(x));
+      res = {nuevas: 0, repetidas: 0, programadas: 0, hechas: 0};
+      for (const v in grupos) {
+        const r = await conEspera(() => llamar("importar_asistencia", {vendedor_id: v, archivo: c.archivo, segun_fecha: true, filas: grupos[v]}));
+        for (const k in res) res[k] += r[k] || 0;
+      }
+    } else res = await conEspera(() => llamar("cargar_cronograma", {vendedor_id: c.ven, archivo: c.archivo, filas: c.filas}));
+    await conEspera(cargar); S.carga = {...c, res}; pintar();
+  } catch (e) { aviso(e.message, true); }
 }
 
 // ============================================================ AGREGAR IMPULSO (uno o varios días)
