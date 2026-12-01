@@ -204,7 +204,13 @@ const nomImp = id => (IX.imp[id] || {}).Impulsador || "Sin asignar";
 const nomVen = id => (IX.ven[id] || {}).Vendedor || "";
 function vigente(lista, fecha) { if (!lista) return null; fecha = fecha || D.hoy; let m = null, v = null; for (const [d, x] of lista) if (d <= fecha && (m === null || d >= m)) { m = d; v = x; } return v; }
 const costoDe = (codigo, fecha) => vigente(D.costos[codigo], fecha) ?? 0;
-function tarifaDe(p) { if (p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined) return Number(p.Inversion) || 0; return vigente(D.tarifas[p.Impulsador_ID], p.Fecha) ?? 0; }
+// Manda el costo por día de la impulsadora; la INVERSION de la lista solo se usa si ella no tiene costo cargado.
+function tarifaDe(p) { const v = vigente(D.tarifas[p.Impulsador_ID], p.Fecha); if (v !== null) return v; return (p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined) ? Number(p.Inversion) || 0 : 0; }
+const fCorta = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) + "/" + f.slice(0, 4) : "";
+function periodosTarifa(impId) {
+  const l = [...(D.tarifas[impId] || [])].sort((a, b) => a[0].localeCompare(b[0]));
+  return l.map(([d, v], i) => ({desde: d, hasta: l[i + 1] ? sumar(l[i + 1][0], -1) : "", valor: v}));
+}
 const muestrasDe = id => (D.muestras || {})[id] || [];
 const nBot = arr => arr.reduce((s, x) => s + (x.cantidad || 0), 0);
 const progDe = id => D.programacion.find(p => p.ID === id);
@@ -542,8 +548,11 @@ function vCosto() {
   const prev = iso(new Date(y, m - 2, 1)).slice(0, 7), sig = iso(new Date(y, m, 1)).slice(0, 7);
   return `<div class="semana"><button onclick="S.mesCosto='${prev}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">Costo de ${MESES[m - 1]}</p><button onclick="S.mesCosto='${sig}';pintar()" aria-label="Mes siguiente">›</button></div>
   <p class="sub">Todo a costo LP · no es venta</p>
-  <div class="kpis"><div class="kpi"><span>Costo total</span><b>${soles(r.gasto)}</b></div><div class="kpi"><span>Impulsos hechos</span><b>${r.realizadas} de ${r.programadas}</b></div>
-  <div class="kpi"><span>Botellas usadas</span><b>${r.botellas}</b></div><div class="kpi"><span>Volvieron</span><b>${r.volvieron || 0}</b></div></div>
+  <div class="kpis"><div class="kpi"><span>Costo real (contado)</span><b>${soles(r.gasto)}</b></div><div class="kpi"><span>Costo planificado</span><b>${soles(r.costo_plan)}</b></div>
+  <div class="kpi" style="grid-column:1/-1;background:var(--suave)"><span>Costo estimado del mes (lo contado + lo que falta según lo planificado)</span><b>${soles(r.costo_estimado)}</b></div>
+  <div class="kpi"><span>Impulsos hechos</span><b>${r.realizadas} de ${r.programadas}</b></div><div class="kpi"><span>Botellas usadas</span><b>${r.botellas}</b></div>
+  <div class="kpi"><span>Volvieron al almacén</span><b>${r.volvieron || 0}</b></div><div class="kpi"><span>No se hicieron</span><b>${r.canceladas}</b></div></div>
+  <p class="sub">El costo real aparece cuando se cuenta el impulso. Las botellas del carrito son lo planificado.</p>
   <div class="dia">Por impulsadora</div>${barras(r.por_impulsador, "var(--azul)")}
   <div class="dia">Por vendedora</div>${barras(r.por_vendedor.filter(x => x.nombre !== "-"), "var(--nar)")}
   <div class="dia">Por tienda</div>${barras(r.por_sede, "var(--ver)")}
@@ -652,16 +661,49 @@ async function guardarMae(tipo, id, campos, extra = {}) {
 }
 const selActivo = v => `<select id="h-act"><option value="SI">Sí</option><option value="NO" ${activo({Activo: v}) ? "" : "selected"}>No (ya no se usa)</option></select>`;
 function editarImp(id) {
-  const i = IX.imp[id], t = i ? vigente(D.tarifas[i.ID], D.hoy) : null;
+  const i = IX.imp[id];
+  const per = i ? periodosTarifa(i.ID) : [];
+  const hist = per.length ? per.map(x => `<div class="lin" style="box-shadow:none;background:var(--fondo);margin-bottom:6px"><div class="n">${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)} <span style="display:inline;color:var(--vero);font-weight:700">· vigente</span>`}</div><b>${soles(x.valor)}</b></div>`).join("")
+    : `<p class="sub" style="margin:0">Todavía no tiene costo por día.</p>`;
   hoja(`<p class="tt" style="font-size:20px">${i ? "Editar: " + esc(i.Impulsador) : "Nueva impulsadora"}</p>
-  <label class="campo"><span>Nombre</span><input id="h-nom" value="${esc(i ? i.Impulsador : "")}"></label>
+  <label class="campo"><span>Nombre (puedes agregar apellidos)</span><input id="h-nom" value="${esc(i ? i.Impulsador : "")}"></label>
   <label class="campo"><span>Tipo</span><select id="h-tipo"><option>Interna</option><option ${i && i.Tipo === "Externa" ? "selected" : ""}>Externa</option></select></label>
-  <label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01" value="${t ?? ""}"></label>
-  <label class="campo"><span>Este costo vale desde</span><input id="h-desde" type="date" value="${D.hoy}"></label>
-  <p class="sub">Los impulsos de antes de esa fecha conservan el costo anterior.</p>
-  ${i ? `<label class="campo"><span>¿Sigue trabajando?</span>${selActivo(i.Activo)}</label>` : ""}
+  ${i ? `<label class="campo"><span>¿Sigue trabajando?</span>${selActivo(i.Activo)}</label>
+  <div class="dia">Costo por día · historial</div>${hist}
+  <button class="btn blanco" onclick="periodoTarifa('${i.ID}')"><i class="ti ti-calendar-dollar"></i> Cambiar o corregir el costo por día</button>`
+  : `<label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01"></label>
+  <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${D.hoy.slice(0, 8)}01"></label>`}
   <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
-  $("#h-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#h-nom").value, Tipo: $("#h-tipo").value, ...(i ? {Activo: $("#h-act").value} : {})}, {tarifa: $("#h-tar").value, desde: $("#h-desde").value});
+  $("#h-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#h-nom").value, Tipo: $("#h-tipo").value, ...(i ? {Activo: $("#h-act").value} : {})},
+    i ? {} : {tarifa: $("#h-tar").value, desde: $("#h-desde").value});
+}
+function periodoTarifa(id) {
+  const i = IX.imp[id], ini = D.hoy.slice(0, 8) + "01";
+  hoja(`<p class="tt" style="font-size:20px">Costo por día de ${esc(i.Impulsador)}</p>
+  <p class="sub">Para un cambio de precio, pon solo "desde". Para corregir un periodo puntual (por ejemplo, solo noviembre), pon "desde" y "hasta": después de esa fecha sigue el costo que ya tenía.</p>
+  <label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${ini}"></label>
+  <label class="campo"><span>Hasta (vacío = de ahí en adelante)</span><input id="h-hasta" type="date"></label>
+  <div class="caja"><label><input type="checkbox" id="h-rec" checked><span>Corregir también los impulsos <b>ya contados</b> en ese periodo</span></label></div>
+  <div class="tot" id="h-prev">Escribe el monto y las fechas.</div>
+  <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="editarImp('${id}')">Volver</button>`);
+  const prev = () => {
+    const t = $("#h-tar").value, d = $("#h-desde").value, h = $("#h-hasta").value;
+    if (t === "" || !d) return;
+    const desp = h ? vigente(D.tarifas[id], sumar(h, 1)) : null;
+    const n = Object.values(D.registros || {}).filter(r => r.impulsador_id === id && r.fecha >= d && (!h || r.fecha <= h)).length;
+    $("#h-prev").innerHTML = `${esc(i.Impulsador)} costará <b>${soles(t)}</b> por día ${h ? `del ${fCorta(d)} al ${fCorta(h)}` : `desde el ${fCorta(d)} en adelante`}.` +
+      (h ? `<br>Desde el ${fCorta(sumar(h, 1))} sigue en ${desp === null ? "sin costo" : soles(desp)}.` : "") + (n ? `<br>${n} impulso${n > 1 ? "s" : ""} ya contado${n > 1 ? "s" : ""} en ese periodo.` : "");
+  };
+  ["#h-tar", "#h-desde", "#h-hasta"].forEach(s => $(s).oninput = prev);
+  $("#h-ok").onclick = async () => {
+    if ($("#h-tar").value === "") return aviso("Escribe el costo por día.", true);
+    try {
+      const r = await conEspera(() => llamar("tarifa_periodo", {impulsador_id: id, tarifa: $("#h-tar").value, desde: $("#h-desde").value, hasta: $("#h-hasta").value, recalcular: $("#h-rec").checked}));
+      await conEspera(cargar); aviso("Costo guardado" + (r.recalculados ? ` · ${r.recalculados} impulso${r.recalculados > 1 ? "s" : ""} corregido${r.recalculados > 1 ? "s" : ""}` : ""));
+      S.res = null; editarImp(id); pintar();
+    } catch (e) { aviso(e.message, true); }
+  };
 }
 function editarTienda(id) {
   const s = IX.sede[id], c = s ? IX.cli[s.Cliente_ID] : null;
