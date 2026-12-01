@@ -2,779 +2,714 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F6FD0">
 <title>Control de Impulsos · Andes Gourmet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.API_URL = "https://script.google.com/macros/s/AKfycbzN6m5kR0deTMBcK9MIj9533jFipmC7iGiW8Tf3YnyFg2J6t_ZjvvNkJYtqC0B-Sm02WQ/exec";</script>
 <style>
-:root{--azul:#1F4E8C;--azul-claro:#D6E6FA;--amarillo:#F8DDA4;--amarillo-borde:#E9C77F;--verde:#0A8A0A;--verde-h:#087508;
---borde:#D0D0D0;--gris:#F2F2F2;--txt:#1E1E1E;--txt2:#6B6B6B;--rojo:#A32D2D;--rojo-claro:#FCEBEB;--fondo:#F5F5F3}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--txt);background:var(--fondo);font-size:15px}
-.app{max-width:1100px;margin:18px auto;background:#fff;border:1px solid #E4E4E4;border-radius:14px;overflow:hidden}
-nav{display:flex;gap:4px;align-items:center;padding:8px 14px;border-bottom:1px solid #E4E4E4;overflow-x:auto}
-nav button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;color:#333;cursor:pointer;white-space:nowrap}
-nav button.activo{background:var(--azul-claro);color:var(--azul)}
-nav .marca{margin-left:auto;color:var(--txt2);font-size:12px;white-space:nowrap}
-.vista{display:none;padding:18px 22px 26px}.vista.activa{display:block}
-h1{font-size:21px;font-weight:600;margin:4px 0 14px}
-h2{font-size:15px;font-weight:600;color:var(--azul);margin:18px 0 10px}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px}
-.campo{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
-.campo>label{color:var(--txt2)}
-input,select,textarea{font:inherit;color:var(--txt);border:1px solid var(--borde);border-radius:7px;padding:8px 10px;width:100%;background:#fff;min-height:38px}
-input:focus,select:focus,textarea:focus{outline:2px solid #8DB4E8;outline-offset:0;border-color:#8DB4E8}
-.amarillo{background:var(--amarillo);border-color:var(--amarillo-borde)}
-.pista{font-size:12px;color:var(--txt2);margin:-4px 0 8px 140px}
-.lineas{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px 28px;gap:6px 8px;align-items:center}
-.lineas .cab{font-size:13px;color:var(--txt2)}
-.sub{font-size:14px;padding-left:4px}.sub.mal{color:var(--rojo);font-size:12px}
-.quitar{border:0;background:none;color:#999;cursor:pointer;font-size:18px;padding:0}
-.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #E4E4E4;margin-top:16px;padding-top:12px}
-.total b{font-size:16px}.total .monto{font-size:22px;font-weight:600}
-.panel{background:var(--gris);border-radius:10px;padding:12px 14px}
-.panel .k{color:var(--txt2);font-size:13px}.panel .v{font-size:26px;font-weight:600;line-height:1.3}.panel .alerta{color:var(--rojo);font-size:13px}
-.btn{display:block;width:100%;border:1px solid var(--borde);background:#fff;border-radius:9px;padding:10px;font:inherit;cursor:pointer;margin-top:12px;color:var(--txt)}
-.btn:hover{background:#FAFAFA}.btn:disabled{opacity:.6;cursor:wait}
-.btn.verde{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:600;padding:12px;font-size:16px}
-.btn.verde:hover{background:var(--verde-h)}
-.btn.azul{background:var(--azul);border-color:var(--azul);color:#fff}
-.btn.peq{display:inline-block;width:auto;padding:6px 12px;margin:0;font-size:13px}
-.nota{font-size:12px;color:var(--txt2);margin-top:12px}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.chip{border:1px solid var(--borde);background:#fff;border-radius:16px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
-.chip.activo{background:var(--azul-claro);border-color:var(--azul-claro);color:var(--azul)}
-.dia{font-size:13px;color:var(--txt2);margin:14px 0 6px;font-weight:600}
-.tarjeta{border:1px solid #E1E1E1;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
-.tarjeta:hover{border-color:#B9B9B9}
-.tarjeta .t1{font-weight:600}.tarjeta .t2{color:var(--txt2);font-size:13px}
-.estado{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.e-Programado{background:#FAEEDA;color:#854F0B}.e-Vencido{background:var(--rojo-claro);color:var(--rojo)}
-.e-Realizado{background:#EAF3DE;color:#27500A}.e-Cancelado{background:#EEE;color:#555}.e-SinFecha{background:var(--rojo-claro);color:var(--rojo)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--txt2);font-weight:500;border-bottom:1px solid #E4E4E4;padding:6px}
-td{border-bottom:1px solid #F0F0F0;padding:7px 6px}td.n,th.n{text-align:right}
-.fila-dato{display:flex;gap:10px;align-items:center;border-bottom:1px solid #EFEFEF;padding:8px 0}
-.fila-dato .t2{color:var(--txt2);font-size:13px}.fila-dato .acc{margin-left:auto;display:flex;gap:6px}
-.inactivo{opacity:.55}
-.fondo-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto;z-index:10}
-.fondo-modal.abierto{display:flex}
-.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:18px 20px}
-.modal h3{margin:0 0 12px;font-size:18px}
-.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.botones .btn{width:auto;flex:1;margin:0}
-.hist{font-size:12px;color:var(--txt2);margin-top:14px;border-top:1px solid #EEE;padding-top:8px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E1E1E;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20;max-width:90%;white-space:pre-line}
+:root{--azul:#2F6FD0;--azulo:#1C4A93;--nar:#F2A93B;--naro:#B97716;--ver:#2E9E7C;--vero:#1D6B52;--rojo:#C4473A;--rojoo:#8E2E25;
+--fondo:#F4F7F9;--suave:#E2ECF8;--sombra:#D7E1EB;--txt:#22303C;--txt2:#6B7A86;--blanco:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fondo);color:var(--txt);font-family:"Segoe UI",Roboto,-apple-system,Arial,sans-serif;font-size:15px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--txt);background:#fff;border:2px solid var(--sombra);border-radius:14px;padding:10px 12px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul)}
+.app{display:none;min-height:100vh}.app.lista{display:block}
+main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
+.side{display:none}
+.hola{font-size:14px;color:var(--txt2);margin:0}.tt{font-size:24px;font-weight:700;margin:2px 0 6px;line-height:1.2}.sub{font-size:14px;color:var(--txt2);margin:0 0 14px}
+.dia{font-size:12px;font-weight:700;color:var(--txt2);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;text-align:left;border-radius:20px;padding:16px 14px;background:#fff;box-shadow:0 3px 0 var(--sombra);display:flex;flex-direction:column;gap:6px;color:var(--txt)}
+.tile:active,.card:active,.op:active,.btn:active,.mini:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sombra)}
+.ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;flex-shrink:0}
+.tile b{font-size:17px}.tile span{font-size:13px;color:var(--txt2);line-height:1.3}
+.card{width:100%;border:0;text-align:left;background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 0 var(--sombra);display:flex;gap:12px;align-items:center;margin-bottom:10px;color:var(--txt)}
+.card .ico{width:42px;height:42px;border-radius:13px;background:var(--suave);color:var(--azul);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.card .tx{flex:1;min-width:0}.card .tx b{display:block;font-size:15px}.card .tx span{font-size:13px;color:var(--txt2)}
+.est{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px;white-space:nowrap}
+.e-pend{background:#FDEBD0;color:#8A5300}.e-listo{background:#D6F0E7;color:var(--vero)}.e-venc{background:#FBE1DE;color:var(--rojo)}.e-gris{background:#E8ECEF;color:#5D6B76}.e-azul{background:var(--suave);color:var(--azul)}
+.btn{display:block;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:var(--azul);box-shadow:0 4px 0 var(--azulo);width:100%;text-align:center;margin-top:10px}
+.btn.verde{background:var(--ver);box-shadow:0 4px 0 var(--vero)}.btn.rojo{background:var(--rojo);box-shadow:0 4px 0 var(--rojoo)}
+.btn.blanco{background:#fff;color:var(--azul);box-shadow:0 4px 0 var(--sombra)}.btn:disabled{opacity:.6;cursor:wait}
+.mini{border:0;border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;color:#fff;background:var(--azul);box-shadow:0 3px 0 var(--azulo);white-space:nowrap}
+.mini.verde{background:var(--ver);box-shadow:0 3px 0 var(--vero)}.mini.blanco{background:#fff;color:var(--azul);box-shadow:0 3px 0 var(--sombra)}
+.atras{border:0;background:none;color:var(--txt2);font-size:15px;padding:4px 0;margin-bottom:6px}
+.prog{height:7px;background:#fff;border-radius:7px;margin:6px 0 16px}.prog div{height:7px;border-radius:7px;background:var(--azul);transition:width .3s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:0;border-radius:16px;padding:7px 14px;font-size:13px;background:#fff;color:#4A5966;box-shadow:0 2px 0 var(--sombra)}.chip.on{background:var(--azul);color:#fff;box-shadow:0 2px 0 var(--azulo)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{background:#fff;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 0 var(--sombra);text-align:center}
+.prod.en{outline:2px solid var(--azul)}
+.prod b{font-size:13px;line-height:1.25;min-height:32px}.prod span{font-size:12px;color:var(--txt2)}
+.cnt{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}
+.cnt button{width:36px;height:36px;border:0;border-radius:11px;background:var(--suave);color:var(--txt);font-size:20px;font-weight:700}
+.caja{background:#fff;border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0;box-shadow:0 2px 0 var(--sombra)}
+.caja label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.caja input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex-shrink:0}
+.tot{background:var(--suave);border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0}
+.frase{background:#fff;border-radius:18px;padding:18px;font-size:17px;line-height:1.6;box-shadow:0 2px 0 var(--sombra)}
+.op{width:100%;border:0;text-align:left;background:#fff;border-radius:18px;padding:15px;display:flex;gap:14px;align-items:center;box-shadow:0 3px 0 var(--sombra);margin-bottom:12px;color:var(--txt)}
+.op b{display:block;font-size:17px}.op span{font-size:13px;color:var(--txt2)}
+.lin{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:9px;box-shadow:0 2px 0 var(--sombra)}
+.lin .n{flex:1;font-size:15px;min-width:0}.lin .n span{display:block;font-size:12px;color:var(--txt2)}
+.campo{display:block;margin-bottom:12px}.campo>span{display:block;font-size:13px;color:var(--txt2);margin:0 0 4px 2px}
+.tranq{font-size:13px;color:var(--txt2);text-align:center;margin:16px 0}
+.vacio{background:#fff;border-radius:18px;padding:18px;text-align:center;color:var(--txt2);box-shadow:0 2px 0 var(--sombra)}
+.semana{display:flex;align-items:center;gap:8px;margin-bottom:6px}.semana button{border:0;background:#fff;width:38px;height:38px;border-radius:12px;box-shadow:0 2px 0 var(--sombra);font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .d{color:var(--txt2);font-size:12px;font-weight:700}
+.cal .c{border:0;background:#fff;border-radius:12px;min-height:54px;padding-top:5px;font-size:13px;color:var(--txt);box-shadow:0 2px 0 var(--sombra)}
+.cal .c.fuera{opacity:.35}.cal .c.hoy{outline:2px solid var(--azul)}.cal .c.sel{background:var(--azul);color:#fff}
+.pts{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:6px;padding:0 3px}.pts i{width:7px;height:7px;border-radius:50%}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.kpi{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 0 var(--sombra)}.kpi span{font-size:13px;color:var(--txt2)}.kpi b{display:block;font-size:24px;margin-top:2px}
+.fila{display:grid;grid-template-columns:minmax(0,120px) 1fr 82px;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}
+.fila .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fila .v{text-align:right;font-weight:700}
+.bar{height:12px;border-radius:7px;background:var(--azul);min-width:4px}
+.subir{display:flex;gap:14px;align-items:center;border:2px dashed var(--sombra);border-radius:18px;padding:16px;background:#fff;cursor:pointer}
+.nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:5;display:flex;justify-content:space-around;background:#fff;border-radius:20px;padding:8px 2px;box-shadow:0 4px 20px rgba(30,40,50,.12);max-width:620px;margin:0 auto}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#9AA7B2;min-width:58px;padding:2px 0}
+.nav button i{font-size:24px}.nav button.on{color:var(--azul);font-weight:700}
+.barra-carro{position:fixed;left:10px;right:10px;bottom:86px;z-index:4;max-width:620px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;color:#fff;background:var(--azul);box-shadow:0 4px 0 var(--azulo);font-weight:700;border:0;font-size:15px}
+.panel-carro{display:none}
+.velo{position:fixed;inset:0;background:rgba(20,30,40,.4);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.hoja{background:var(--fondo);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px 26px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:30;background:var(--txt);color:#fff;padding:12px 18px;border-radius:14px;max-width:90%;white-space:pre-line;font-size:14px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .toast.mal{background:var(--rojo)}
-.vacio{color:var(--txt2);padding:20px 0}
-.seg{display:flex;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
-.seg button{flex:1;border:0;background:#fff;font:inherit;font-size:13px;padding:7px;cursor:pointer}
-.seg button.on{background:var(--azul-claro);color:var(--azul)}
-.dsem{display:flex;gap:5px;flex-wrap:wrap}
-.dsem button{width:36px;height:34px;border:1px solid var(--borde);background:#fff;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
-.dsem button.on{background:var(--azul-claro);color:var(--azul);border-color:#8DB4E8}
-.pill{display:inline-block;font-size:12px;padding:2px 7px;margin:0 4px 4px 0;border-radius:6px;background:var(--gris)}
-/* calendario */
-.cal-cab{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.cal-cab .mes{font-size:18px;font-weight:600;min-width:170px;text-align:center}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #E4E4E4;border-left:1px solid #E4E4E4}
-.cal .ds{font-size:12px;color:var(--txt2);text-align:center;padding:6px 0;border-right:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4;background:#FAFAFA}
-.cal .c{min-height:96px;border-right:1px solid #E4E4E4;border-bottom:1px solid #E4E4E4;padding:4px;cursor:pointer;overflow:hidden}
-.cal .c:hover{background:#FBFBFB}.cal .c.fuera{background:#FAFAFA;color:#BBB}.cal .c.sel{outline:2px solid #8DB4E8;outline-offset:-2px}
-.cal .num{font-size:12px;color:var(--txt2)}.cal .c.hoy .num{background:var(--azul);color:#fff;border-radius:10px;padding:0 6px}
-.ev{font-size:11px;border-radius:5px;padding:2px 5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev.e-Programado{background:#FAEEDA;color:#854F0B}.ev.e-Vencido{background:var(--rojo-claro);color:var(--rojo)}
-.ev.e-Realizado{background:#EAF3DE;color:#27500A}.ev.e-Cancelado{background:#EEE;color:#777;text-decoration:line-through}
-.mas{font-size:11px;color:var(--txt2);margin-top:2px}
-.puntos{display:none}
-.leyenda{display:flex;gap:12px;font-size:12px;color:var(--txt2);margin:8px 0;flex-wrap:wrap}
-.leyenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
-.pin{max-width:340px;margin:80px auto;text-align:center}
-.pin input{font-size:22px;text-align:center;letter-spacing:6px}
-@media (max-width:760px){
- .app{margin:0;border-radius:0;border:0}
- .vista{padding:14px}
- .grid2{grid-template-columns:1fr;gap:10px}
- .campo{grid-template-columns:1fr;gap:4px}.pista{margin-left:0}
- input,select,textarea{font-size:16px}
- .lineas{grid-template-columns:minmax(0,1fr) 64px 74px 22px}
- nav .marca{display:none}
- .cal .c{min-height:54px}.cal .ev,.cal .mas{display:none}
- .cal .puntos{display:flex;gap:2px;flex-wrap:wrap;margin-top:4px}
- .cal .puntos i{width:7px;height:7px;border-radius:50%;background:#E9C77F}
- .cal .puntos i.e-Realizado{background:#97C459}.cal .puntos i.e-Vencido{background:#E24B4A}.cal .puntos i.e-Cancelado{background:#BBB}
+.cargando{position:fixed;inset:0;background:rgba(244,247,249,.7);z-index:25;display:none;align-items:center;justify-content:center;font-weight:700;color:var(--azul);font-size:16px}
+.pin{max-width:360px;margin:12vh auto;padding:0 20px;text-align:center}
+.pin input{font-size:26px;text-align:center;letter-spacing:8px;margin:14px 0 4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (min-width:900px){
+ .app{display:none;grid-template-columns:230px 1fr}
+ .app.lista{display:grid}
+ .side{display:block;background:#fff;padding:20px 12px;position:sticky;top:0;height:100vh}
+ .side .logo{font-weight:800;font-size:17px;margin:0 0 20px 10px;color:var(--azul)}
+ .side button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-size:15px;color:#5D6B76;margin-bottom:4px;text-align:left}
+ .side button i{font-size:22px}.side button.on{background:var(--suave);color:var(--azul);font-weight:700}
+ .side .sep{height:1px;background:var(--sombra);margin:16px 6px}
+ .nav,.barra-carro{display:none!important}
+ main{max-width:1000px;padding:28px 30px 40px;margin:0}
+ main.con-carro{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}
+ .panel-carro{display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:18px;box-shadow:0 2px 0 var(--sombra);position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;align-self:start}
+ .tiles{grid-template-columns:repeat(4,1fr)}
+ .velo{align-items:center}.hoja{border-radius:22px}
 }
 </style>
 </head>
 <body>
-<div class="app" id="app" style="display:none">
-<nav>
- <button data-ir="inicio">Inicio</button>
- <button data-ir="formulario">Formulario</button>
- <button data-ir="calendario">Calendario</button>
- <button data-ir="agenda">Agenda</button>
- <button data-ir="resumen">Resumen</button>
- <button data-ir="datos">Impulsadores y locales</button>
- <span class="marca">Control de Impulsos · Andes Gourmet</span>
-</nav>
-
-<!-- INICIO -->
-<section class="vista" id="v-inicio">
- <h1>Control de Impulsos</h1>
- <div class="kpis">
-  <div class="panel"><div class="k">Pendientes</div><div class="v" id="i-pend">–</div></div>
-  <div class="panel"><div class="k">Ya pasaron sin registrar</div><div class="v" id="i-venc" style="color:var(--rojo)">–</div></div>
-  <div class="panel"><div class="k">Hoy</div><div class="v" id="i-hoy">–</div></div>
-  <div class="panel"><div class="k">Gasto del mes</div><div class="v" id="i-gasto">–</div></div>
- </div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-  <button class="btn verde" data-ir="formulario">Registrar impulso</button>
-  <button class="btn azul" data-ir="calendario">Ver calendario</button>
-  <button class="btn" data-accion="programar">Programar impulsos</button>
-  <button class="btn" data-accion="cronograma">Cargar cronograma</button>
- </div>
- <h2>Hoy</h2><div id="i-lista"></div>
-</section>
-
-<!-- FORMULARIO -->
-<section class="vista" id="v-formulario">
- <div class="grid2">
-  <div>
-   <h1>Registrar impulso realizado</h1>
-   <h2>1. ¿Qué impulso?</h2>
-   <div class="campo"><label for="f-prog">Del cronograma</label><select id="f-prog" class="amarillo"></select></div>
-   <div class="campo"><label for="f-fecha">Fecha</label><input id="f-fecha" type="date"></div>
-   <div class="campo"><label for="f-local">Local</label><input id="f-local" list="dl-locales" placeholder="escribe para buscar…" autocomplete="off"></div>
-   <div class="pista" id="f-dir"></div>
-   <div class="campo"><label for="f-imp">Impulsadora</label><input id="f-imp" list="dl-imp" placeholder="escribe para buscar…" autocomplete="off"></div>
-   <div class="campo"><label for="f-tarifa">Tarifa (S/)</label><input id="f-tarifa" type="number" min="0" step="0.01" inputmode="decimal"></div>
-   <h2>2. Botellas usadas</h2>
-   <div class="lineas" id="lineas"><div class="cab">SKU</div><div class="cab">Botellas</div><div class="cab">Subtotal</div><div></div></div>
-   <div class="campo" style="margin-top:12px"><label for="f-obs">Observaciones</label><input id="f-obs" placeholder="opcional"></div>
-   <div class="total"><b>Gasto total</b><span class="monto" id="f-total">S/ 0.00</span></div>
-  </div>
-  <aside>
-   <div class="panel"><div class="k">Pendientes</div><div class="v" id="f-pend">–</div><div class="alerta" id="f-venc"></div></div>
-   <button class="btn verde" id="b-guardar">Guardar impulso</button>
-   <button class="btn" id="b-cambiar">Cambiar local</button>
-   <button class="btn" data-accion="cronograma">Cargar cronograma</button>
-   <button class="btn" id="b-limpiar" style="font-size:13px;color:var(--txt2)">Limpiar formulario</button>
-   <p class="nota">Las celdas amarillas se llenan; el resto es automático.</p>
-  </aside>
- </div>
-</section>
-
-<!-- CALENDARIO -->
-<section class="vista" id="v-calendario">
- <div class="filtros" style="justify-content:space-between">
-  <div class="cal-cab"><button class="btn peq" id="c-ant" aria-label="Mes anterior">‹</button><span class="mes" id="c-mes"></span><button class="btn peq" id="c-sig" aria-label="Mes siguiente">›</button><button class="btn peq" id="c-hoy">Hoy</button></div>
-  <span style="display:flex;gap:6px;flex-wrap:wrap"><select class="f-vend" style="width:auto;min-height:32px;padding:4px 8px"></select><button class="btn peq azul" data-accion="programar">+ Programar</button></span>
- </div>
- <div class="leyenda"><span style="--c:#FAC775">Programado</span><span style="--c:#97C459">Realizado</span><span style="--c:#F09595">Ya pasó sin registrar</span><span style="--c:#D3D1C7">No se hizo</span></div>
- <div class="cal" id="cal"></div>
- <h2 id="c-dia-tit"></h2><div id="c-dia"></div>
-</section>
-
-<!-- AGENDA -->
-<section class="vista" id="v-agenda">
- <h1>Agenda de impulsos</h1>
- <div class="filtros">
-  <button class="chip activo" data-est="pend">Pendientes</button>
-  <button class="chip" data-est="Vencido">Ya pasaron</button>
-  <button class="chip" data-est="Realizado">Realizados</button>
-  <button class="chip" data-est="Cancelado">No se hicieron</button>
-  <button class="chip" data-est="todas">Todas</button>
-  <select class="f-vend" style="width:auto;min-height:32px;padding:4px 8px"></select>
-  <input id="a-buscar" placeholder="Buscar local o impulsadora" style="width:220px;min-height:32px;padding:4px 10px">
-  <span style="margin-left:auto;display:flex;gap:6px"><button class="btn peq" data-accion="programar">+ Programar</button><button class="btn peq" data-accion="cronograma">Cargar cronograma</button></span>
- </div>
- <div id="a-lista"></div>
-</section>
-
-<!-- RESUMEN -->
-<section class="vista" id="v-resumen">
- <h1>Resumen de gasto</h1>
- <div class="filtros"><label for="r-mes">Mes</label><input id="r-mes" type="month" style="width:auto"></div>
- <div class="kpis">
-  <div class="panel"><div class="k">Gasto del mes</div><div class="v" id="r-gasto">–</div></div>
-  <div class="panel"><div class="k">Impulsos realizados</div><div class="v" id="r-imp">–</div></div>
-  <div class="panel"><div class="k">Botellas</div><div class="v" id="r-bot">–</div></div>
-  <div class="panel"><div class="k">Programados / realizados / no se hicieron</div><div class="v" id="r-prog">–</div></div>
- </div>
- <h2>Por vendedor</h2><div id="r-t-ven"></div>
- <h2>Por impulsadora</h2><div id="r-t-imp"></div>
- <h2>Por local</h2><div id="r-t-sed"></div>
- <h2>Por SKU</h2><div id="r-t-sku"></div>
- <p class="nota">El análisis completo va en el Excel de control, que lee estos mismos datos.</p>
-</section>
-
-<!-- DATOS -->
-<section class="vista" id="v-datos">
- <h1>Impulsadores y locales</h1>
- <div class="filtros"><button class="chip activo" data-mae="imp">Impulsadores</button><button class="chip" data-mae="cli">Clientes y sedes</button><button class="chip" data-mae="ven">Vendedores</button>
-  <input id="d-buscar" placeholder="Buscar" style="width:200px;min-height:32px;padding:4px 10px"><button class="btn peq azul" id="d-nuevo" style="margin-left:auto">+ Nuevo</button></div>
- <div id="d-lista"></div>
-</section>
-</div>
-
-<!-- CLAVE -->
 <div class="pin" id="pin" style="display:none">
- <h1>Control de Impulsos</h1>
- <p class="nota" style="font-size:14px">Escribe la clave del supervisor.</p>
- <input id="pin-in" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
- <button class="btn azul" id="pin-ok">Entrar</button>
- <p class="nota" id="pin-err" style="color:var(--rojo)"></p>
+ <div class="ic" style="background:var(--azul);margin:0 auto 14px;width:64px;height:64px;border-radius:20px;font-size:34px"><i class="ti ti-package"></i></div>
+ <p class="tt">Control de Impulsos</p>
+ <p class="sub">Escribe tu clave para entrar.</p>
+ <input id="pin-in" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="Clave">
+ <p id="pin-err" style="color:var(--rojo);font-size:14px;min-height:20px;margin:4px 0"></p>
+ <button class="btn" id="pin-ok">Entrar</button>
 </div>
 
-<datalist id="dl-locales"></datalist><datalist id="dl-imp"></datalist><datalist id="dl-sku"></datalist>
-<div class="fondo-modal" id="modal"><div class="modal" id="modal-c"></div></div>
+<div class="app" id="app">
+ <aside class="side" id="side"></aside>
+ <main id="main"></main>
+ <nav class="nav" id="nav"></nav>
+</div>
+<div id="capa"></div>
 <div class="toast" id="toast"></div>
+<div class="cargando" id="cargando">Un momento…</div>
+<datalist id="dl-tiendas"></datalist><datalist id="dl-sku"></datalist>
 
 <script>
-let D = null, PIN = localStorage.getItem("ci_pin") || "";
+// ============================================================ datos y servidor
+const USUARIO = window.USUARIO || "Omar";
+let D = null, PIN = localStorage.getItem("ci_pin") || "", IX = {};
+let S = {v: "inicio"};          // estado de la pantalla
 const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const soles = n => "S/ " + (Number(n) || 0).toLocaleString("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const fCorta = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "sin fecha";
-const fLarga = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "sin fecha";
-const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const diaSem = iso => iso ? DIAS[new Date(iso + "T12:00:00").getDay()] : "";
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const ETQ = {Sede_ID: "Local", Impulsador_ID: "Impulsadora", Fecha: "Fecha", Actividad: "Actividad", Estado: "Estado"};
-const activo = x => String(x.Activo || "SI").toUpperCase() !== "NO";
-const isoDe = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fd = iso => new Date(iso + "T12:00:00");
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const sumar = (f, n) => { const d = fd(f); d.setDate(d.getDate() + n); return iso(d); };
+const lunesDe = f => { const d = fd(f); return sumar(f, -((d.getDay() + 6) % 7)); };
+const diaTxt = f => { if (!f) return "sin fecha"; if (f === D.hoy) return "hoy"; if (f === sumar(D.hoy, -1)) return "ayer"; if (f === sumar(D.hoy, 1)) return "mañana"; const d = fd(f); return DIAS[d.getDay()] + " " + d.getDate(); };
+const diaLargo = f => { const d = fd(f); return DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()]; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim();
 
-// ---------------------------------------------------------- servidor
-// Página publicada: window.API_URL (fetch, sin sesiones de Google). Vista previa en la PC: google.script.run del simulador.
 function llamar(accion, datos) {
   let p;
   if (window.API_URL) {
     p = fetch(window.API_URL, {method: "POST", credentials: "omit", headers: {"Content-Type": "text/plain;charset=utf-8"},
       body: JSON.stringify({accion, pin: PIN, datos})}).then(r => r.json())
-      .catch(() => { throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo."); })
+      .catch(() => { throw new Error("No hay conexión. Revisa tu internet e intenta de nuevo."); })
       .then(r => { if (!r.ok) throw new Error(r.error); return r.datos; });
   } else {
     p = new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => mal(new Error(String(e.message || e).replace(/^Exception: /, "")))).api(accion, PIN, datos));
   }
-  return p.catch(e => { if (String(e.message).startsWith("CLAVE:")) { pedirPin("Clave incorrecta."); } throw e; });
+  return p.catch(e => { if (String(e.message).startsWith("CLAVE:")) pedirPin("Clave incorrecta."); throw e; });
 }
 function aviso(msg, mal) {
   const t = $("#toast"); t.textContent = msg; t.className = "toast" + (mal ? " mal" : ""); t.style.display = "block";
-  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.style.display = "none", mal ? 7000 : 3500);
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.style.display = "none", mal ? 7000 : 3200);
+}
+async function conEspera(fn) {
+  $("#cargando").style.display = "flex";
+  try { return await fn(); } finally { $("#cargando").style.display = "none"; }
+}
+async function cargar() {
+  D = await llamar("datos", {});
+  indexar();
 }
 
-// ---------------------------------------------------------- clave del supervisor
-function pedirPin(err) {
-  localStorage.removeItem("ci_pin"); PIN = "";
-  $("#app").style.display = "none"; $("#pin").style.display = "block"; $("#pin-err").textContent = err || ""; $("#pin-in").focus();
+// ============================================================ índices y reglas
+function tipoDe(nombre) {
+  const n = norm(nombre);
+  if (/ESPUMANTE|BRUT|CAVA|PROSECCO|SPARKLING|FRIZZANTE|ESPUMOSO/.test(n)) return "Espumante";
+  if (/ROSE\b|ROSADO|ROSE /.test(n)) return "Rosado";
+  if (/ACEITE|AGUA|TONICA|GINGER|VERMOUTH|LICOR|PISCO|WHISK|\bRON\b|\bGIN\b|VODKA|FOURPACK|LATA|VINAGRE|GALLETA|SANGRIA/.test(n)) return "Otros";
+  if (/BLANCO|BLANC\b|CHARDONNAY|TORRONTES|AIREN|VERDEJO|ALBARI|MOSCATO|VIOGNIER|RIESLING|SEMIDULCE BLANCO/.test(n)) return "Blanco";
+  return "Tinto";
 }
-$("#pin-ok").onclick = async () => {
-  PIN = $("#pin-in").value.trim(); if (!PIN) return;
-  $("#pin-ok").disabled = true;
-  try { await cargar(); localStorage.setItem("ci_pin", PIN); $("#pin").style.display = "none"; $("#app").style.display = "block"; ir((location.hash || "#inicio").slice(1)); }
-  catch (e) { if (!String(e.message).startsWith("CLAVE:")) $("#pin-err").textContent = e.message; }
-  finally { $("#pin-ok").disabled = false; }
-};
-$("#pin-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#pin-ok").click(); });
+const COLOR = {Tinto: "#7A1F35", Blanco: "#E3C96A", Rosado: "#E8899A", Espumante: "#F0C9A8", Otros: "#9AA7B2"};
+const botella = (tipo, h = 52) => `<svg width="${Math.round(h * .55)}" height="${h}" viewBox="0 0 34 62" aria-hidden="true"><rect x="13" y="2" width="8" height="14" rx="2" fill="#3a2a22"/><path d="M13 16C13 22 5 24 5 32L5 56Q5 60 9 60L25 60Q29 60 29 56L29 32C29 24 21 22 21 16Z" fill="${COLOR[tipo] || COLOR.Otros}"/><rect x="8" y="36" width="18" height="13" rx="2" fill="#fff" opacity=".85"/></svg>`;
+const corto = sku => String(sku || "").replace(/^\d+\s*-\s*/, "");
 
-// ---------------------------------------------------------- índices
-const IX = {};
 function indexar() {
   IX.cli = Object.fromEntries(D.clientes.map(c => [c.ID, c]));
   IX.sede = Object.fromEntries(D.sedes.map(s => [s.ID, s]));
   IX.imp = Object.fromEntries(D.impulsadores.map(i => [i.ID, i]));
   IX.ven = Object.fromEntries(D.vendedores.map(v => [v.ID, v]));
-  IX.locLabel = {}; IX.labelLoc = {};
-  D.sedes.forEach(s => { const c = IX.cli[s.Cliente_ID] || {}; const l = `${c.Cliente || "?"} · ${s.Sede}`; IX.locLabel[s.ID] = l; IX.labelLoc[l.toUpperCase()] = s.ID; });
-  IX.impNombre = {}; D.impulsadores.forEach(i => IX.impNombre[i.Impulsador.toUpperCase()] = i.ID);
-  IX.skuCod = {}; IX.codSku = {}; D.skus.forEach(s => { IX.skuCod[s.sku.toUpperCase()] = s.codigo; IX.codSku[s.codigo] = s.sku; });
-  const hoy = D.hoy;
+  IX.sku = {}; IX.skuPorNombre = {};
+  D.skus.forEach(s => { s.tipo = tipoDe(s.sku); s.corto = corto(s.sku); IX.sku[s.codigo] = s; IX.skuPorNombre[norm(s.sku)] = s.codigo; IX.skuPorNombre[norm(s.corto)] = s.codigo; });
+  IX.tiendaLabel = {}; IX.labelTienda = {};
+  D.sedes.forEach(s => { const l = tiendaDe(s.ID); IX.tiendaLabel[s.ID] = l; IX.labelTienda[norm(l)] = s.ID; });
   D.programacion.forEach(p => {
-    p.Vista = p.Estado !== "Programado" ? p.Estado : (!p.Fecha ? "SinFecha" : (p.Fecha < hoy ? "Vencido" : "Programado"));
+    p.Vista = p.Estado === "Realizado" ? "Realizado" : p.Estado === "Cancelado" ? "Cancelado" : (!p.Fecha ? "SinFecha" : (p.Fecha < D.hoy ? "Vencido" : "Programado"));
   });
+  $("#dl-tiendas").innerHTML = D.sedes.filter(activo).map(s => `<option value="${esc(IX.tiendaLabel[s.ID])}">`).join("");
+  $("#dl-sku").innerHTML = D.skus.map(s => `<option value="${esc(s.corto)}">`).join("");
 }
-const localDe = p => IX.locLabel[p.Sede_ID] || "(sin local)";
-// Nombre corto para el calendario: la sede, o el cliente si la sede es genérica ("Principal", "Sede 2")
-function corto(p) {
-  const s = IX.sede[p.Sede_ID] || {}, c = IX.cli[s.Cliente_ID] || {};
-  if (!s.Sede || /^(principal|sede \d+)$/i.test(s.Sede)) return (c.Cliente || "?").replace(/^(SUPERMERCADO|DISTRIBUIDORA|INVERSIONES)\s+/i, "").replace(/\s+(S\.?A\.?C?\.?|E\.?I\.?R\.?L\.?)$/i, "");
-  return s.Sede;
+const activo = x => String(x.Activo || "SI").toUpperCase() !== "NO";
+function tiendaDe(sedeId) {
+  const s = IX.sede[sedeId]; if (!s) return "(sin tienda)";
+  const c = IX.cli[s.Cliente_ID] || {};
+  const nc = String(c.Cliente || "?").replace(/^(SUPERMERCADO|DISTRIBUIDORA|INVERSIONES|REPRESENTACIONES)\s+/i, "").replace(/\s+(S\.?A\.?C?\.?|E\.?I\.?R\.?L\.?|S\.?A\.?)$/i, "");
+  const tit = t => t.toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
+  return /^(principal|sede \d+)$/i.test(s.Sede || "") ? tit(nc) : tit(nc) + " · " + s.Sede;
 }
-const sedeDeLabel = l => IX.labelLoc[(l || "").trim().toUpperCase()] || "";
-const impDeNombre = n => IX.impNombre[(n || "").trim().toUpperCase()] || "";
-const nomImp = id => (IX.imp[id] || {}).Impulsador || "";
-const pendiente = p => ["Programado", "Vencido", "SinFecha"].includes(p.Vista);
-const ESTADO_TXT = {Programado: "Programado", Vencido: "Ya pasó", Realizado: "Realizado", Cancelado: "No se hizo", SinFecha: "Sin fecha"};
-function vigente(lista, fecha) {
-  if (!lista) return null; fecha = fecha || D.hoy; let mejor = null, val = null;
-  for (const [d, v] of lista) if (d <= fecha && (mejor === null || d >= mejor)) { mejor = d; val = v; }
-  return val;
+const nomImp = id => (IX.imp[id] || {}).Impulsador || "Sin asignar";
+const nomVen = id => (IX.ven[id] || {}).Vendedor || "";
+function vigente(lista, fecha) { if (!lista) return null; fecha = fecha || D.hoy; let m = null, v = null; for (const [d, x] of lista) if (d <= fecha && (m === null || d >= m)) { m = d; v = x; } return v; }
+const costoDe = (codigo, fecha) => vigente(D.costos[codigo], fecha) ?? 0;
+function tarifaDe(p) { if (p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined) return Number(p.Inversion) || 0; return vigente(D.tarifas[p.Impulsador_ID], p.Fecha) ?? 0; }
+const muestrasDe = id => (D.muestras || {})[id] || [];
+const nBot = arr => arr.reduce((s, x) => s + (x.cantidad || 0), 0);
+const progDe = id => D.programacion.find(p => p.ID === id);
+function origen(p) {
+  if (D.cambios.some(c => c.Clave === p.ID && c.Tabla === "Programacion" && c.Campo === "Sede_ID")) return "cambiada por " + USUARIO;
+  return p.Vendedor_ID ? "lista de " + nomVen(p.Vendedor_ID) : (p.Origen === "App" ? "agregado por " + USUARIO : "");
+}
+function estadoChip(p) {
+  if (p.Vista === "Realizado") return `<span class="est e-listo">Contado</span>`;
+  if (p.Vista === "Cancelado") return `<span class="est e-gris">No se hizo</span>`;
+  const n = nBot(muestrasDe(p.ID));
+  if (p.Vista === "Vencido") return `<span class="est e-venc">Por contar</span>`;
+  return n ? `<span class="est e-listo">${n} botella${n > 1 ? "s" : ""}</span>` : `<span class="est e-pend">Armar</span>`;
 }
 
-// ---------------------------------------------------------- navegación
-const VISTAS = ["inicio", "formulario", "calendario", "agenda", "resumen", "datos"];
-function ir(v) {
-  if (!VISTAS.includes(v)) v = "inicio";
-  $$(".vista").forEach(s => s.classList.toggle("activa", s.id === "v-" + v));
-  $$("nav button").forEach(b => b.classList.toggle("activo", b.dataset.ir === v));
-  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
-  if (v === "resumen") cargarResumen();
-  if (v === "calendario") pintarCal();
-  window.scrollTo(0, 0);
+// ============================================================ navegación
+const NAV = [["inicio", "home", "Inicio"], ["muestras", "package", "Muestras"], ["contar", "clipboard-check", "Contar"], ["calendario", "calendar", "Calendario"], ["costo", "chart-pie", "Costo"]];
+function ir(v, extra = {}) { S = {v, ...extra}; cerrarHoja(); pintar(); window.scrollTo(0, 0); }
+function pintarMenus() {
+  const base = {carrito: "muestras", cargar: "muestras", ajustes: "ajustes"}[S.v] || (S.v.startsWith("contar") ? "contar" : S.v);
+  $("#nav").innerHTML = NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
+  $("#side").innerHTML = `<p class="logo">Control de Impulsos</p>` + NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("") +
+    `<div class="sep"></div><button class="${base === "ajustes" ? "on" : ""}" onclick="ir('ajustes')"><i class="ti ti-settings"></i>Impulsadoras y tiendas</button>`;
 }
-$$("[data-ir]").forEach(b => b.addEventListener("click", () => ir(b.dataset.ir)));
-window.addEventListener("hashchange", () => ir(location.hash.slice(1)));
-document.addEventListener("click", e => {
-  const a = e.target.closest("[data-accion]"); if (!a) return;
-  if (a.dataset.accion === "programar") programarModal();
-  if (a.dataset.accion === "cronograma") cronogramaModal();
-});
+function pintar() {
+  pintarMenus();
+  const m = $("#main"); m.className = "";
+  const vistas = {inicio: vInicio, muestras: vMuestras, carrito: vCarrito, contar: vContar, calendario: vCalendario, costo: vCosto, cargar: vCargar, ajustes: vAjustes};
+  m.innerHTML = (vistas[S.v] || vInicio)();
+  if (S.despues) { const f = S.despues; S.despues = null; f(); }
+}
+const tranq = `<p class="tranq"><i class="ti ti-shield-check"></i> Nada se borra. Todo se puede corregir.</p>`;
 
-// ---------------------------------------------------------- carga
-async function cargar() {
-  D = await llamar("datos", {}); indexar();
-  $("#dl-locales").innerHTML = D.sedes.filter(s => activo(s) && activo(IX.cli[s.Cliente_ID] || {})).map(s => `<option value="${esc(IX.locLabel[s.ID])}">${esc(s.Direccion || "")}</option>`).join("");
-  $("#dl-imp").innerHTML = D.impulsadores.filter(activo).map(i => `<option value="${esc(i.Impulsador)}">`).join("");
-  $("#dl-sku").innerHTML = D.skus.map(s => `<option value="${esc(s.sku)}">`).join("");
-  $$(".f-vend").forEach(sel => { const v = sel.value; sel.innerHTML = `<option value="">Todos los vendedores</option>` + D.vendedores.filter(activo).map(x => `<option value="${x.ID}">${esc(x.Vendedor)}</option>`).join(""); sel.value = v; });
-  const pend = D.programacion.filter(pendiente), venc = D.programacion.filter(p => p.Vista === "Vencido");
+// ============================================================ 1. INICIO
+function vInicio() {
   const deHoy = D.programacion.filter(p => p.Fecha === D.hoy && p.Vista !== "Cancelado");
-  $("#f-pend").textContent = $("#i-pend").textContent = pend.length;
-  $("#i-venc").textContent = venc.length; $("#i-hoy").textContent = deHoy.length;
-  $("#f-venc").textContent = venc.length ? `${venc.length} ya pasaron sin registrar` : "";
-  $("#i-lista").innerHTML = deHoy.length ? deHoy.map(tarjeta).join("") : `<p class="vacio">No hay impulsos programados para hoy.</p>`;
-  enlazarTarjetas("#i-lista");
-  const sel = $("#f-prog"), actual = sel.value;
-  const orden = [...pend].sort((a, b) => (a.Fecha || "9999") < (b.Fecha || "9999") ? -1 : 1);
-  sel.innerHTML = `<option value="">(No programado)</option>` + orden.map(p =>
-    `<option value="${p.ID}">${fCorta(p.Fecha)} · ${esc(localDe(p))} · ${esc(p.Actividad || "")}${p.Vista === "Vencido" ? " (ya pasó)" : ""}</option>`).join("");
-  if ([...sel.options].some(o => o.value === actual)) sel.value = actual;
-  pintarAgenda(); pintarDatos(); recalcular();
-  if ($("#v-calendario").classList.contains("activa")) pintarCal();
-  llamar("resumen", {mes: D.hoy.slice(0, 7)}).then(r => $("#i-gasto").textContent = soles(r.gasto)).catch(() => {});
+  const lun = lunesDe(D.hoy), dom = sumar(lun, 6);
+  const faltan = D.programacion.filter(p => p.Fecha && p.Fecha >= D.hoy && p.Fecha <= sumar(lun, 13) && p.Vista === "Programado" && !nBot(muestrasDe(p.ID)));
+  const venc = D.programacion.filter(p => p.Vista === "Vencido");
+  const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
+  const tile = (v, i, col, b, s) => `<button class="tile" onclick="ir('${v}')"><div class="ic" style="background:${col}"><i class="ti ti-${i}"></i></div><b>${b}</b><span>${s}</span></button>`;
+  return `<p class="hola">Hola, ${esc(USUARIO)}</p><p class="tt">¿Qué quieres hacer?</p>
+  <div class="tiles">${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada impulso")}${tile("contar", "clipboard-check", "var(--ver)", "Contar", "cómo fue un impulso")}
+  ${tile("calendario", "calendar", "var(--nar)", "Calendario", "semana y mes")}${tile("costo", "chart-pie", "#7B8794", "Costo", "cuánto se gastó")}</div>
+  <div class="dia">Hoy · ${diaLargo(D.hoy)}</div>
+  ${deHoy.length ? deHoy.map(p => `<button class="card" onclick="${p.Vista === "Realizado" ? `verImpulso('${p.ID}')` : `empezarContar('${p.ID}')`}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${p.Vista === "Realizado" ? estadoChip(p) : `<span class="mini verde">Contar</span>`}</button>`).join("")
+    : `<div class="vacio">Hoy no hay impulsos.</div>`}
+  ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras')"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan muestras</b><span>${faltan.length} impulso${faltan.length > 1 ? "s" : ""} de estas dos semanas</span></div><span class="mini">Armar</span></button>` : ""}
+  ${venc.length ? `<button class="card" style="background:#FDF0EE" onclick="ir('contar')"><div class="ico" style="background:#FBE1DE;color:var(--rojo)"><i class="ti ti-clock-exclamation"></i></div><div class="tx"><b>Ya pasaron y falta contarlos</b><span>${venc.length} impulso${venc.length > 1 ? "s" : ""}</span></div><span class="mini verde">Contar</span></button>` : ""}
+  ${sinFecha.length ? `<button class="card" onclick="verImpulso('${sinFecha[0].ID}')"><div class="ico"><i class="ti ti-calendar-question"></i></div><div class="tx"><b>${sinFecha.length} sin fecha</b><span>Ponles día para que aparezcan en la semana</span></div><span class="mini blanco">Ver</span></button>` : ""}
+  <button class="card" onclick="ir('ajustes')" style="background:none;box-shadow:none;justify-content:center;color:var(--txt2)"><i class="ti ti-settings"></i> Impulsadoras, tiendas y vendedoras</button>
+  ${tranq}`;
 }
 
-// ---------------------------------------------------------- formulario
-let ENVIO = nuevoId();
-function nuevaLinea(sku = "", bot = "") {
-  const a = document.createElement("input"); a.setAttribute("list", "dl-sku"); a.placeholder = "escribe para buscar…"; a.className = "amarillo sku"; a.value = sku; a.autocomplete = "off";
-  const b = document.createElement("input"); b.type = "number"; b.min = "1"; b.step = "1"; b.inputMode = "numeric"; b.className = "amarillo bot"; b.value = bot;
-  const s = document.createElement("div"); s.className = "sub";
-  const x = document.createElement("button"); x.className = "quitar"; x.title = "Quitar línea"; x.textContent = "×";
-  x.onclick = () => { [a, b, s, x].forEach(e => e.remove()); asegurarLineaVacia(); recalcular(); };
-  [a, b].forEach(e => e.addEventListener("input", () => { asegurarLineaVacia(); recalcular(); }));
-  $("#lineas").append(a, b, s, x);
+// ============================================================ 2. MUESTRAS DE LA SEMANA
+function vMuestras() {
+  const lun = S.semana || lunesDe(D.hoy), dom = sumar(lun, 6);
+  const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom).sort((a, b) => (a.Fecha + tiendaDe(a.Sede_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID)));
+  const faltan = lista.filter(p => (p.Vista === "Programado") && !nBot(muestrasDe(p.ID))).length;
+  const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
+  const d1 = fd(lun), d2 = fd(dom);
+  let h = `<p class="tt">Muestras de la semana</p>
+  <div class="semana"><button onclick="S.semana='${sumar(lun, -7)}';pintar()" aria-label="Semana anterior">‹</button>
+  <div style="flex:1"><b>${cap(DIAS[1])} ${d1.getDate()}${d1.getMonth() !== d2.getMonth() ? " de " + MESES[d1.getMonth()] : ""} al domingo ${d2.getDate()} de ${MESES[d2.getMonth()]}</b><br><span class="sub">${faltan ? `<b style="color:#8A5300">faltan ${faltan}</b>` : lista.length ? `<b style="color:var(--vero)">todo listo</b>` : "sin impulsos"}</span></div>
+  <button onclick="S.semana='${sumar(lun, 7)}';pintar()" aria-label="Semana siguiente">›</button></div>`;
+  if (sinFecha.length) h += `<div class="dia">Sin fecha</div>` + sinFecha.map(cardMuestra).join("");
+  let dia = "";
+  lista.forEach(p => { if (p.Fecha !== dia) { dia = p.Fecha; h += `<div class="dia">${cap(diaTxt(dia))}${["hoy", "ayer", "mañana"].includes(diaTxt(dia)) ? " · " + diaLargo(dia) : ""}</div>`; } h += cardMuestra(p); });
+  if (!lista.length && !sinFecha.length) h += `<div class="vacio" style="margin-top:10px">No hay impulsos esta semana.<br>Carga la lista de una vendedora o agrega uno.</div>`;
+  h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="mini blanco" onclick="ir('cargar')"><i class="ti ti-upload"></i> Cargar lista</button><button class="mini blanco" onclick="nuevoImpulso()"><i class="ti ti-plus"></i> Agregar impulso</button></div>`;
+  return h;
 }
-const lineas = () => $$("#lineas .sku").map(a => ({a, b: a.nextElementSibling, s: a.nextElementSibling.nextElementSibling}));
-function asegurarLineaVacia() { const ls = lineas(); if (!ls.length || ls[ls.length - 1].a.value.trim()) nuevaLinea(); }
-function recalcular() {
-  if (!D) return;
-  let total = Number($("#f-tarifa").value) || 0;
-  for (const {a, b, s} of lineas()) {
-    const sku = a.value.trim(), n = Number(b.value) || 0;
-    if (!sku) { s.textContent = ""; s.className = "sub"; continue; }
-    const cod = IX.skuCod[sku.toUpperCase()], c = cod ? vigente(D.costos[cod], $("#f-fecha").value) : null;
-    if (c === null) { s.textContent = "elige de la lista"; s.className = "sub mal"; continue; }
-    s.className = "sub"; s.textContent = soles(c * n); total += c * n;
-  }
-  $("#f-total").textContent = soles(total);
-  const sid = sedeDeLabel($("#f-local").value), s = IX.sede[sid];
-  $("#f-dir").textContent = s ? (s.Direccion || "") : ($("#f-local").value.trim() ? "Elige un local de la lista (o créalo en Impulsadores y locales)." : "");
+function cardMuestra(p) {
+  const acc = p.Vista === "Realizado" || p.Vista === "Cancelado" || p.Vista === "SinFecha" ? `verImpulso('${p.ID}')` : `abrirCarrito('${p.ID}')`;
+  return `<button class="card" onclick="${acc}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : estadoChip(p)}</button>`;
 }
-function sugerirTarifa(forzar) {
-  if (!forzar && $("#f-tarifa").value !== "") return;
-  const t = vigente(D.tarifas[impDeNombre($("#f-imp").value)], $("#f-fecha").value);
-  if (t !== null) $("#f-tarifa").value = t;
+
+// ============================================================ 3. CARRITO
+function abrirCarrito(id) {
+  const c = {}; muestrasDe(id).forEach(x => c[x.codigo] = x.cantidad);
+  ir("carrito", {prog: id, cart: c, cat: "Todos", q: "", copiar: false, semana: S.semana});
 }
-$("#f-prog").addEventListener("change", () => {
-  const p = D.programacion.find(x => x.ID === $("#f-prog").value);
-  if (!p) { ["#f-fecha", "#f-local", "#f-imp", "#f-tarifa"].forEach(s => $(s).value = ""); recalcular(); return; }
-  $("#f-fecha").value = p.Fecha || ""; $("#f-local").value = IX.locLabel[p.Sede_ID] || ""; $("#f-imp").value = nomImp(p.Impulsador_ID);
-  $("#f-tarifa").value = p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined ? p.Inversion : "";
-  sugerirTarifa(false); recalcular();
-});
-$("#f-imp").addEventListener("change", () => { sugerirTarifa(!$("#f-prog").value); recalcular(); });
-["#f-fecha", "#f-local", "#f-tarifa"].forEach(s => $(s).addEventListener("input", recalcular));
-function limpiar() {
-  $("#f-prog").value = ""; ["#f-fecha", "#f-local", "#f-imp", "#f-tarifa", "#f-obs"].forEach(s => $(s).value = "");
-  lineas().forEach(({a, b, s}) => { const x = s.nextElementSibling; [a, b, s, x].forEach(e => e.remove()); });
-  nuevaLinea(); nuevaLinea(); nuevaLinea(); recalcular(); ENVIO = nuevoId();
+function otrosDias(p) { return D.programacion.filter(x => x.ID !== p.ID && x.Sede_ID === p.Sede_ID && x.Impulsador_ID === p.Impulsador_ID && x.Vista === "Programado" && x.Fecha >= D.hoy); }
+function vCarrito() {
+  const p = progDe(S.prog); if (!p) return `<div class="vacio">No encuentro ese impulso.</div>`;
+  $("#main").className = "con-carro";
+  const q = norm(S.q), cats = ["Todos", "Tinto", "Blanco", "Rosado", "Espumante", "Otros"];
+  let vis = D.skus.filter(s => (S.cat === "Todos" || s.tipo === S.cat) && (!q || norm(s.sku).includes(q)));
+  const enCarro = vis.filter(s => S.cart[s.codigo]); vis = enCarro.concat(vis.filter(s => !S.cart[s.codigo]));
+  const tope = 60, otros = otrosDias(p);
+  const prodHtml = s => { const k = S.cart[s.codigo] || 0; return `<div class="prod ${k ? "en" : ""}">${botella(s.tipo)}<b>${esc(s.corto)}</b><span>Costo ${soles(costoDe(s.codigo, p.Fecha))}</span>
+    ${k ? `<div class="cnt"><button onclick="mover('${s.codigo}',-1)" aria-label="Quitar una">−</button>${k}<button onclick="mover('${s.codigo}',1)" aria-label="Agregar una">+</button></div>` : `<button class="mini" onclick="mover('${s.codigo}',1)">Agregar</button>`}</div>`; };
+  const izq = `<div><button class="atras" onclick="ir('muestras',{semana:'${lunesDe(p.Fecha || D.hoy)}'})">← Volver a la semana</button>
+  <p class="tt">¿Qué muestras lleva?</p>
+  <div class="card" style="cursor:default"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}${p.Fecha ? " " + fd(p.Fecha).getDate() + "/" + (fd(p.Fecha).getMonth() + 1) : ""}</span></div><button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar</button></div>
+  <input placeholder="Buscar botella por nombre o código…" value="${esc(S.q)}" oninput="S.q=this.value;refrescarGrid()" id="buscar" aria-label="Buscar botella" style="margin-bottom:10px">
+  <div class="chips">${cats.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" onclick="S.cat='${c}';refrescarGrid()">${c}</button>`).join("")}</div>
+  <div class="grid" id="grid">${vis.slice(0, tope).map(prodHtml).join("")}</div>
+  ${vis.length > tope ? `<p class="tranq">Hay ${vis.length - tope} botellas más: escribe en el buscador para encontrarlas.</p>` : ""}
+  ${!vis.length ? `<div class="vacio">No encontré botellas con ese nombre.</div>` : ""}
+  <div id="bajo-grid">${bajoCarro(p, otros)}</div>
+  <div style="height:70px"></div></div>`;
+  return izq + `<aside class="panel-carro" id="panel">${panelCarro(p)}</aside>` + `<button class="barra-carro" onclick="guardarCarrito()" id="barra">${barraTxt(p)}</button>`;
 }
-$("#b-limpiar").onclick = limpiar;
-async function guardar(extra = {}) {
-  const ls = lineas().map(({a, b}) => ({sku: a.value.trim(), botellas: b.value})).filter(l => l.sku || l.botellas);
-  const malos = ls.filter(l => l.sku && !IX.skuCod[l.sku.toUpperCase()]);
-  if (malos.length) return aviso("Elige los SKU de la lista: " + malos.map(m => m.sku).join(", "), true);
-  if ($("#f-local").value.trim() && !sedeDeLabel($("#f-local").value)) return aviso("Elige el local de la lista.", true);
-  const datos = {envio: ENVIO, prog_id: $("#f-prog").value, fecha: $("#f-fecha").value, sede_id: sedeDeLabel($("#f-local").value),
-    impulsador_id: impDeNombre($("#f-imp").value), tarifa: $("#f-tarifa").value, obs: $("#f-obs").value,
-    lineas: ls.map(l => ({codigo: IX.skuCod[(l.sku || "").toUpperCase()] || "", botellas: l.botellas})), ...extra};
-  if ($("#f-imp").value.trim() && !datos.impulsador_id) return aviso("Elige la impulsadora de la lista.", true);
-  const btn = $("#b-guardar"); btn.disabled = true; btn.textContent = "Guardando…";
+function bajoCarro(p, otros) {
+  return (otros.length ? `<div class="caja"><label><input type="checkbox" ${S.copiar ? "checked" : ""} onchange="S.copiar=this.checked;refrescarCarro()"><span>Usar las mismas muestras en los otros ${otros.length} día${otros.length > 1 ? "s" : ""} de ${esc(nomImp(p.Impulsador_ID))} en ${esc(tiendaDe(p.Sede_ID))} (${otros.slice(0, 6).map(x => diaTxt(x.Fecha)).join(", ")}${otros.length > 6 ? "…" : ""})</span></label></div>` : "") +
+    `<div class="tot">${totalTxt(p)}</div>`;
+}
+function totalCarro(p) { return Object.entries(S.cart).reduce((s, [c, n]) => s + costoDe(c, p.Fecha) * n, 0); }
+function totalTxt(p) { const n = Object.values(S.cart).reduce((a, b) => a + b, 0), t = tarifaDe(p); return `Costo del impulso: tarifa ${soles(t)} + ${n} botella${n === 1 ? "" : "s"} ${soles(totalCarro(p))} = <b>${soles(t + totalCarro(p))}</b>`; }
+function barraTxt(p) { const n = Object.values(S.cart).reduce((a, b) => a + b, 0); return `<span><i class="ti ti-shopping-cart"></i> ${n} botella${n === 1 ? "" : "s"} · ${soles(totalCarro(p))}</span><span>Guardar ✓</span>`; }
+function panelCarro(p) {
+  const ls = Object.entries(S.cart);
+  return `<b style="font-size:17px"><i class="ti ti-shopping-cart"></i> Muestras de este impulso</b>
+  <div style="margin:12px 0">${ls.length ? ls.map(([c, n]) => `<div class="lin" style="box-shadow:none;background:var(--fondo)"><div class="n">${n} × ${esc((IX.sku[c] || {}).corto || c)}</div><b>${soles(costoDe(c, p.Fecha) * n)}</b></div>`).join("") : `<p class="sub">Todavía no hay botellas. Toca "Agregar".</p>`}</div>
+  <div class="tot" style="margin-top:auto">Tarifa ${soles(tarifaDe(p))}<br>Botellas ${soles(totalCarro(p))}<br><b style="font-size:19px">Costo ${soles(tarifaDe(p) + totalCarro(p))}</b></div>
+  <button class="btn" onclick="guardarCarrito()">Guardar muestras</button>`;
+}
+function mover(c, d) { S.cart[c] = (S.cart[c] || 0) + d; if (S.cart[c] <= 0) delete S.cart[c]; refrescarGrid(true); }
+function refrescarCarro() { const p = progDe(S.prog); $("#panel").innerHTML = panelCarro(p); $("#barra").innerHTML = barraTxt(p); $("#bajo-grid").innerHTML = bajoCarro(p, otrosDias(p)); }
+function refrescarGrid(soloCantidades) {
+  const pos = window.scrollY, foco = document.activeElement && document.activeElement.id === "buscar";
+  pintar(); window.scrollTo(0, pos);
+  if (foco) { const b = $("#buscar"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+}
+async function guardarCarrito() {
+  const p = progDe(S.prog);
+  const items = Object.entries(S.cart).map(([codigo, cantidad]) => ({codigo, cantidad}));
+  const copiar = S.copiar ? otrosDias(p).map(x => x.ID) : [];
   try {
-    const r = await llamar("registrar", datos);
-    if (r.confirmar) { if (confirm(r.confirmar)) return await guardar({...extra, [r.flag]: true}); return; }
-    aviso(r.repetido ? `Ya estaba guardado (${r.id})` : `Impulso ${r.id} guardado · Gasto ${soles(r.gasto)}`);
-    limpiar(); await cargar();
+    const r = await conEspera(() => llamar("guardar_muestras", {prog_id: p.ID, items, copiar_a: copiar}));
+    await conEspera(cargar);
+    aviso(`Muestras guardadas${r.impulsos > 1 ? " en " + r.impulsos + " días" : ""}`);
+    ir("muestras", {semana: lunesDe(p.Fecha || D.hoy)});
   } catch (e) { aviso(e.message, true); }
-  finally { btn.disabled = false; btn.textContent = "Guardar impulso"; }
-}
-$("#b-guardar").onclick = () => guardar();
-$("#b-cambiar").onclick = () => {
-  const id = $("#f-prog").value;
-  if (!id) return aviso("Elige primero una actividad del cronograma. Si no estaba programada, solo escribe el local.", true);
-  editarActividad(id);
-};
-
-// ---------------------------------------------------------- modal
-function abrirModal(html) { $("#modal-c").innerHTML = html; $("#modal").classList.add("abierto"); }
-function cerrarModal() { $("#modal").classList.remove("abierto"); }
-$("#modal").addEventListener("click", e => { if (e.target.id === "modal") cerrarModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
-
-// ---------------------------------------------------------- tarjetas, agenda
-function tarjeta(p) {
-  const cambiado = D.cambios.some(c => c.Clave === p.ID && c.Tabla === "Programacion");
-  const ven = (IX.ven[p.Vendedor_ID] || {}).Vendedor;
-  return `<div class="tarjeta" data-id="${p.ID}"><div><div class="t1">${esc(localDe(p))}</div>
-    <div class="t2">${esc(p.Actividad || "")} · ${esc(nomImp(p.Impulsador_ID) || "sin impulsadora")}${ven ? " · " + esc(ven) : ""}${p.Serie_ID ? " · serie" : ""}${cambiado ? " · <i>reasignado</i>" : ""}</div></div>
-    <span class="estado e-${p.Vista}">${ESTADO_TXT[p.Vista]}</span></div>`;
-}
-function enlazarTarjetas(sel) { $$(sel + " .tarjeta").forEach(t => t.onclick = () => editarActividad(t.dataset.id)); }
-let filtroEst = "pend";
-$$(".chip[data-est]").forEach(c => c.onclick = () => { filtroEst = c.dataset.est; $$(".chip[data-est]").forEach(x => x.classList.toggle("activo", x === c)); pintarAgenda(); });
-$$(".f-vend").forEach(s => s.addEventListener("change", () => { $$(".f-vend").forEach(o => o.value = s.value); pintarAgenda(); pintarCal(); }));
-$("#a-buscar").oninput = pintarAgenda;
-const filtroVend = () => $(".f-vend").value;
-function pintarAgenda() {
-  if (!D) return;
-  const q = $("#a-buscar").value.trim().toUpperCase(), ven = filtroVend();
-  let l = D.programacion.filter(p => (filtroEst === "todas" || (filtroEst === "pend" ? pendiente(p) : p.Vista === filtroEst)) &&
-    (!ven || p.Vendedor_ID === ven) && (!q || (localDe(p) + " " + nomImp(p.Impulsador_ID)).toUpperCase().includes(q)));
-  l.sort((a, b) => (a.Fecha || "0000").localeCompare(b.Fecha || "0000"));
-  if (filtroEst === "Realizado") l.reverse();
-  if (!l.length) { $("#a-lista").innerHTML = `<p class="vacio">No hay actividades con este filtro.</p>`; return; }
-  let html = "", dia = null;
-  for (const p of l) {
-    if (p.Fecha !== dia) { dia = p.Fecha; html += `<div class="dia">${dia ? diaSem(dia) + " " + fLarga(dia) : "Sin fecha"}</div>`; }
-    html += tarjeta(p);
-  }
-  $("#a-lista").innerHTML = html; enlazarTarjetas("#a-lista");
 }
 
-// ---------------------------------------------------------- calendario
-let calMes = null, calSel = null;
-function pintarCal() {
-  if (!D) return;
-  if (!calMes) calMes = D.hoy.slice(0, 7) + "-01";
-  const [y, m] = calMes.split("-").map(Number);
-  $("#c-mes").textContent = MESES[m - 1] + " " + y;
-  const ven = filtroVend();
-  const porDia = {};
-  D.programacion.filter(p => p.Fecha && (!ven || p.Vendedor_ID === ven)).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
-  const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
-  let html = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<div class="ds">${d}</div>`).join("");
-  const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;   // semanas completas del mes
-  for (let i = 0; i < celdas; i++) {
-    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const iso = isoDe(d);
-    const evs = (porDia[iso] || []).sort((a, b) => localDe(a).localeCompare(localDe(b)));
-    html += `<div class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${iso === D.hoy ? "hoy" : ""} ${iso === calSel ? "sel" : ""}" data-dia="${iso}">
-      <span class="num">${d.getDate()}</span>
-      ${evs.slice(0, 3).map(p => `<div class="ev e-${p.Vista}" data-id="${p.ID}" title="${esc(localDe(p) + " · " + nomImp(p.Impulsador_ID))}">${esc(corto(p))} · ${esc(nomImp(p.Impulsador_ID) || "—")}</div>`).join("")}
-      ${evs.length > 3 ? `<div class="mas">+${evs.length - 3} más</div>` : ""}
-      <div class="puntos">${evs.map(p => `<i class="e-${p.Vista}"></i>`).join("")}</div></div>`;
-  }
-  $("#cal").innerHTML = html;
-  $$("#cal .c").forEach(c => c.onclick = e => {
-    const ev = e.target.closest(".ev"); if (ev) return editarActividad(ev.dataset.id);
-    calSel = c.dataset.dia; pintarCal();
-  });
-  if (calSel) {
-    const evs = porDia[calSel] || [];
-    $("#c-dia-tit").textContent = diaSem(calSel) + " " + fLarga(calSel);
-    $("#c-dia").innerHTML = (evs.length ? evs.map(tarjeta).join("") : `<p class="vacio">No hay impulsos este día.</p>`) +
-      `<button class="btn peq azul" id="c-prog-dia">+ Programar este día</button>`;
-    enlazarTarjetas("#c-dia");
-    $("#c-prog-dia").onclick = () => programarModal({desde: calSel});
-  } else { $("#c-dia-tit").textContent = ""; $("#c-dia").innerHTML = `<p class="nota">Toca un día para ver sus impulsos o programar uno nuevo.</p>`; }
-}
-function moverMes(n) { const [y, m] = calMes.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); calMes = isoDe(d); pintarCal(); }
-$("#c-ant").onclick = () => moverMes(-1); $("#c-sig").onclick = () => moverMes(1);
-$("#c-hoy").onclick = () => { calMes = D.hoy.slice(0, 7) + "-01"; calSel = D.hoy; pintarCal(); };
-
-// ---------------------------------------------------------- editar una actividad
-function editarActividad(id) {
-  const p = D.programacion.find(x => x.ID === id); if (!p) return;
-  const hist = D.cambios.filter(c => c.Clave === id && c.Tabla === "Programacion").reverse();
-  const hecho = p.Estado === "Realizado", ven = (IX.ven[p.Vendedor_ID] || {}).Vendedor;
-  const sede = IX.sede[p.Sede_ID] || {};
-  abrirModal(`<h3>${esc(localDe(p))}</h3>
-    <p class="nota" style="margin-top:-6px">${esc(p.Actividad || "")}${ven ? " · Vendedor: " + esc(ven) : ""} · ${p.ID}${p.Serie_ID ? " · serie " + p.Serie_ID : ""}${p.Inversion !== "" && p.Inversion != null ? " · Inversión " + soles(p.Inversion) : ""}${sede.Direccion ? "<br>" + esc(sede.Direccion) : ""}</p>
-    ${hecho ? `<p>Ya se registró como <b>${esc(p.ID_Registro)}</b>.</p><div class="botones"><button class="btn" id="m-cerrar">Cerrar</button></div>` : `
-    <div class="campo"><label>Local</label><input id="m-local" list="dl-locales" value="${esc(IX.locLabel[p.Sede_ID] || "")}" autocomplete="off"></div>
-    <div class="campo"><label>Fecha</label><input id="m-fecha" type="date" value="${p.Fecha || ""}"></div>
-    <div class="campo"><label>Impulsadora</label><input id="m-imp" list="dl-imp" value="${esc(nomImp(p.Impulsador_ID))}" autocomplete="off"></div>
-    <div class="campo"><label>Actividad</label><input id="m-act" value="${esc(p.Actividad || "")}"></div>
-    <div class="campo"><label>Motivo</label><input id="m-mot" placeholder="opcional: por qué se cambia"></div>
-    ${p.Serie_ID ? `<div class="campo"><label>Aplicar a</label><div class="seg" id="m-alc"><button data-a="uno" class="on">Solo este día</button><button data-a="siguientes">Este y los siguientes</button></div></div><p class="pista">"Este y los siguientes" cambia local, impulsadora y actividad en las fechas pendientes de la serie. La fecha solo cambia en este día.</p>` : ""}
-    <div class="botones"><button class="btn azul" id="m-guardar">Guardar cambio</button><button class="btn verde" id="m-registrar">Registrar ahora</button></div>
-    <div class="botones"><button class="btn" id="m-estado">${p.Estado === "Cancelado" ? "Volver a programar" : "No se hizo"}</button><button class="btn" id="m-cerrar">Cerrar</button></div>`}
-    <div class="hist"><b>Historial</b><br>${hist.length ? hist.map(c => `${fLarga(c.Fecha_hora.slice(0, 10))} ${esc(c.Fecha_hora.slice(11, 16))} · ${esc(ETQ[c.Campo] || c.Campo)}: ${esc(textoCampo(c.Campo, c.Antes))} → ${esc(textoCampo(c.Campo, c.Despues))}${c.Motivo ? " (" + esc(c.Motivo) + ")" : ""}`).join("<br>") : "Sin cambios."}</div>`);
-  $("#m-cerrar").onclick = cerrarModal;
-  if (hecho) return;
+// ============================================================ 4. CAMBIAR TIENDA / IMPULSADORA / DÍA
+function cerrarHoja() { $("#capa").innerHTML = ""; }
+function hoja(html) { $("#capa").innerHTML = `<div class="velo" onclick="if(event.target===this)cerrarHoja()"><div class="hoja" role="dialog">${html}</div></div>`; }
+function selImp(sel) { return `<select id="h-imp"><option value="">Sin asignar</option>${D.impulsadores.filter(i => activo(i) || i.ID === sel).map(i => `<option value="${i.ID}" ${i.ID === sel ? "selected" : ""}>${esc(i.Impulsador)}</option>`).join("")}</select>`; }
+function cambiarImpulso(id, alVolver) {
+  const p = progDe(id), lista = p.Vendedor_ID ? `La lista de ${esc(nomVen(p.Vendedor_ID))} decía: ` : "";
+  const ori = D.cambios.filter(c => c.Clave === id && c.Campo === "Sede_ID")[0];
+  hoja(`<p class="tt" style="font-size:20px">Cambiar este impulso</p><p class="sub">${lista}${esc(ori ? tiendaDe(ori.Antes) : tiendaDe(p.Sede_ID))}, con ${esc(nomImp(p.Impulsador_ID))}.</p>
+  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" value="${esc(tiendaDe(p.Sede_ID))}" autocomplete="off"></label>
+  <label class="campo"><span>Impulsadora</span>${selImp(p.Impulsador_ID)}</label>
+  <label class="campo"><span>Día</span><input id="h-fecha" type="date" value="${p.Fecha || ""}"></label>
+  <label class="campo"><span>¿Por qué? (opcional)</span><input id="h-mot" placeholder="Ej: la tienda pidió cambiar"></label>
+  ${p.Serie_ID ? `<div class="chips" id="h-alc"><button class="chip on" data-a="uno">Solo este día</button><button class="chip" data-a="siguientes">Este y los siguientes</button></div>` : ""}
+  <button class="btn" id="h-ok">Guardar cambio</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>
+  <p class="tranq">Queda anotado quién cambió, cuándo y por qué.</p>`);
   let alcance = "uno";
-  $$("#m-alc button").forEach(b => b.onclick = () => { alcance = b.dataset.a; $$("#m-alc button").forEach(x => x.classList.toggle("on", x === b)); });
-  const enviar = async extra => {
-    const sid = sedeDeLabel($("#m-local").value), iid = impDeNombre($("#m-imp").value);
-    if (!sid) return aviso("Elige el local de la lista.", true);
-    if ($("#m-imp").value.trim() && !iid) return aviso("Elige la impulsadora de la lista.", true);
+  document.querySelectorAll("#h-alc .chip").forEach(b => b.onclick = () => { alcance = b.dataset.a; document.querySelectorAll("#h-alc .chip").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#h-ok").onclick = async () => {
+    const sid = IX.labelTienda[norm($("#h-tienda").value)];
+    if (!sid) return aviso("Elige la tienda de la lista (escribe y toca una opción). Si es nueva, créala en Impulsadoras y tiendas.", true);
     try {
-      const r = await llamar("reasignar", {id, sede_id: sid, fecha: $("#m-fecha").value, impulsador_id: iid, actividad: $("#m-act").value,
-        motivo: $("#m-mot").value, alcance, ...extra});
-      cerrarModal(); aviso(r.cambiadas ? `Cambio guardado${r.cambiadas > 1 ? " en " + r.cambiadas + " fechas" : ""}` : "No había cambios"); await cargar();
-      if ($("#f-prog").value === id) $("#f-prog").dispatchEvent(new Event("change"));
+      const r = await conEspera(() => llamar("reasignar", {id, sede_id: sid, fecha: $("#h-fecha").value, impulsador_id: $("#h-imp").value, actividad: p.Actividad, motivo: $("#h-mot").value, alcance}));
+      await conEspera(cargar); cerrarHoja();
+      aviso(r.cambiadas ? "Cambio guardado" : "No había nada que cambiar");
+      if (alVolver) alVolver(); else pintar();
     } catch (e) { aviso(e.message, true); }
   };
-  $("#m-guardar").onclick = () => enviar({});
-  $("#m-estado").onclick = () => {
-    const nuevo = p.Estado === "Cancelado" ? "Programado" : "Cancelado";
-    if (nuevo === "Cancelado" && !$("#m-mot").value.trim()) { $("#m-mot").focus(); return aviso("Escribe el motivo de por qué no se hizo.", true); }
-    enviar({estado: nuevo});
-  };
-  $("#m-registrar").onclick = () => { cerrarModal(); ir("formulario"); limpiar(); $("#f-prog").value = id; $("#f-prog").dispatchEvent(new Event("change")); };
-}
-function textoCampo(campo, v) {
-  if (campo === "Sede_ID") return IX.locLabel[v] || v;
-  if (campo === "Impulsador_ID") return nomImp(v) || v;
-  if (campo === "Fecha") return v ? fLarga(v) : "sin fecha";
-  return v;
 }
 
-// ---------------------------------------------------------- programar (un día, rango o días de la semana)
-function programarModal(pre = {}) {
-  const L = ["L", "Ma", "Mi", "J", "V", "S", "D"], V = [1, 2, 3, 4, 5, 6, 0];
-  abrirModal(`<h3>Programar impulsos</h3>
-    <div class="campo"><label>Vendedor</label><select id="p-ven"><option value="">(según el cliente)</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
-    <div class="campo"><label>Local</label><input id="p-local" list="dl-locales" autocomplete="off" placeholder="escribe para buscar…"></div>
-    <div class="campo"><label>Impulsadora</label><input id="p-imp" list="dl-imp" autocomplete="off" placeholder="puede quedar vacía"></div>
-    <div class="campo"><label>Actividad</label><input id="p-act" placeholder="Degustación, impulso, ruleta…"></div>
-    <div class="campo"><label>Inversión (S/)</label><input id="p-inv" type="number" min="0" step="0.01" placeholder="tarifa pactada (opcional)"></div>
-    <div class="campo"><label>¿Qué días?</label><div class="seg" id="p-modo"><button data-m="uno">Un día</button><button data-m="rango">Rango</button><button data-m="semana">Días de la semana</button></div></div>
-    <div class="campo"><label id="p-l-desde">Desde</label><input id="p-desde" type="date"></div>
-    <div class="campo" id="p-f-hasta"><label>Hasta</label><input id="p-hasta" type="date"></div>
-    <div class="campo" id="p-f-dias"><label>Días</label><div><div class="dsem" id="p-dias">${V.map((d, i) => `<button data-d="${d}">${L[i]}</button>`).join("")}</div>
-      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn peq" data-at="1,3">Lun y mié</button><button class="btn peq" data-at="2,3,4,5,6">Mar a sáb</button><button class="btn peq" data-at="1,2,3,4,5">Lun a vie</button><button class="btn peq" data-at="6,0">Fin de semana</button></div></div></div>
-    <div class="panel" style="margin-top:10px"><div class="k">Se crearán</div><div class="v" id="p-n">0 fechas</div><div id="p-lista"></div></div>
-    <div class="botones"><button class="btn azul" id="p-ok">Programar</button><button class="btn" id="p-x">Cancelar</button></div>`);
-  let modo = pre.desde ? "uno" : "semana"; const dias = new Set([1, 3]);
-  $("#p-desde").value = pre.desde || D.hoy;
-  const fin = new Date((pre.desde || D.hoy) + "T12:00:00"); fin.setMonth(fin.getMonth() + 1, 0); $("#p-hasta").value = isoDe(fin);
-  const fechas = () => {
-    const a = $("#p-desde").value, z = modo === "uno" ? a : $("#p-hasta").value, out = [];
-    if (!a || !z) return out;
-    for (let d = new Date(a + "T12:00:00"); isoDe(d) <= z && out.length < 371; d.setDate(d.getDate() + 1)) if (modo !== "semana" || dias.has(d.getDay())) out.push(isoDe(d));
-    return out;
-  };
-  const pintar = () => {
-    $$("#p-modo button").forEach(b => b.classList.toggle("on", b.dataset.m === modo));
-    $$("#p-dias button").forEach(b => b.classList.toggle("on", dias.has(+b.dataset.d)));
-    $("#p-f-hasta").style.display = modo === "uno" ? "none" : ""; $("#p-f-dias").style.display = modo === "semana" ? "" : "none";
-    $("#p-l-desde").textContent = modo === "uno" ? "Fecha" : "Desde";
-    const f = fechas(); $("#p-n").textContent = f.length + (f.length === 1 ? " fecha" : " fechas");
-    $("#p-lista").innerHTML = f.slice(0, 31).map(x => `<span class="pill">${diaSem(x)} ${fCorta(x)}</span>`).join("") + (f.length > 31 ? `<span class="pill">+${f.length - 31} más</span>` : "");
-  };
-  $$("#p-modo button").forEach(b => b.onclick = () => { modo = b.dataset.m; pintar(); });
-  $$("#p-dias button").forEach(b => b.onclick = () => { const d = +b.dataset.d; dias.has(d) ? dias.delete(d) : dias.add(d); pintar(); });
-  $$("[data-at]").forEach(b => b.onclick = () => { dias.clear(); b.dataset.at.split(",").forEach(x => dias.add(+x)); modo = "semana"; pintar(); });
-  ["#p-desde", "#p-hasta"].forEach(s => $(s).oninput = pintar);
-  $("#p-local").onchange = () => { const s = IX.sede[sedeDeLabel($("#p-local").value)]; const c = s && IX.cli[s.Cliente_ID]; if (c && c.Vendedor_ID && !$("#p-ven").value) $("#p-ven").value = c.Vendedor_ID; };
-  $("#p-imp").onchange = () => { if ($("#p-inv").value === "") { const t = vigente(D.tarifas[impDeNombre($("#p-imp").value)], $("#p-desde").value); if (t !== null) $("#p-inv").value = t; } };
-  $("#p-x").onclick = cerrarModal;
-  $("#p-ok").onclick = async () => {
-    const sid = sedeDeLabel($("#p-local").value), iid = impDeNombre($("#p-imp").value);
-    if (!sid) return aviso("Elige el local de la lista.", true);
-    if ($("#p-imp").value.trim() && !iid) return aviso("Elige la impulsadora de la lista.", true);
-    if (!fechas().length) return aviso("Con esos datos no sale ninguna fecha.", true);
-    $("#p-ok").disabled = true;
+// ============================================================ VER UN IMPULSO (desde calendario / semana)
+function verImpulso(id) {
+  const p = progDe(id); if (!p) return;
+  const reg = p.ID_Registro && D.registros[p.ID_Registro];
+  const n = nBot(muestrasDe(id));
+  let acciones = "";
+  if (p.Vista === "Realizado") acciones = reg ? `<div class="caja">${reg.lineas.map(l => `${l.botellas} × ${esc(corto(l.sku))}${l.llevadas > l.botellas ? ` <span style="color:var(--vero)">(vuelve ${l.llevadas - l.botellas})</span>` : ""}`).join("<br>") || "Sin botellas"}<br><b>Costo ${soles(reg.gasto)}</b></div>
+    <button class="btn blanco" onclick="corregir('${reg.id}','${id}')">Algo está mal, corregir</button>` : "";
+  else if (p.Vista === "Cancelado") acciones = `<div class="caja">No se hizo${p.Motivo ? ": " + esc(p.Motivo) : ""}.</div><button class="btn blanco" onclick="reprogramar('${id}')">Sí se va a hacer, volver a programar</button>`;
+  else acciones = `<button class="btn" onclick="cerrarHoja();abrirCarrito('${id}')"><i class="ti ti-package"></i> ${n ? "Ver o cambiar muestras (" + n + ")" : "Armar muestras"}</button>
+    ${p.Fecha && p.Fecha <= D.hoy ? `<button class="btn verde" onclick="cerrarHoja();empezarContar('${id}')"><i class="ti ti-clipboard-check"></i> Contar cómo fue</button>` : ""}
+    <button class="btn blanco" onclick="cambiarImpulso('${id}')">${p.Fecha ? "Cambiar tienda, impulsadora o día" : "Ponerle fecha"}</button>
+    <button class="btn blanco" style="color:var(--rojo)" onclick="noSeHizo('${id}')">No se va a hacer</button>`;
+  hoja(`<p class="tt" style="font-size:20px">${esc(tiendaDe(p.Sede_ID))}</p>
+  <p class="sub">${esc(nomImp(p.Impulsador_ID))} · ${p.Fecha ? diaLargo(p.Fecha) : "sin fecha"}${p.Actividad ? " · " + esc(p.Actividad) : ""}${origen(p) ? "<br>" + esc(cap(origen(p))) : ""}</p>
+  ${acciones}<button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
+}
+async function corregir(regId, progId) {
+  if (!confirm("Se guardará como 'corregido' y podrás contarlo otra vez. ¿Seguir?")) return;
+  try {
+    const reg = D.registros[regId];
+    await conEspera(() => llamar("anular_registro", {id: regId, motivo: "Corregido por " + USUARIO}));
+    await conEspera(cargar); cerrarHoja();
+    const lin = {}; reg.lineas.forEach(l => lin[l.codigo] = {lle: l.llevadas || l.botellas, usa: l.botellas});
+    empezarContar(progId, {lin, tarifa: reg.tarifa});
+  } catch (e) { aviso(e.message, true); }
+}
+async function reprogramar(id) {
+  try { await conEspera(() => llamar("reasignar", {id, estado: "Programado", motivo: "Reprogramado por " + USUARIO})); await conEspera(cargar); cerrarHoja(); aviso("Listo, vuelve a estar programado"); pintar(); }
+  catch (e) { aviso(e.message, true); }
+}
+function noSeHizo(id, alVolver) {
+  const MOT = ["La tienda canceló", "La impulsadora faltó", "Faltó producto", "Se cambió de fecha", "Otro"];
+  hoja(`<p class="tt" style="font-size:20px">¿Por qué no se hizo?</p><p class="sub">Toca una opción.</p>
+  <div class="chips" id="h-mots">${MOT.map(m => `<button class="chip">${m}</button>`).join("")}</div>
+  <label class="campo"><span>Detalle (opcional)</span><input id="h-det"></label>
+  <button class="btn rojo" id="h-ok">Guardar: no se hizo</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  let mot = "";
+  document.querySelectorAll("#h-mots .chip").forEach(b => b.onclick = () => { mot = b.textContent; document.querySelectorAll("#h-mots .chip").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#h-ok").onclick = async () => {
+    if (!mot) return aviso("Toca una de las opciones.", true);
     try {
-      const r = await llamar("programar", {vendedor_id: $("#p-ven").value, sede_id: sid, impulsador_id: iid, actividad: $("#p-act").value,
-        inversion: $("#p-inv").value, modo, desde: $("#p-desde").value, hasta: $("#p-hasta").value, dias: [...dias]});
-      cerrarModal(); aviso(`Listo: ${r.creadas} impulso${r.creadas > 1 ? "s" : ""} programado${r.creadas > 1 ? "s" : ""}`); await cargar();
-    } catch (e) { aviso(e.message, true); } finally { const b = $("#p-ok"); if (b) b.disabled = false; }
+      await conEspera(() => llamar("reasignar", {id, estado: "Cancelado", motivo: mot + ($("#h-det").value.trim() ? ": " + $("#h-det").value.trim() : "")}));
+      await conEspera(cargar); cerrarHoja(); aviso("Guardado: no se hizo");
+      if (alVolver) alVolver(); else pintar();
+    } catch (e) { aviso(e.message, true); }
   };
+}
+
+// ============================================================ 5-9. CONTAR (paso a paso)
+function empezarContar(id, previo) {
+  const p = progDe(id), lin = {};
+  if (previo && previo.lin) Object.assign(lin, previo.lin);
+  else muestrasDe(id).forEach(x => lin[x.codigo] = {lle: x.cantidad, usa: x.cantidad});
+  ir("contar", {paso: 2, prog: id, lin, tarifa: previo && previo.tarifa !== undefined ? previo.tarifa : tarifaDe(p), envio: nuevoId()});
+}
+function vContar() {
+  const paso = S.paso || 1, barra = w => `<div class="prog"><div style="width:${w}%"></div></div>`;
+  if (paso === 1) {
+    const lista = D.programacion.filter(p => (p.Vista === "Vencido" || (p.Vista === "Programado" && p.Fecha === D.hoy))).sort((a, b) => b.Fecha.localeCompare(a.Fecha));
+    return `${barra(25)}<p class="tt">¿Qué impulso quieres contar?</p><p class="sub">Toca el que corresponde.</p>
+    ${lista.length ? lista.map(p => `<button class="card" onclick="empezarContar('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${cap(diaTxt(p.Fecha))} · ${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div><span class="est ${p.Fecha === D.hoy ? "e-pend" : "e-venc"}">${p.Fecha === D.hoy ? "Hoy" : "Ya pasó"}</span></button>`).join("")
+      : `<div class="vacio">No hay impulsos por contar. 🎉</div>`}
+    <p class="tranq">¿No está en la lista? <a href="#" onclick="contarLibre();return false" style="color:var(--azul);font-weight:700">Contar uno que no estaba programado</a></p>`;
+  }
+  const p = progDe(S.prog) || S.libre;
+  const cab = `<button class="atras" onclick="atrasContar()">← Atrás</button>`;
+  const titulo = `${esc(tiendaDe(p.Sede_ID))} · ${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}`;
+  if (paso === 2) return `${cab}${barra(50)}<p class="tt">¿Se hizo el impulso?</p><p class="sub">${titulo}</p>
+    <button class="op" onclick="S.paso=3;pintar()"><div class="ic" style="background:var(--ver)"><i class="ti ti-check"></i></div><div><b>Sí, se hizo</b><span>Luego me dices las botellas</span></div></button>
+    ${S.libre ? "" : `<button class="op" onclick="noSeHizo('${p.ID}',()=>ir('inicio'))"><div class="ic" style="background:var(--rojo)"><i class="ti ti-x"></i></div><div><b>No se hizo</b><span>Me dices por qué y listo</span></div></button>
+    <button class="op" onclick="cambiarImpulso('${p.ID}',()=>{S.paso=3;pintar()})"><div class="ic" style="background:var(--nar)"><i class="ti ti-arrows-exchange"></i></div><div><b>Se hizo, pero cambió algo</b><span>Otra tienda, otra impulsadora u otro día</span></div></button>`}${tranq}`;
+  if (paso === 3) {
+    const ls = Object.entries(S.lin);
+    const usadas = ls.reduce((s, [, x]) => s + x.usa, 0), vuelven = ls.reduce((s, [, x]) => s + Math.max(0, x.lle - x.usa), 0);
+    return `${cab}${barra(75)}<p class="tt">¿Cuántas se usaron?</p><p class="sub">${ls.length ? "Ya viene lo que se llevó. Solo ajusta con − y +." : "No se armaron muestras para este impulso. Agrega las botellas que se usaron."}</p>
+    ${ls.map(([c, x]) => { const s = IX.sku[c] || {corto: c, tipo: "Otros"}; return `<div class="lin">${botella(s.tipo, 40)}<div class="n">${esc(s.corto)}<span>${x.lle ? `Se llevaron ${x.lle}${x.lle > x.usa ? ` · <b style="color:var(--vero)">vuelven ${x.lle - x.usa}</b>` : ""}` : "No estaba en las muestras"}</span></div><div class="cnt"><button onclick="usar('${c}',-1)" aria-label="Una menos">−</button>${x.usa}<button onclick="usar('${c}',1)" aria-label="Una más">+</button></div></div>`; }).join("")}
+    <div style="display:flex;gap:8px;margin:6px 0"><input id="otra" list="dl-sku" placeholder="+ Agregar otra botella" autocomplete="off"><button class="mini" onclick="agregarOtra()">Agregar</button></div>
+    <div class="tot">${usadas} botella${usadas === 1 ? "" : "s"} usada${usadas === 1 ? "" : "s"}${vuelven ? ` · ${vuelven} vuelve${vuelven === 1 ? "" : "n"} al almacén` : ""}</div>
+    <button class="btn" onclick="S.paso=4;pintar()">Seguir</button>`;
+  }
+  if (paso === 4) {
+    const ls = Object.entries(S.lin).filter(([, x]) => x.usa > 0);
+    const vuelven = Object.values(S.lin).reduce((s, x) => s + Math.max(0, x.lle - x.usa), 0);
+    const bot = ls.reduce((s, [c, x]) => s + costoDe(c, p.Fecha) * x.usa, 0), t = Number(S.tarifa) || 0;
+    const lista = ls.map(([c, x]) => `${x.usa} ${esc((IX.sku[c] || {}).corto || c)}`);
+    const frase = lista.length ? lista.slice(0, -1).join(", ") + (lista.length > 1 ? " y " : "") + lista[lista.length - 1] : "ninguna botella";
+    return `${cab}${barra(100)}<p class="tt">Revisa antes de guardar</p>
+    <div class="frase">${esc(nomImp(p.Impulsador_ID))} estuvo en <b>${esc(tiendaDe(p.Sede_ID))}</b> el <b>${diaLargo(p.Fecha)}</b> y usó <b>${frase}</b>.${vuelven ? ` Vuelve${vuelven === 1 ? "" : "n"} <b>${vuelven} botella${vuelven === 1 ? "" : "s"}</b>.` : ""}</div>
+    ${!p.Impulsador_ID ? `<label class="campo" style="margin-top:12px"><span>¿Quién fue la impulsadora?</span>${selImp("")}</label>` : ""}
+    <div class="tot">Costo del impulso<br>Tarifa <input id="tar" type="number" min="0" step="0.01" value="${t}" style="width:110px;min-height:36px;padding:4px 8px;display:inline-block" oninput="S.tarifa=this.value;$('#tot-v').textContent=soles((Number(this.value)||0)+${bot})"> + botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(t + bot)}</b></div>
+    <p class="sub" style="text-align:center">Algo está mal → <a href="#" onclick="S.paso=3;pintar();return false" style="color:var(--azul);font-weight:700">Corregir</a></p>
+    <button class="btn verde" id="g-ok" onclick="guardarConteo()">Sí, está bien. Guardar</button>`;
+  }
+  if (paso === 5) return `<div style="text-align:center;margin-top:12vh"><div style="font-size:84px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Listo, guardado</p><p class="sub">Si te equivocaste, búscalo en el Calendario y toca "corregir".</p></div>
+    <button class="btn" onclick="ir('contar')">Contar otro impulso</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
+  return "";
+}
+function atrasContar() { if (S.paso <= 2) ir(S.libre ? "contar" : "contar"); else { S.paso--; if (S.paso === 2 && S.libre) S.paso = 1; pintar(); } }
+function usar(c, d) { const x = S.lin[c]; x.usa = Math.max(0, x.usa + d); if (!x.lle && !x.usa) delete S.lin[c]; pintar(); }
+function agregarOtra() {
+  const v = $("#otra").value, c = IX.skuPorNombre[norm(v)] || (IX.sku[v.trim()] && v.trim());
+  if (!c) return aviso("Elige la botella de la lista (escribe y toca una opción).", true);
+  if (S.lin[c]) S.lin[c].usa++; else S.lin[c] = {lle: 0, usa: 1};
   pintar();
 }
+function contarLibre() {
+  hoja(`<p class="tt" style="font-size:20px">Contar un impulso no programado</p>
+  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" autocomplete="off" placeholder="Escribe y elige"></label>
+  <label class="campo"><span>Impulsadora</span>${selImp("")}</label>
+  <label class="campo"><span>Día</span><input id="h-fecha" type="date" value="${D.hoy}"></label>
+  <button class="btn" id="h-ok">Seguir</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  $("#h-ok").onclick = () => {
+    const sid = IX.labelTienda[norm($("#h-tienda").value)];
+    if (!sid) return aviso("Elige la tienda de la lista.", true);
+    if (!$("#h-imp").value) return aviso("Elige la impuladora.", true);
+    if (!$("#h-fecha").value) return aviso("Pon el día.", true);
+    const libre = {ID: "", Sede_ID: sid, Impulsador_ID: $("#h-imp").value, Fecha: $("#h-fecha").value, Actividad: "Impulso"};
+    cerrarHoja();
+    ir("contar", {paso: 3, prog: "", libre, lin: {}, tarifa: vigente(D.tarifas[libre.Impulsador_ID], libre.Fecha) ?? 0, envio: nuevoId()});
+  };
+}
+async function guardarConteo(extra = {}) {
+  const p = progDe(S.prog) || S.libre;
+  const imp = p.Impulsador_ID || ($("#h-imp") && $("#h-imp").value);
+  if (!imp) return aviso("Elige quién fue la impulsadora.", true);
+  const lineas = Object.entries(S.lin).map(([codigo, x]) => ({codigo, botellas: x.usa, llevadas: x.lle}));
+  const datos = {envio: S.envio, prog_id: p.ID || "", fecha: p.Fecha, sede_id: p.Sede_ID, impulsador_id: imp, actividad: p.Actividad, tarifa: S.tarifa, lineas, ...extra};
+  try {
+    const r = await conEspera(() => llamar("registrar", datos));
+    if (r.confirmar) { if (confirm(r.confirmar)) return guardarConteo({...extra, [r.flag]: true}); return; }
+    await conEspera(cargar);
+    S.paso = 5; pintar();
+  } catch (e) { aviso(e.message, true); }
+}
 
-// ---------------------------------------------------------- cargar cronograma (se lee en el navegador)
-const CANON = {CLIENTE: ["RAZON SOCIAL", "CLIENTE", "TIENDA", "PUNTO DE VENTA", "LOCAL"], DIRECCION: ["DIRECCION"],
-  ACTIVIDAD: ["ACTIVIDAD", "EVENTO", "ACTIVACION"], FECHA: ["FECHA"], HORARIO: ["HORARIO", "HORA"],
-  RESPONSABLE: ["RESPONSABLE", "IMPULSADOR", "IMPULSADORA", "IMPULSADOR(A)", "IMPULSADOR/A"], INVERSION: ["INVERSION", "MONTO", "COSTO", "TARIFA", "PAGO"]};
-const normTxt = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
+// ============================================================ 10. CALENDARIO
+function vCalendario() {
+  const mes = S.mes || D.hoy.slice(0, 7) + "-01", [y, m] = mes.split("-").map(Number);
+  const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
+  const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;
+  const porDia = {}; D.programacion.filter(p => p.Fecha).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
+  const COL = {Programado: "var(--nar)", Vencido: "var(--rojo)", Realizado: "var(--ver)", Cancelado: "#B4BCC4"};
+  const sel = S.dia || D.hoy;
+  let h = `<div class="semana"><button onclick="S.mes='${iso(new Date(y, m - 2, 1))}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">${cap(MESES[m - 1])} ${y}</p><button onclick="S.mes='${iso(new Date(y, m, 1))}';pintar()" aria-label="Mes siguiente">›</button></div>
+  <p class="sub" style="margin:6px 0 10px"><span style="color:var(--nar)">●</span> programado &nbsp;<span style="color:var(--ver)">●</span> contado &nbsp;<span style="color:var(--rojo)">●</span> falta contar &nbsp;<span style="color:#B4BCC4">●</span> no se hizo</p>
+  <div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map(d => `<div class="d">${d}</div>`).join("")}`;
+  for (let i = 0; i < celdas; i++) {
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [];
+    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${f === sel ? "sel" : ""}" onclick="S.dia='${f}';pintar()">${d.getDate()}<div class="pts">${evs.slice(0, 6).map(p => `<i style="background:${COL[p.Vista] || "var(--nar)"}"></i>`).join("")}</div></button>`;
+  }
+  h += `</div><div class="dia">${cap(diaLargo(sel))}</div>`;
+  const evs = porDia[sel] || [];
+  h += evs.length ? evs.map(p => `<button class="card" onclick="verImpulso('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${estadoChip(p)}</button>`).join("")
+    : `<div class="vacio">No hay impulsos este día.</div>`;
+  h += `<button class="btn blanco" onclick="nuevoImpulso('${sel}')"><i class="ti ti-plus"></i> Agregar impulso este día</button>`;
+  return h;
+}
+
+// ============================================================ 11. COSTO
+function vCosto() {
+  const mes = S.mesCosto || D.hoy.slice(0, 7), [y, m] = mes.split("-").map(Number);
+  if (!S.res || S.res.mes !== mes) {
+    S.despues = async () => { try { S.res = await llamar("resumen", {mes}); if (S.v === "costo") pintar(); } catch (e) { aviso(e.message, true); } };
+    return `<p class="tt">Costo de ${MESES[m - 1]}</p><div class="vacio">Calculando…</div>`;
+  }
+  const r = S.res, max = a => Math.max(1, ...a.map(x => x.gasto));
+  const barras = (lista, col) => lista.length ? lista.slice(0, 8).map(x => `<div class="fila"><span class="nm">${esc(x.nombre)}</span><div class="bar" style="width:${Math.round(100 * x.gasto / max(lista))}%;background:${col}"></div><span class="v">${soles(x.gasto)}</span></div>`).join("") : `<p class="sub">Sin impulsos contados este mes.</p>`;
+  const prev = iso(new Date(y, m - 2, 1)).slice(0, 7), sig = iso(new Date(y, m, 1)).slice(0, 7);
+  return `<div class="semana"><button onclick="S.mesCosto='${prev}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">Costo de ${MESES[m - 1]}</p><button onclick="S.mesCosto='${sig}';pintar()" aria-label="Mes siguiente">›</button></div>
+  <p class="sub">Todo a costo LP · no es venta</p>
+  <div class="kpis"><div class="kpi"><span>Costo total</span><b>${soles(r.gasto)}</b></div><div class="kpi"><span>Impulsos hechos</span><b>${r.realizadas} de ${r.programadas}</b></div>
+  <div class="kpi"><span>Botellas usadas</span><b>${r.botellas}</b></div><div class="kpi"><span>Volvieron</span><b>${r.volvieron || 0}</b></div></div>
+  <div class="dia">Por impulsadora</div>${barras(r.por_impulsador, "var(--azul)")}
+  <div class="dia">Por vendedora</div>${barras(r.por_vendedor.filter(x => x.nombre !== "-"), "var(--nar)")}
+  <div class="dia">Por tienda</div>${barras(r.por_sede, "var(--ver)")}
+  <div class="dia">Botellas más usadas</div>${r.por_sku.length ? r.por_sku.slice(0, 8).map(x => `<div class="fila"><span class="nm">${esc(corto(x.nombre))}</span><span class="sub" style="margin:0">${x.botellas} botellas</span><span class="v">${soles(x.botellas_s)}</span></div>`).join("") : `<p class="sub">—</p>`}
+  <p class="tranq">El detalle completo está en el Excel de control.</p>`;
+}
+
+// ============================================================ 12. CARGAR LISTA DE UNA VENDEDORA
+const CANON = {CLIENTE: ["RAZON SOCIAL", "CLIENTE", "TIENDA", "PUNTO DE VENTA", "LOCAL"], DIRECCION: ["DIRECCION"], ACTIVIDAD: ["ACTIVIDAD", "EVENTO", "ACTIVACION"],
+  FECHA: ["FECHA"], HORARIO: ["HORARIO", "HORA"], RESPONSABLE: ["RESPONSABLE", "IMPULSADOR", "IMPULSADORA", "IMPULSADOR(A)", "IMPULSADOR/A"], INVERSION: ["INVERSION", "MONTO", "COSTO", "TARIFA", "PAGO"]};
 function cargarXLSX() {
   if (window.XLSX) return Promise.resolve();
-  return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector de Excel (¿sin internet?).")); document.head.appendChild(s); });
+  return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo abrir el lector de Excel. Revisa tu internet.")); document.head.appendChild(s); });
 }
-function leerCronograma(buf) {
+function leerLista(buf) {
   const wb = XLSX.read(buf, {type: "array", cellDates: true}), filas = [];
   for (const nombre of wb.SheetNames) {
     const m = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header: 1, raw: true, defval: ""});
     let cab = -1, mapa = {};
     for (let i = 0; i < Math.min(30, m.length) && cab < 0; i++) {
-      const mm = {}; m[i].forEach((v, j) => { const n = normTxt(v); for (const k in CANON) if (CANON[k].includes(n) && !(k in mm)) mm[k] = j; });
+      const mm = {}; m[i].forEach((v, j) => { const n = norm(v).replace(/\./g, ""); for (const k in CANON) if (CANON[k].includes(n) && !(k in mm)) mm[k] = j; });
       if ("CLIENTE" in mm && "FECHA" in mm) { cab = i; mapa = mm; }
     }
     if (cab < 0) continue;
     for (const r of m.slice(cab + 1)) {
       const v = k => k in mapa ? r[mapa[k]] : "";
       if (!String(v("CLIENTE")).trim()) continue;
-      let f = v("FECHA"); f = f instanceof Date ? isoDe(new Date(f.getTime() + 12 * 3600e3)) : String(f || "").trim();
-      filas.push({cliente: String(v("CLIENTE")).trim(), direccion: String(v("DIRECCION")).trim(), actividad: String(v("ACTIVIDAD")).trim(),
-        fecha: f, horario: String(v("HORARIO")).trim(), responsable: String(v("RESPONSABLE")).trim(), inversion: v("INVERSION")});
+      let f = v("FECHA"); f = f instanceof Date ? iso(new Date(f.getTime() + 12 * 3600e3)) : String(f || "").trim();
+      filas.push({cliente: String(v("CLIENTE")).trim(), direccion: String(v("DIRECCION")).trim(), actividad: String(v("ACTIVIDAD")).trim(), fecha: f,
+        horario: String(v("HORARIO")).trim(), responsable: String(v("RESPONSABLE")).trim(), inversion: v("INVERSION")});
     }
   }
   return filas;
 }
-function cronogramaModal() {
-  abrirModal(`<h3>Cargar cronograma</h3>
-    <p class="nota" style="margin-top:-4px">El Excel que envía la vendedora. Debe tener columnas como RAZÓN SOCIAL (o CLIENTE) y FECHA; las demás se reconocen solas. Si lo cargas dos veces, no se duplica.</p>
-    <div class="campo"><label>Archivo</label><input id="k-arch" type="file" accept=".xlsx,.xlsm,.xls"></div>
-    <div class="campo"><label>Vendedor</label><select id="k-ven"><option value="">Elige…</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
-    <div id="k-prev" class="nota"></div>
-    <div class="botones"><button class="btn azul" id="k-ok">Cargar</button><button class="btn" id="k-x">Cancelar</button></div>`);
-  let filas = null, archivo = "";
-  $("#k-x").onclick = cerrarModal;
-  $("#k-arch").onchange = async () => {
-    const f = $("#k-arch").files[0]; if (!f) return; archivo = f.name;
-    const v = D.vendedores.find(x => normTxt(f.name).includes(normTxt(x.Vendedor))); if (v) $("#k-ven").value = v.ID;
-    try { await cargarXLSX(); filas = leerCronograma(await f.arrayBuffer());
-      $("#k-prev").innerHTML = filas.length ? `Se leyeron <b>${filas.length}</b> actividades: ` + filas.slice(0, 6).map(x => `<span class="pill">${x.fecha ? fCorta(x.fecha) : "sin fecha"} · ${esc(x.cliente)}</span>`).join("") + (filas.length > 6 ? " …" : "")
-        : `<span style="color:var(--rojo)">No encontré columnas CLIENTE (o RAZÓN SOCIAL) y FECHA en ese archivo.</span>`;
-    } catch (e) { aviso(e.message, true); }
-  };
-  $("#k-ok").onclick = async () => {
-    if (!filas || !filas.length) return aviso("Elige un archivo con actividades.", true);
-    if (!$("#k-ven").value) return aviso("Elige el vendedor dueño del cronograma.", true);
-    $("#k-ok").disabled = true;
-    try {
-      const r = await llamar("cargar_cronograma", {vendedor_id: $("#k-ven").value, archivo, filas});
-      cerrarModal();
-      aviso(`${r.nuevas} actividades nuevas, ${r.repetidas} ya estaban` + (r.clientes_nuevos ? `, ${r.clientes_nuevos} clientes nuevos` : "") +
-        (r.sedes_nuevas ? `, ${r.sedes_nuevas} sedes nuevas` : "") + (r.sin_fecha ? `\nOjo: ${r.sin_fecha} sin fecha (ponla en la Agenda)` : ""));
-      await cargar(); ir("agenda");
-    } catch (e) { aviso(e.message, true); } finally { const b = $("#k-ok"); if (b) b.disabled = false; }
-  };
+function vCargar() {
+  const c = S.carga || {};
+  if (c.res) return `<div style="text-align:center;margin-top:8vh"><div style="font-size:70px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Lista cargada</p></div>
+    <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
+    <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
+  return `<button class="atras" onclick="ir('muestras')">← Muestras</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las vendedoras.</p>
+  <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${c.ven === v.ID ? "on" : ""}" onclick="S.carga={...(S.carga||{}),ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>
+  <div class="dia">2. Elige el archivo</div>
+  <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " impulsos" : ".xlsx o .xlsm"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
+  ${c.filas ? `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
+  <p class="sub">Si algo ya estaba cargado, no se repite.</p><button class="btn" onclick="subirLista()">Cargar ${c.filas.length} impulsos</button>` : ""}`;
 }
-
-// ---------------------------------------------------------- resumen
-function tabla(filas, cols) {
-  if (!filas.length) return `<p class="vacio">Sin registros este mes.</p>`;
-  return `<table><tr>${cols.map(c => `<th class="${c[2] ? "n" : ""}">${c[0]}</th>`).join("")}</tr>` +
-    filas.map(f => `<tr>${cols.map(c => `<td class="${c[2] ? "n" : ""}">${c[2] === "s" ? soles(f[c[1]]) : esc(f[c[1]])}</td>`).join("")}</tr>`).join("") + `</table>`;
-}
-async function cargarResumen() {
-  if (!$("#r-mes").value) $("#r-mes").value = (D ? D.hoy : isoDe(new Date())).slice(0, 7);
+async function leerArchivo(inp) {
+  const f = inp.files[0]; if (!f) return;
   try {
-    const r = await llamar("resumen", {mes: $("#r-mes").value});
-    $("#r-gasto").textContent = soles(r.gasto); $("#r-imp").textContent = r.impulsos; $("#r-bot").textContent = r.botellas;
-    $("#r-prog").textContent = `${r.programadas} / ${r.realizadas} / ${r.canceladas}`;
-    const g = [["Impulsos", "impulsos", "n"], ["Tarifas", "tarifas", "s"], ["Botellas S/", "botellas_s", "s"], ["Gasto", "gasto", "s"]];
-    $("#r-t-ven").innerHTML = tabla(r.por_vendedor, [["Vendedor", "nombre"], ...g]);
-    $("#r-t-imp").innerHTML = tabla(r.por_impulsador, [["Impulsadora", "nombre"], ...g]);
-    $("#r-t-sed").innerHTML = tabla(r.por_sede, [["Local", "nombre"], ...g]);
-    $("#r-t-sku").innerHTML = tabla(r.por_sku, [["SKU", "nombre"], ["Botellas", "botellas", "n"], ["Costo", "botellas_s", "s"]]);
+    await conEspera(cargarXLSX);
+    const filas = leerLista(await f.arrayBuffer());
+    if (!filas.length) return aviso("No encontré las columnas RAZÓN SOCIAL (o CLIENTE) y FECHA en ese archivo.", true);
+    const ven = (S.carga && S.carga.ven) || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
+    S.carga = {ven, archivo: f.name, filas}; pintar();
   } catch (e) { aviso(e.message, true); }
 }
-$("#r-mes").onchange = cargarResumen;
+async function subirLista() {
+  const c = S.carga;
+  if (!c.ven) return aviso("Toca de quién es la lista.", true);
+  try { const res = await conEspera(() => llamar("cargar_cronograma", {vendedor_id: c.ven, archivo: c.archivo, filas: c.filas})); await conEspera(cargar); S.carga = {...c, res}; pintar(); }
+  catch (e) { aviso(e.message, true); }
+}
 
-// ---------------------------------------------------------- impulsadores, clientes y sedes, vendedores
-let mae = "imp";
-$$(".chip[data-mae]").forEach(c => c.onclick = () => { mae = c.dataset.mae; $$(".chip[data-mae]").forEach(x => x.classList.toggle("activo", x === c)); pintarDatos(); });
-$("#d-buscar").oninput = pintarDatos;
-$("#d-nuevo").onclick = () => mae === "imp" ? editarImp(null) : mae === "cli" ? editarCli(null) : editarVen(null);
-function pintarDatos() {
-  if (!D) return;
-  const q = $("#d-buscar").value.trim().toUpperCase(), ok = t => !q || t.toUpperCase().includes(q);
-  let html = "";
-  if (mae === "imp") html = D.impulsadores.filter(i => ok(i.Impulsador)).map(i => {
-    const t = vigente(D.tarifas[i.ID], D.hoy);
-    return `<div class="fila-dato ${activo(i) ? "" : "inactivo"}"><div><div>${esc(i.Impulsador)} <span class="t2">${i.ID}</span></div>
-      <div class="t2">${esc(i.Tipo || "")} · ${t !== null ? soles(t) + " por día" : "sin tarifa"}${activo(i) ? "" : " · inactivo"}${i.Notas ? " · " + esc(i.Notas) : ""}</div></div>
-      <div class="acc"><button class="btn peq" data-ed="${i.ID}">Editar</button></div></div>`; }).join("");
-  if (mae === "cli") html = D.clientes.filter(c => ok(c.Cliente + " " + c.Alias + " " + D.sedes.filter(s => s.Cliente_ID === c.ID).map(s => s.Sede).join(" "))).map(c => {
-    const ss = D.sedes.filter(s => s.Cliente_ID === c.ID);
-    return `<div class="fila-dato ${activo(c) ? "" : "inactivo"}" style="align-items:flex-start"><div><div><b>${esc(c.Cliente)}</b> <span class="t2">${c.ID}</span></div>
-      <div class="t2">${esc(c.Canal || "")}${c.Vendedor_ID ? " · " + esc((IX.ven[c.Vendedor_ID] || {}).Vendedor || c.Vendedor_ID) : ""}${c.Alias ? " · también: " + esc(c.Alias) : ""}</div>
-      <div style="margin-top:6px">${ss.map(s => `<span class="pill" style="cursor:pointer;${activo(s) ? "" : "opacity:.5"}" data-sede="${s.ID}">${esc(s.Sede)} · ${s.ID}${s.Direccion ? " · " + esc(s.Direccion) : ""}</span>`).join("")}
-      <span class="pill" style="cursor:pointer;background:var(--azul-claro);color:var(--azul)" data-nsede="${c.ID}">+ sede</span></div></div>
-      <div class="acc"><button class="btn peq" data-ed="${c.ID}">Editar</button></div></div>`; }).join("");
-  if (mae === "ven") html = D.vendedores.filter(v => ok(v.Vendedor)).map(v => `<div class="fila-dato ${activo(v) ? "" : "inactivo"}"><div><div>${esc(v.Vendedor)} <span class="t2">${v.ID}</span></div>
-      <div class="t2">${D.clientes.filter(c => c.Vendedor_ID === v.ID).length} clientes</div></div><div class="acc"><button class="btn peq" data-ed="${v.ID}">Editar</button></div></div>`).join("");
-  $("#d-lista").innerHTML = html || `<p class="vacio">Sin resultados.</p>`;
-  $$("#d-lista [data-ed]").forEach(b => b.onclick = () => mae === "imp" ? editarImp(b.dataset.ed) : mae === "cli" ? editarCli(b.dataset.ed) : editarVen(b.dataset.ed));
-  $$("#d-lista [data-sede]").forEach(b => b.onclick = () => editarSede(b.dataset.sede));
-  $$("#d-lista [data-nsede]").forEach(b => b.onclick = () => editarSede(null, b.dataset.nsede));
+// ============================================================ AGREGAR IMPULSO (uno o varios días)
+function nuevoImpulso(fecha) {
+  const L = [["L", 1], ["M", 2], ["M", 3], ["J", 4], ["V", 5], ["S", 6], ["D", 0]];
+  hoja(`<p class="tt" style="font-size:20px">Agregar impulso</p>
+  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" autocomplete="off" placeholder="Escribe y elige"></label>
+  <label class="campo"><span>Impulsadora</span>${selImp("")}</label>
+  <label class="campo"><span>¿De qué vendedora es?</span><select id="h-ven"><option value="">—</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></label>
+  <div class="chips" id="h-modo"><button class="chip on" data-m="uno">Un día</button><button class="chip" data-m="semana">Varios días</button></div>
+  <label class="campo"><span id="h-l1">Día</span><input id="h-desde" type="date" value="${fecha || D.hoy}"></label>
+  <div id="h-varios" style="display:none"><label class="campo"><span>Hasta</span><input id="h-hasta" type="date" value="${sumar(fecha || D.hoy, 27)}"></label>
+  <div class="chips" id="h-dias">${L.map(([l, d]) => `<button class="chip" data-d="${d}">${l}</button>`).join("")}</div></div>
+  <button class="btn" id="h-ok">Agregar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  let modo = "uno"; const dias = new Set();
+  document.querySelectorAll("#h-modo .chip").forEach(b => b.onclick = () => { modo = b.dataset.m; document.querySelectorAll("#h-modo .chip").forEach(x => x.classList.toggle("on", x === b)); $("#h-varios").style.display = modo === "uno" ? "none" : "block"; $("#h-l1").textContent = modo === "uno" ? "Día" : "Desde"; });
+  document.querySelectorAll("#h-dias .chip").forEach(b => b.onclick = () => { const d = +b.dataset.d; dias.has(d) ? dias.delete(d) : dias.add(d); b.classList.toggle("on", dias.has(d)); });
+  $("#h-ok").onclick = async () => {
+    const sid = IX.labelTienda[norm($("#h-tienda").value)];
+    if (!sid) return aviso("Elige la tienda de la lista.", true);
+    if (modo === "semana" && !dias.size) return aviso("Toca los días de la semana.", true);
+    try {
+      const r = await conEspera(() => llamar("programar", {sede_id: sid, impulsador_id: $("#h-imp").value, vendedor_id: $("#h-ven").value, actividad: "Impulso", modo, desde: $("#h-desde").value, hasta: $("#h-hasta").value, dias: [...dias]}));
+      await conEspera(cargar); cerrarHoja(); aviso(`Agregado${r.creadas > 1 ? ": " + r.creadas + " días" : ""}`); pintar();
+    } catch (e) { aviso(e.message, true); }
+  };
 }
-const selActivo = v => `<select id="x-act"><option value="SI">Sí</option><option value="NO"${activo({Activo: v}) ? "" : " selected"}>No</option></select>`;
+
+// ============================================================ 13. IMPULSADORAS Y TIENDAS
+function vAjustes() {
+  const tab = S.tab || "imp";
+  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Vendedoras"]];
+  let h = `<button class="atras" onclick="ir('inicio')">← Inicio</button><p class="tt">Impulsadoras y tiendas</p>
+  <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
+  const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
+  if (tab === "imp") h += D.impulsadores.map(i => { const t = vigente(D.tarifas[i.ID], D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${t !== null ? soles(t) + " por día" : "sin costo por día"}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
+  if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
+    D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
+  if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} impulsos</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva vendedora</button>`;
+  return h + tranq;
+}
 async function guardarMae(tipo, id, campos, extra = {}) {
-  try { await llamar("guardar_maestro", {tipo, id, campos, ...extra}); cerrarModal(); aviso("Guardado"); await cargar(); } catch (e) { aviso(e.message, true); }
+  try { await conEspera(() => llamar("guardar_maestro", {tipo, id, campos, ...extra})); await conEspera(cargar); cerrarHoja(); aviso("Guardado"); pintar(); }
+  catch (e) { aviso(e.message, true); }
 }
-const pieModal = `<div class="botones"><button class="btn azul" id="x-ok">Guardar</button><button class="btn" id="x-x">Cancelar</button></div>`;
-const nota = t => `<p class="pista" style="margin-left:0">${t}</p>`;
+const selActivo = v => `<select id="h-act"><option value="SI">Sí</option><option value="NO" ${activo({Activo: v}) ? "" : "selected"}>No (ya no se usa)</option></select>`;
 function editarImp(id) {
-  const i = id ? IX.imp[id] : null, t = i ? vigente(D.tarifas[i.ID], D.hoy) : null;
-  abrirModal(`<h3>${i ? "Impulsador " + i.ID : "Nuevo impulsador"}</h3>
-    <div class="campo"><label>Nombre</label><input id="x-nom" value="${esc(i ? i.Impulsador : "")}"></div>
-    ${i ? nota("Puedes corregir el nombre: el código no cambia y los impulsos ya guardados se actualizan.") : ""}
-    <div class="campo"><label>Tipo</label><select id="x-tipo"><option>Interna</option><option>Externa</option></select></div>
-    <div class="campo"><label>Tarifa por día (S/)</label><input id="x-tar" type="number" min="0" step="0.01" value="${t ?? ""}"></div>
-    <div class="campo"><label>Vale desde</label><input id="x-desde" type="date" value="${D.hoy}"></div>
-    ${nota("Si cambias la tarifa, los impulsos anteriores a esa fecha conservan la tarifa de antes.")}
-    <div class="campo"><label>Activo</label>${selActivo(i ? i.Activo : "SI")}</div>
-    <div class="campo"><label>Notas</label><input id="x-not" value="${esc(i ? i.Notas || "" : "")}"></div>${pieModal}`);
-  if (i) $("#x-tipo").value = i.Tipo || "Interna";
-  $("#x-x").onclick = cerrarModal;
-  $("#x-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#x-nom").value, Tipo: $("#x-tipo").value, Activo: $("#x-act").value, Notas: $("#x-not").value},
-    {tarifa: $("#x-tar").value, desde: $("#x-desde").value});
+  const i = IX.imp[id], t = i ? vigente(D.tarifas[i.ID], D.hoy) : null;
+  hoja(`<p class="tt" style="font-size:20px">${i ? "Editar: " + esc(i.Impulsador) : "Nueva impulsadora"}</p>
+  <label class="campo"><span>Nombre</span><input id="h-nom" value="${esc(i ? i.Impulsador : "")}"></label>
+  <label class="campo"><span>Tipo</span><select id="h-tipo"><option>Interna</option><option ${i && i.Tipo === "Externa" ? "selected" : ""}>Externa</option></select></label>
+  <label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01" value="${t ?? ""}"></label>
+  <label class="campo"><span>Este costo vale desde</span><input id="h-desde" type="date" value="${D.hoy}"></label>
+  <p class="sub">Los impulsos de antes de esa fecha conservan el costo anterior.</p>
+  ${i ? `<label class="campo"><span>¿Sigue trabajando?</span>${selActivo(i.Activo)}</label>` : ""}
+  <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  $("#h-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#h-nom").value, Tipo: $("#h-tipo").value, ...(i ? {Activo: $("#h-act").value} : {})}, {tarifa: $("#h-tar").value, desde: $("#h-desde").value});
 }
-function editarCli(id) {
-  const c = id ? IX.cli[id] : null;
-  abrirModal(`<h3>${c ? "Cliente " + c.ID : "Nuevo cliente"}</h3>
-    <div class="campo"><label>Razón social</label><input id="x-nom" value="${esc(c ? c.Cliente : "")}"></div>
-    <div class="campo"><label>También llega como</label><input id="x-ali" value="${esc(c ? c.Alias || "" : "")}" placeholder="otros nombres, separados por ;"></div>
-    ${nota("Sirve para reconocer el cliente cuando llega con otro nombre en un cronograma.")}
-    <div class="campo"><label>Vendedor</label><select id="x-ven"><option value="">(sin asignar)</option>${D.vendedores.map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></div>
-    <div class="campo"><label>Canal / cadena</label><input id="x-can" value="${esc(c ? c.Canal || "" : "")}"></div>
-    <div class="campo"><label>Activo</label>${selActivo(c ? c.Activo : "SI")}</div>
-    ${c ? "" : nota("Después de crearlo, agrégale sus sedes con “+ sede”.")}${pieModal}`);
-  if (c) $("#x-ven").value = c.Vendedor_ID || "";
-  $("#x-x").onclick = cerrarModal;
-  $("#x-ok").onclick = () => guardarMae("cliente", id, {Cliente: $("#x-nom").value, Alias: $("#x-ali").value, Vendedor_ID: $("#x-ven").value, Canal: $("#x-can").value, Activo: $("#x-act").value});
-}
-function editarSede(id, clienteId) {
-  const s = id ? IX.sede[id] : null, c = IX.cli[s ? s.Cliente_ID : clienteId] || {};
-  abrirModal(`<h3>${s ? "Sede " + s.ID : "Nueva sede"} · ${esc(c.Cliente || "")}</h3>
-    <div class="campo"><label>Nombre de la sede</label><input id="x-nom" value="${esc(s ? s.Sede : "")}"></div>
-    <div class="campo"><label>Dirección</label><input id="x-dir" value="${esc(s ? s.Direccion || "" : "")}"></div>
-    <div class="campo"><label>Distrito</label><input id="x-dis" value="${esc(s ? s.Distrito || "" : "")}"></div>
-    <div class="campo"><label>Activa</label>${selActivo(s ? s.Activo : "SI")}</div>${pieModal}`);
-  $("#x-x").onclick = cerrarModal;
-  $("#x-ok").onclick = () => guardarMae("sede", id, {Cliente_ID: c.ID, Sede: $("#x-nom").value, Direccion: $("#x-dir").value, Distrito: $("#x-dis").value, Activo: $("#x-act").value});
+function editarTienda(id) {
+  const s = IX.sede[id], c = s ? IX.cli[s.Cliente_ID] : null;
+  hoja(`<p class="tt" style="font-size:20px">${s ? "Editar tienda" : "Nueva tienda"}</p>
+  <label class="campo"><span>Cliente (razón social)</span>${s ? `<input value="${esc(c ? c.Cliente : "")}" disabled>` : `<input id="h-cli" list="dl-clientes" placeholder="Escribe; si no existe, se crea" autocomplete="off"><datalist id="dl-clientes">${D.clientes.map(x => `<option value="${esc(x.Cliente)}">`).join("")}</datalist>`}</label>
+  <label class="campo"><span>Nombre de la tienda (sede)</span><input id="h-nom" value="${esc(s ? s.Sede : "")}" placeholder="Ej: Magdalena"></label>
+  <label class="campo"><span>Dirección</span><input id="h-dir" value="${esc(s ? s.Direccion || "" : "")}"></label>
+  <label class="campo"><span>Canal o cadena</span><input id="h-can" value="${esc(c ? c.Canal || "" : "")}" placeholder="Tradicional, Wong, Tottus…"></label>
+  ${s ? `<label class="campo"><span>¿Sigue activa?</span>${selActivo(s.Activo)}</label>` : ""}
+  <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  $("#h-ok").onclick = async () => {
+    try {
+      let cliId = s ? s.Cliente_ID : "";
+      if (!s) {
+        const nom = $("#h-cli").value.trim(); if (!nom) return aviso("Escribe el cliente.", true);
+        const ex = D.clientes.find(x => norm(x.Cliente) === norm(nom));
+        cliId = ex ? ex.ID : (await conEspera(() => llamar("guardar_maestro", {tipo: "cliente", id: "", campos: {Cliente: nom, Canal: $("#h-can").value || "Por definir"}}))).id;
+      } else if (c && $("#h-can").value !== (c.Canal || "")) await conEspera(() => llamar("guardar_maestro", {tipo: "cliente", id: c.ID, campos: {Canal: $("#h-can").value}}));
+      await guardarMae("sede", id, {Cliente_ID: cliId, Sede: $("#h-nom").value || "Principal", Direccion: $("#h-dir").value, ...(s ? {Activo: $("#h-act").value} : {})});
+    } catch (e) { aviso(e.message, true); }
+  };
 }
 function editarVen(id) {
-  const v = id ? IX.ven[id] : null;
-  abrirModal(`<h3>${v ? "Vendedor " + v.ID : "Nuevo vendedor"}</h3>
-    <div class="campo"><label>Nombre</label><input id="x-nom" value="${esc(v ? v.Vendedor : "")}"></div>
-    <div class="campo"><label>Activo</label>${selActivo(v ? v.Activo : "SI")}</div>${pieModal}`);
-  $("#x-x").onclick = cerrarModal;
-  $("#x-ok").onclick = () => guardarMae("vendedor", id, {Vendedor: $("#x-nom").value, Activo: $("#x-act").value});
+  const v = IX.ven[id];
+  hoja(`<p class="tt" style="font-size:20px">${v ? "Editar: " + esc(v.Vendedor) : "Nueva vendedora"}</p>
+  <label class="campo"><span>Nombre</span><input id="h-nom" value="${esc(v ? v.Vendedor : "")}"></label>
+  ${v ? `<label class="campo"><span>¿Sigue activa?</span>${selActivo(v.Activo)}</label>` : ""}
+  <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+  $("#h-ok").onclick = () => guardarMae("vendedor", id, {Vendedor: $("#h-nom").value, ...(v ? {Activo: $("#h-act").value} : {})});
 }
 
-// ---------------------------------------------------------- arranque
-limpiar();
+// ============================================================ clave y arranque
+function pedirPin(err) {
+  localStorage.removeItem("ci_pin"); PIN = "";
+  $("#app").style.display = "none"; $("#app").classList.remove("lista"); $("#pin").style.display = "block"; $("#pin-err").textContent = err || ""; setTimeout(() => $("#pin-in").focus(), 50);
+}
+function mostrarApp() { $("#pin").style.display = "none"; $("#app").style.display = ""; $("#app").classList.add("lista"); ir("inicio"); }
+$("#pin-ok").onclick = async () => {
+  PIN = $("#pin-in").value.trim(); if (!PIN) return;
+  $("#pin-ok").disabled = true; $("#pin-ok").textContent = "Entrando…";
+  try { await cargar(); localStorage.setItem("ci_pin", PIN); mostrarApp(); }
+  catch (e) { if (!String(e.message).startsWith("CLAVE:")) $("#pin-err").textContent = e.message; }
+  finally { $("#pin-ok").disabled = false; $("#pin-ok").textContent = "Entrar"; }
+};
+$("#pin-in").addEventListener("keydown", e => { if (e.key === "Enter") $("#pin-ok").click(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarHoja(); });
 if (!PIN) pedirPin();
-else cargar().then(() => { $("#app").style.display = "block"; ir((location.hash || "#inicio").slice(1)); }).catch(e => { if (!String(e.message).startsWith("CLAVE:")) { $("#app").style.display = "block"; aviso(e.message, true); } });
+else conEspera(cargar).then(mostrarApp).catch(e => { if (!String(e.message).startsWith("CLAVE:")) { pedirPin(e.message); } });
 </script>
 </body>
 </html>
