@@ -193,11 +193,13 @@ function indexar() {
   $("#dl-sku").innerHTML = D.skus.map(s => `<option value="${esc(s.corto)}">`).join("");
 }
 const activo = x => String(x.Activo || "SI").toUpperCase() !== "NO";
-function tiendaDe(sedeId) {
-  const s = IX.sede[sedeId]; if (!s) return "(sin tienda)";
-  const c = IX.cli[s.Cliente_ID] || {};
+function tiendaDe(sedeId, clienteId) {
+  const s = IX.sede[sedeId];
+  if (!s && !clienteId) return "(sin tienda)";
+  const c = IX.cli[s ? s.Cliente_ID : clienteId] || {};
   const nc = String(c.Cliente || "?").replace(/^(SUPERMERCADO|DISTRIBUIDORA|INVERSIONES|REPRESENTACIONES)\s+/i, "").replace(/\s+(S\.?A\.?C?\.?|E\.?I\.?R\.?L\.?|S\.?A\.?)$/i, "");
   const tit = t => t.toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase());
+  if (!s) return tit(nc) + " · sede por confirmar";
   return /^(principal|sede \d+)$/i.test(s.Sede || "") ? tit(nc) : tit(nc) + " · " + s.Sede;
 }
 const nomImp = id => (IX.imp[id] || {}).Impulsador || "Sin asignar";
@@ -205,11 +207,21 @@ const nomVen = id => (IX.ven[id] || {}).Vendedor || "";
 function vigente(lista, fecha) { if (!lista) return null; fecha = fecha || D.hoy; let m = null, v = null; for (const [d, x] of lista) if (d <= fecha && (m === null || d >= m)) { m = d; v = x; } return v; }
 const costoDe = (codigo, fecha) => vigente(D.costos[codigo], fecha) ?? 0;
 // Manda el costo por día de la impulsadora; la INVERSION de la lista solo se usa si ella no tiene costo cargado.
-function tarifaDe(p) { const v = vigente(D.tarifas[p.Impulsador_ID], p.Fecha); if (v !== null) return v; return (p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined) ? Number(p.Inversion) || 0 : 0; }
+// Formas de pago: Día (monto por impulso), Hora (monto por cada bloque de horas base, ej. S/ 80 por 7 h), Sueldo (fijo mensual, se reparte en los impulsos del mes)
+function pagoDe(impId, fecha) { const l = D.tarifas[impId]; if (!l) return null; fecha = fecha || D.hoy; let m = null, f = null; for (const x of l) if (x[0] <= fecha && (m === null || x[0] >= m)) { m = x[0]; f = x; } return f ? {desde: f[0], monto: f[1], tipo: f[2] || "Día", hb: f[3] || 7} : null; }
+function impulsosDelMes(impId, fecha) { const mes = (fecha || D.hoy).slice(0, 7); return D.programacion.filter(x => x.Impulsador_ID === impId && x.Fecha && x.Fecha.slice(0, 7) === mes && x.Estado !== "Cancelado").length || 1; }
+function costoImp(impId, fecha, horas) {
+  const g = pagoDe(impId, fecha); if (!g) return null;
+  if (g.tipo === "Hora") return Math.round(g.monto * (Number(horas) || g.hb) / g.hb * 100) / 100;
+  if (g.tipo === "Sueldo") return Math.round(g.monto / impulsosDelMes(impId, fecha) * 100) / 100;
+  return g.monto;
+}
+const textoPago = g => !g ? "sin forma de pago" : g.tipo === "Hora" ? `${soles(g.monto)} por ${g.hb} h` : g.tipo === "Sueldo" ? `Sueldo fijo ${soles(g.monto)} al mes` : `${soles(g.monto)} por día`;
+function tarifaDe(p) { const v = costoImp(p.Impulsador_ID, p.Fecha, p.Horas); if (v !== null) return v; return (p.Inversion !== "" && p.Inversion !== null && p.Inversion !== undefined) ? Number(p.Inversion) || 0 : 0; }
 const fCorta = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) + "/" + f.slice(0, 4) : "";
 function periodosTarifa(impId) {
   const l = [...(D.tarifas[impId] || [])].sort((a, b) => a[0].localeCompare(b[0]));
-  return l.map(([d, v], i) => ({desde: d, hasta: l[i + 1] ? sumar(l[i + 1][0], -1) : "", valor: v}));
+  return l.map(([d, v, tipo, hb], i) => ({desde: d, hasta: l[i + 1] ? sumar(l[i + 1][0], -1) : "", valor: v, g: {monto: v, tipo: tipo || "Día", hb: hb || 7}}));
 }
 const muestrasDe = id => (D.muestras || {})[id] || [];
 const nBot = arr => arr.reduce((s, x) => s + (x.cantidad || 0), 0);
@@ -256,7 +268,7 @@ function vInicio() {
   <div class="tiles">${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada impulso")}${tile("contar", "clipboard-check", "var(--ver)", "Contar", "cómo fue un impulso")}
   ${tile("calendario", "calendar", "var(--nar)", "Calendario", "semana y mes")}${tile("costo", "chart-pie", "#7B8794", "Costo", "cuánto se gastó")}</div>
   <div class="dia">Hoy · ${diaLargo(D.hoy)}</div>
-  ${deHoy.length ? deHoy.map(p => `<button class="card" onclick="${p.Vista === "Realizado" ? `verImpulso('${p.ID}')` : `empezarContar('${p.ID}')`}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${p.Vista === "Realizado" ? estadoChip(p) : `<span class="mini verde">Contar</span>`}</button>`).join("")
+  ${deHoy.length ? deHoy.map(p => `<button class="card" onclick="${p.Vista === "Realizado" ? `verImpulso('${p.ID}')` : `empezarContar('${p.ID}')`}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${p.Vista === "Realizado" ? estadoChip(p) : `<span class="mini verde">Contar</span>`}</button>`).join("")
     : `<div class="vacio">Hoy no hay impulsos.</div>`}
   ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras')"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan muestras</b><span>${faltan.length} impulso${faltan.length > 1 ? "s" : ""} de estas dos semanas</span></div><span class="mini">Armar</span></button>` : ""}
   ${venc.length ? `<button class="card" style="background:#FDF0EE" onclick="ir('contar')"><div class="ico" style="background:#FBE1DE;color:var(--rojo)"><i class="ti ti-clock-exclamation"></i></div><div class="tx"><b>Ya pasaron y falta contarlos</b><span>${venc.length} impulso${venc.length > 1 ? "s" : ""}</span></div><span class="mini verde">Contar</span></button>` : ""}
@@ -268,7 +280,7 @@ function vInicio() {
 // ============================================================ 2. MUESTRAS DE LA SEMANA
 function vMuestras() {
   const lun = S.semana || lunesDe(D.hoy), dom = sumar(lun, 6);
-  const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom).sort((a, b) => (a.Fecha + tiendaDe(a.Sede_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID)));
+  const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom).sort((a, b) => (a.Fecha + tiendaDe(a.Sede_ID, a.Cliente_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID, b.Cliente_ID)));
   const faltan = lista.filter(p => (p.Vista === "Programado") && !nBot(muestrasDe(p.ID))).length;
   const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
   const d1 = fd(lun), d2 = fd(dom);
@@ -285,7 +297,7 @@ function vMuestras() {
 }
 function cardMuestra(p) {
   const acc = p.Vista === "Realizado" || p.Vista === "Cancelado" || p.Vista === "SinFecha" ? `verImpulso('${p.ID}')` : `abrirCarrito('${p.ID}')`;
-  return `<button class="card" onclick="${acc}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : estadoChip(p)}</button>`;
+  return `<button class="card" onclick="${acc}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : estadoChip(p)}</button>`;
 }
 
 // ============================================================ 3. CARRITO
@@ -305,7 +317,7 @@ function vCarrito() {
     ${k ? `<div class="cnt"><button onclick="mover('${s.codigo}',-1)" aria-label="Quitar una">−</button>${k}<button onclick="mover('${s.codigo}',1)" aria-label="Agregar una">+</button></div>` : `<button class="mini" onclick="mover('${s.codigo}',1)">Agregar</button>`}</div>`; };
   const izq = `<div><button class="atras" onclick="ir('muestras',{semana:'${lunesDe(p.Fecha || D.hoy)}'})">← Volver a la semana</button>
   <p class="tt">¿Qué muestras lleva?</p>
-  <div class="card" style="cursor:default"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}${p.Fecha ? " " + fd(p.Fecha).getDate() + "/" + (fd(p.Fecha).getMonth() + 1) : ""}</span></div><button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar</button></div>
+  <div class="card" style="cursor:default"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}${p.Fecha ? " " + fd(p.Fecha).getDate() + "/" + (fd(p.Fecha).getMonth() + 1) : ""}</span></div><button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar</button></div>
   <input placeholder="Buscar botella por nombre o código…" value="${esc(S.q)}" oninput="S.q=this.value;refrescarGrid()" id="buscar" aria-label="Buscar botella" style="margin-bottom:10px">
   <div class="chips">${cats.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" onclick="S.cat='${c}';refrescarGrid()">${c}</button>`).join("")}</div>
   <div class="grid" id="grid">${vis.slice(0, tope).map(prodHtml).join("")}</div>
@@ -316,7 +328,7 @@ function vCarrito() {
   return izq + `<aside class="panel-carro" id="panel">${panelCarro(p)}</aside>` + `<button class="barra-carro" onclick="guardarCarrito()" id="barra">${barraTxt(p)}</button>`;
 }
 function bajoCarro(p, otros) {
-  return (otros.length ? `<div class="caja"><label><input type="checkbox" ${S.copiar ? "checked" : ""} onchange="S.copiar=this.checked;refrescarCarro()"><span>Usar las mismas muestras en los otros ${otros.length} día${otros.length > 1 ? "s" : ""} de ${esc(nomImp(p.Impulsador_ID))} en ${esc(tiendaDe(p.Sede_ID))} (${otros.slice(0, 6).map(x => diaTxt(x.Fecha)).join(", ")}${otros.length > 6 ? "…" : ""})</span></label></div>` : "") +
+  return (otros.length ? `<div class="caja"><label><input type="checkbox" ${S.copiar ? "checked" : ""} onchange="S.copiar=this.checked;refrescarCarro()"><span>Usar las mismas muestras en los otros ${otros.length} día${otros.length > 1 ? "s" : ""} de ${esc(nomImp(p.Impulsador_ID))} en ${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))} (${otros.slice(0, 6).map(x => diaTxt(x.Fecha)).join(", ")}${otros.length > 6 ? "…" : ""})</span></label></div>` : "") +
     `<div class="tot">${totalTxt(p)}</div>`;
 }
 function totalCarro(p) { return Object.entries(S.cart).reduce((s, [c, n]) => s + costoDe(c, p.Fecha) * n, 0); }
@@ -355,8 +367,8 @@ function selImp(sel) { return `<select id="h-imp"><option value="">Sin asignar</
 function cambiarImpulso(id, alVolver) {
   const p = progDe(id), lista = p.Vendedor_ID ? `La lista de ${esc(nomVen(p.Vendedor_ID))} decía: ` : "";
   const ori = D.cambios.filter(c => c.Clave === id && c.Campo === "Sede_ID")[0];
-  hoja(`<p class="tt" style="font-size:20px">Cambiar este impulso</p><p class="sub">${lista}${esc(ori ? tiendaDe(ori.Antes) : tiendaDe(p.Sede_ID))}, con ${esc(nomImp(p.Impulsador_ID))}.</p>
-  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" value="${esc(tiendaDe(p.Sede_ID))}" autocomplete="off"></label>
+  hoja(`<p class="tt" style="font-size:20px">Cambiar este impulso</p><p class="sub">${lista}${esc(ori ? tiendaDe(ori.Antes) : tiendaDe(p.Sede_ID, p.Cliente_ID))}, con ${esc(nomImp(p.Impulsador_ID))}.</p>
+  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" value="${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}" autocomplete="off"></label>
   <label class="campo"><span>Impulsadora</span>${selImp(p.Impulsador_ID)}</label>
   <label class="campo"><span>Día</span><input id="h-fecha" type="date" value="${p.Fecha || ""}"></label>
   <label class="campo"><span>¿Por qué? (opcional)</span><input id="h-mot" placeholder="Ej: la tienda pidió cambiar"></label>
@@ -390,7 +402,7 @@ function verImpulso(id) {
     ${p.Fecha && p.Fecha <= D.hoy ? `<button class="btn verde" onclick="cerrarHoja();empezarContar('${id}')"><i class="ti ti-clipboard-check"></i> Contar cómo fue</button>` : ""}
     <button class="btn blanco" onclick="cambiarImpulso('${id}')">${p.Fecha ? "Cambiar tienda, impulsadora o día" : "Ponerle fecha"}</button>
     <button class="btn blanco" style="color:var(--rojo)" onclick="noSeHizo('${id}')">No se va a hacer</button>`;
-  hoja(`<p class="tt" style="font-size:20px">${esc(tiendaDe(p.Sede_ID))}</p>
+  hoja(`<p class="tt" style="font-size:20px">${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</p>
   <p class="sub">${esc(nomImp(p.Impulsador_ID))} · ${p.Fecha ? diaLargo(p.Fecha) : "sin fecha"}${p.Actividad ? " · " + esc(p.Actividad) : ""}${origen(p) ? "<br>" + esc(cap(origen(p))) : ""}</p>
   ${acciones}<button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
 }
@@ -438,13 +450,13 @@ function vContar() {
   if (paso === 1) {
     const lista = D.programacion.filter(p => (p.Vista === "Vencido" || (p.Vista === "Programado" && p.Fecha === D.hoy))).sort((a, b) => b.Fecha.localeCompare(a.Fecha));
     return `${barra(25)}<p class="tt">¿Qué impulso quieres contar?</p><p class="sub">Toca el que corresponde.</p>
-    ${lista.length ? lista.map(p => `<button class="card" onclick="empezarContar('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${cap(diaTxt(p.Fecha))} · ${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div><span class="est ${p.Fecha === D.hoy ? "e-pend" : "e-venc"}">${p.Fecha === D.hoy ? "Hoy" : "Ya pasó"}</span></button>`).join("")
+    ${lista.length ? lista.map(p => `<button class="card" onclick="empezarContar('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${cap(diaTxt(p.Fecha))} · ${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div><span class="est ${p.Fecha === D.hoy ? "e-pend" : "e-venc"}">${p.Fecha === D.hoy ? "Hoy" : "Ya pasó"}</span></button>`).join("")
       : `<div class="vacio">No hay impulsos por contar. 🎉</div>`}
     <p class="tranq">¿No está en la lista? <a href="#" onclick="contarLibre();return false" style="color:var(--azul);font-weight:700">Contar uno que no estaba programado</a></p>`;
   }
   const p = progDe(S.prog) || S.libre;
   const cab = `<button class="atras" onclick="atrasContar()">← Atrás</button>`;
-  const titulo = `${esc(tiendaDe(p.Sede_ID))} · ${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}`;
+  const titulo = `${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))} · ${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}`;
   if (paso === 2) return `${cab}${barra(50)}<p class="tt">¿Se hizo el impulso?</p><p class="sub">${titulo}</p>
     <button class="op" onclick="S.paso=3;pintar()"><div class="ic" style="background:var(--ver)"><i class="ti ti-check"></i></div><div><b>Sí, se hizo</b><span>Luego me dices las botellas</span></div></button>
     ${S.libre ? "" : `<button class="op" onclick="noSeHizo('${p.ID}',()=>ir('inicio'))"><div class="ic" style="background:var(--rojo)"><i class="ti ti-x"></i></div><div><b>No se hizo</b><span>Me dices por qué y listo</span></div></button>
@@ -461,19 +473,38 @@ function vContar() {
   if (paso === 4) {
     const ls = Object.entries(S.lin).filter(([, x]) => x.usa > 0);
     const vuelven = Object.values(S.lin).reduce((s, x) => s + Math.max(0, x.lle - x.usa), 0);
-    const bot = ls.reduce((s, [c, x]) => s + costoDe(c, p.Fecha) * x.usa, 0), t = Number(S.tarifa) || 0;
+    const bot = ls.reduce((s, [c, x]) => s + costoDe(c, p.Fecha) * x.usa, 0);
     const lista = ls.map(([c, x]) => `${x.usa} ${esc((IX.sku[c] || {}).corto || c)}`);
     const frase = lista.length ? lista.slice(0, -1).join(", ") + (lista.length > 1 ? " y " : "") + lista[lista.length - 1] : "ninguna botella";
     return `${cab}${barra(100)}<p class="tt">Revisa antes de guardar</p>
-    <div class="frase">${esc(nomImp(p.Impulsador_ID))} estuvo en <b>${esc(tiendaDe(p.Sede_ID))}</b> el <b>${diaLargo(p.Fecha)}</b> y usó <b>${frase}</b>.${vuelven ? ` Vuelve${vuelven === 1 ? "" : "n"} <b>${vuelven} botella${vuelven === 1 ? "" : "s"}</b>.` : ""}</div>
+    <div class="frase">${esc(nomImp(p.Impulsador_ID))} estuvo en <b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b> el <b>${diaLargo(p.Fecha)}</b> y usó <b>${frase}</b>.${vuelven ? ` Vuelve${vuelven === 1 ? "" : "n"} <b>${vuelven} botella${vuelven === 1 ? "" : "s"}</b>.` : ""}</div>
     ${!p.Impulsador_ID ? `<label class="campo" style="margin-top:12px"><span>¿Quién fue la impulsadora?</span>${selImp("")}</label>` : ""}
-    <div class="tot">Costo del impulso<br>Tarifa <input id="tar" type="number" min="0" step="0.01" value="${t}" style="width:110px;min-height:36px;padding:4px 8px;display:inline-block" oninput="S.tarifa=this.value;$('#tot-v').textContent=soles((Number(this.value)||0)+${bot})"> + botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(t + bot)}</b></div>
+    ${bloqueTarifa(p, bot)}
     <p class="sub" style="text-align:center">Algo está mal → <a href="#" onclick="S.paso=3;pintar();return false" style="color:var(--azul);font-weight:700">Corregir</a></p>
     <button class="btn verde" id="g-ok" onclick="guardarConteo()">Sí, está bien. Guardar</button>`;
   }
   if (paso === 5) return `<div style="text-align:center;margin-top:12vh"><div style="font-size:84px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Listo, guardado</p><p class="sub">Si te equivocaste, búscalo en el Calendario y toca "corregir".</p></div>
     <button class="btn" onclick="ir('contar')">Contar otro impulso</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
   return "";
+}
+// Costo de la impulsadora en "Revisa antes de guardar", según su forma de pago
+function bloqueTarifa(p, bot) {
+  const impId = p.Impulsador_ID || ($("#h-imp") && $("#h-imp").value), g = pagoDe(impId, p.Fecha);
+  if (S.horas === undefined) S.horas = Number(p.Horas) || (g && g.hb) || 7;
+  if (g && g.tipo === "Sueldo") {
+    S.tarifa = 0;
+    const parte = costoImp(impId, p.Fecha);
+    return `<div class="tot">Costo del impulso<br>Impulsadora: sueldo fijo (${soles(g.monto)} al mes), aprox. <b>${soles(parte)}</b> por este impulso<br>+ botellas ${soles(bot)} = <b style="font-size:19px">${soles(parte + bot)}</b><br><span class="sub" style="margin:0">El sueldo se reparte entre sus impulsos del mes.</span></div>`;
+  }
+  if (g && g.tipo === "Hora") {
+    const calc = () => Math.round(g.monto * (Number(S.horas) || 0) / g.hb * 100) / 100;
+    S.tarifa = calc();
+    return `<div class="tot">Costo del impulso (${soles(g.monto)} por ${g.hb} h)<br>Horas trabajadas <input type="number" min="0" step="0.5" value="${S.horas}" style="width:90px;min-height:36px;padding:4px 8px;display:inline-block"
+      oninput="S.horas=this.value;S.tarifa=Math.round(${g.monto}*(Number(this.value)||0)/${g.hb}*100)/100;$('#tar-v').textContent=soles(S.tarifa);$('#tot-v').textContent=soles(S.tarifa+${bot})">
+      → <b id="tar-v">${soles(S.tarifa)}</b><br>+ botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(S.tarifa + bot)}</b></div>`;
+  }
+  const t = Number(S.tarifa) || 0;
+  return `<div class="tot">Costo del impulso<br>Tarifa <input type="number" min="0" step="0.01" value="${t}" style="width:110px;min-height:36px;padding:4px 8px;display:inline-block" oninput="S.tarifa=this.value;$('#tot-v').textContent=soles((Number(this.value)||0)+${bot})"> + botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(t + bot)}</b></div>`;
 }
 function atrasContar() { if (S.paso <= 2) ir(S.libre ? "contar" : "contar"); else { S.paso--; if (S.paso === 2 && S.libre) S.paso = 1; pintar(); } }
 function usar(c, d) { const x = S.lin[c]; x.usa = Math.max(0, x.usa + d); if (!x.lle && !x.usa) delete S.lin[c]; pintar(); }
@@ -504,7 +535,7 @@ async function guardarConteo(extra = {}) {
   const imp = p.Impulsador_ID || ($("#h-imp") && $("#h-imp").value);
   if (!imp) return aviso("Elige quién fue la impulsadora.", true);
   const lineas = Object.entries(S.lin).map(([codigo, x]) => ({codigo, botellas: x.usa, llevadas: x.lle}));
-  const datos = {envio: S.envio, prog_id: p.ID || "", fecha: p.Fecha, sede_id: p.Sede_ID, impulsador_id: imp, actividad: p.Actividad, tarifa: S.tarifa, lineas, ...extra};
+  const datos = {envio: S.envio, prog_id: p.ID || "", fecha: p.Fecha, sede_id: p.Sede_ID, impulsador_id: imp, actividad: p.Actividad, tarifa: S.tarifa, horas: S.horas, lineas, ...extra};
   try {
     const r = await conEspera(() => llamar("registrar", datos));
     if (r.confirmar) { if (confirm(r.confirmar)) return guardarConteo({...extra, [r.flag]: true}); return; }
@@ -530,7 +561,7 @@ function vCalendario() {
   }
   h += `</div><div class="dia">${cap(diaLargo(sel))}</div>`;
   const evs = porDia[sel] || [];
-  h += evs.length ? evs.map(p => `<button class="card" onclick="verImpulso('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${estadoChip(p)}</button>`).join("")
+  h += evs.length ? evs.map(p => `<button class="card" onclick="verImpulso('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${estadoChip(p)}</button>`).join("")
     : `<div class="vacio">No hay impulsos este día.</div>`;
   h += `<button class="btn blanco" onclick="nuevoImpulso('${sel}')"><i class="ti ti-plus"></i> Agregar impulso este día</button>`;
   return h;
@@ -649,7 +680,7 @@ function vAjustes() {
   let h = `<button class="atras" onclick="ir('inicio')">← Inicio</button><p class="tt">Impulsadoras y tiendas</p>
   <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
   const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
-  if (tab === "imp") h += D.impulsadores.map(i => { const t = vigente(D.tarifas[i.ID], D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${t !== null ? soles(t) + " por día" : "sin costo por día"}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
+  if (tab === "imp") h += D.impulsadores.map(i => { const g = pagoDe(i.ID, D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${textoPago(g)}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
   if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
     D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
   if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} impulsos</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva vendedora</button>`;
@@ -663,25 +694,33 @@ const selActivo = v => `<select id="h-act"><option value="SI">Sí</option><optio
 function editarImp(id) {
   const i = IX.imp[id];
   const per = i ? periodosTarifa(i.ID) : [];
-  const hist = per.length ? per.map(x => `<div class="lin" style="box-shadow:none;background:var(--fondo);margin-bottom:6px"><div class="n">${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)} <span style="display:inline;color:var(--vero);font-weight:700">· vigente</span>`}</div><b>${soles(x.valor)}</b></div>`).join("")
-    : `<p class="sub" style="margin:0">Todavía no tiene costo por día.</p>`;
+  const hist = per.length ? per.map(x => `<div class="lin" style="box-shadow:none;background:var(--fondo);margin-bottom:6px"><div class="n">${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)} <span style="display:inline;color:var(--vero);font-weight:700">· vigente</span>`}</div><b>${textoPago(x.g)}</b></div>`).join("")
+    : `<p class="sub" style="margin:0">Todavía no tiene forma de pago.</p>`;
   hoja(`<p class="tt" style="font-size:20px">${i ? "Editar: " + esc(i.Impulsador) : "Nueva impulsadora"}</p>
   <label class="campo"><span>Nombre (puedes agregar apellidos)</span><input id="h-nom" value="${esc(i ? i.Impulsador : "")}"></label>
   <label class="campo"><span>Tipo</span><select id="h-tipo"><option>Interna</option><option ${i && i.Tipo === "Externa" ? "selected" : ""}>Externa</option></select></label>
   ${i ? `<label class="campo"><span>¿Sigue trabajando?</span>${selActivo(i.Activo)}</label>
-  <div class="dia">Costo por día · historial</div>${hist}
-  <button class="btn blanco" onclick="periodoTarifa('${i.ID}')"><i class="ti ti-calendar-dollar"></i> Cambiar o corregir el costo por día</button>`
-  : `<label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01"></label>
+  <div class="dia">Forma de pago · historial</div>${hist}
+  <button class="btn blanco" onclick="periodoTarifa('${i.ID}')"><i class="ti ti-calendar-dollar"></i> Cambiar o corregir la forma de pago</button>`
+  : `${campoPago(null)}
   <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${D.hoy.slice(0, 8)}01"></label>`}
   <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
   $("#h-ok").onclick = () => guardarMae("impulsador", id, {Impulsador: $("#h-nom").value, Tipo: $("#h-tipo").value, ...(i ? {Activo: $("#h-act").value} : {})},
-    i ? {} : {tarifa: $("#h-tar").value, desde: $("#h-desde").value});
+    i ? {} : {tarifa: $("#h-tar").value, desde: $("#h-desde").value, tipo_pago: $("#h-tp").value, horas_base: $("#h-hb").value});
+}
+function campoPago(g, conDesde) {
+  g = g || {tipo: "Hora", monto: 80, hb: 7};
+  setTimeout(() => { const ver = () => { const tp = $("#h-tp").value; $("#h-fhb").style.display = tp === "Hora" ? "" : "none"; $("#h-ltar").textContent = tp === "Hora" ? "Monto (S/) por el bloque de horas" : tp === "Sueldo" ? "Sueldo mensual (S/)" : "Monto por día (S/)"; }; $("#h-tp").addEventListener("change", ver); ver(); }, 0);
+  return `<label class="campo"><span>Forma de pago</span><select id="h-tp"><option value="Hora" ${g.tipo === "Hora" ? "selected" : ""}>Por horas (ej. S/ 80 por 7 horas)</option><option value="Día" ${g.tipo === "Día" ? "selected" : ""}>Por día (monto fijo por impulso)</option><option value="Sueldo" ${g.tipo === "Sueldo" ? "selected" : ""}>Sueldo fijo mensual (planilla)</option></select></label>
+  <label class="campo"><span id="h-ltar">Monto (S/)</span><input id="h-tar" type="number" min="0" step="0.01" inputmode="decimal" value="${g.monto ?? ""}"></label>
+  <label class="campo" id="h-fhb"><span>¿Cuántas horas cubre ese monto?</span><input id="h-hb" type="number" min="1" step="0.5" value="${g.hb || 7}"></label>
+  ${conDesde ? `<label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${D.hoy.slice(0, 8)}01"></label>` : ""}`;
 }
 function periodoTarifa(id) {
   const i = IX.imp[id], ini = D.hoy.slice(0, 8) + "01";
-  hoja(`<p class="tt" style="font-size:20px">Costo por día de ${esc(i.Impulsador)}</p>
-  <p class="sub">Para un cambio de precio, pon solo "desde". Para corregir un periodo puntual (por ejemplo, solo noviembre), pon "desde" y "hasta": después de esa fecha sigue el costo que ya tenía.</p>
-  <label class="campo"><span>Costo por día (S/)</span><input id="h-tar" type="number" min="0" step="0.01" inputmode="decimal"></label>
+  hoja(`<p class="tt" style="font-size:20px">Forma de pago de ${esc(i.Impulsador)}</p>
+  <p class="sub">Para un cambio, pon solo "desde". Para corregir un periodo puntual (por ejemplo, solo noviembre), pon "desde" y "hasta": después de esa fecha sigue lo que ya tenía.</p>
+  ${campoPago(pagoDe(id, D.hoy))}
   <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${ini}"></label>
   <label class="campo"><span>Hasta (vacío = de ahí en adelante)</span><input id="h-hasta" type="date"></label>
   <div class="caja"><label><input type="checkbox" id="h-rec" checked><span>Corregir también los impulsos <b>ya contados</b> en ese periodo</span></label></div>
@@ -690,17 +729,19 @@ function periodoTarifa(id) {
   const prev = () => {
     const t = $("#h-tar").value, d = $("#h-desde").value, h = $("#h-hasta").value;
     if (t === "" || !d) return;
-    const desp = h ? vigente(D.tarifas[id], sumar(h, 1)) : null;
+    const g = {monto: Number(t), tipo: $("#h-tp").value, hb: Number($("#h-hb").value) || 7};
+    const desp = h ? pagoDe(id, sumar(h, 1)) : null;
     const n = Object.values(D.registros || {}).filter(r => r.impulsador_id === id && r.fecha >= d && (!h || r.fecha <= h)).length;
-    $("#h-prev").innerHTML = `${esc(i.Impulsador)} costará <b>${soles(t)}</b> por día ${h ? `del ${fCorta(d)} al ${fCorta(h)}` : `desde el ${fCorta(d)} en adelante`}.` +
-      (h ? `<br>Desde el ${fCorta(sumar(h, 1))} sigue en ${desp === null ? "sin costo" : soles(desp)}.` : "") + (n ? `<br>${n} impulso${n > 1 ? "s" : ""} ya contado${n > 1 ? "s" : ""} en ese periodo.` : "");
+    $("#h-prev").innerHTML = `${esc(i.Impulsador)}: <b>${textoPago(g)}</b> ${h ? `del ${fCorta(d)} al ${fCorta(h)}` : `desde el ${fCorta(d)} en adelante`}.` +
+      (g.tipo === "Sueldo" ? "<br>El sueldo se reparte entre sus impulsos de cada mes." : "") +
+      (h ? `<br>Desde el ${fCorta(sumar(h, 1))} sigue: ${textoPago(desp)}.` : "") + (n ? `<br>${n} impulso${n > 1 ? "s" : ""} ya contado${n > 1 ? "s" : ""} en ese periodo.` : "");
   };
-  ["#h-tar", "#h-desde", "#h-hasta"].forEach(s => $(s).oninput = prev);
+  ["#h-tar", "#h-desde", "#h-hasta", "#h-hb"].forEach(s => $(s).oninput = prev); $("#h-tp").addEventListener("change", prev);
   $("#h-ok").onclick = async () => {
-    if ($("#h-tar").value === "") return aviso("Escribe el costo por día.", true);
+    if ($("#h-tar").value === "") return aviso("Escribe el monto.", true);
     try {
-      const r = await conEspera(() => llamar("tarifa_periodo", {impulsador_id: id, tarifa: $("#h-tar").value, desde: $("#h-desde").value, hasta: $("#h-hasta").value, recalcular: $("#h-rec").checked}));
-      await conEspera(cargar); aviso("Costo guardado" + (r.recalculados ? ` · ${r.recalculados} impulso${r.recalculados > 1 ? "s" : ""} corregido${r.recalculados > 1 ? "s" : ""}` : ""));
+      const r = await conEspera(() => llamar("tarifa_periodo", {impulsador_id: id, tipo: $("#h-tp").value, horas_base: $("#h-hb").value, tarifa: $("#h-tar").value, desde: $("#h-desde").value, hasta: $("#h-hasta").value, recalcular: $("#h-rec").checked}));
+      await conEspera(cargar); aviso("Forma de pago guardada" + (r.recalculados ? ` · ${r.recalculados} impulso${r.recalculados > 1 ? "s" : ""} corregido${r.recalculados > 1 ? "s" : ""}` : ""));
       S.res = null; editarImp(id); pintar();
     } catch (e) { aviso(e.message, true); }
   };
