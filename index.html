@@ -287,7 +287,7 @@ function vInicio() {
     : `<div class="vacio">Hoy no hay activaciones.</div>`}
   ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras')"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan muestras</b><span>${faltan.length} activaci${faltan.length > 1 ? "ones" : "ón"} de estas dos semanas</span></div><span class="mini">Armar</span></button>` : ""}
   ${sinFecha.length ? `<button class="card" onclick="verFicha('${sinFecha[0].ID}')"><div class="ico"><i class="ti ti-calendar-question"></i></div><div class="tx"><b>${sinFecha.length} sin fecha</b><span>Ponles día para que aparezcan en la semana</span></div><span class="mini blanco">Ver</span></button>` : ""}
-  <button class="card" onclick="ir('ajustes')" style="background:none;box-shadow:none;justify-content:center;color:var(--txt2)"><i class="ti ti-settings"></i> Impulsadoras, tiendas y vendedoras</button>
+  <button class="card" onclick="ir('ajustes')" style="background:none;box-shadow:none;justify-content:center;color:var(--txt2)"><i class="ti ti-settings"></i> Impulsadoras, tiendas y supervisoras</button>
   ${tranq}`;
 }
 
@@ -305,7 +305,7 @@ function vMuestras() {
   if (sinFecha.length) h += `<div class="dia">Sin fecha</div>` + sinFecha.map(cardMuestra).join("");
   let dia = "";
   lista.forEach(p => { if (p.Fecha !== dia) { dia = p.Fecha; h += `<div class="dia">${cap(diaTxt(dia))}${["hoy", "ayer", "mañana"].includes(diaTxt(dia)) ? " · " + diaLargo(dia) : ""}</div>`; } h += cardMuestra(p); });
-  if (!lista.length && !sinFecha.length) h += `<div class="vacio" style="margin-top:10px">No hay activaciones esta semana.<br>Carga la lista de una vendedora o agrega uno.</div>`;
+  if (!lista.length && !sinFecha.length) h += `<div class="vacio" style="margin-top:10px">No hay activaciones esta semana.<br>Carga la lista de una supervisora o agrega una.</div>`;
   h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="mini blanco" onclick="ir('cargar')"><i class="ti ti-upload"></i> Cargar lista</button><button class="mini blanco" onclick="nuevoImpulso()"><i class="ti ti-plus"></i> Agregar activación</button></div>`;
   return h;
 }
@@ -406,18 +406,62 @@ function cambiarImpulso(id, alVolver) {
 // ============================================================ 5. ACTIVACIONES (por día; se asume que se hicieron, solo se entra a cambiar algo)
 function cardActivacion(p) {
   const canc = p.Vista === "Cancelado";
-  return `<button class="card" onclick="verFicha('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${p.Turno ? " · " + esc(p.Turno.toLowerCase()) : ""} · ${txtBot(botDe(p))}${canc && p.Motivo ? " · " + esc(p.Motivo) : ""}</span></div>${anomalia(p) || `<i class="ti ti-chevron-right" style="color:#9AA7B2;font-size:20px"></i>`}</button>`;
+  return `<button class="card" onclick="verFicha('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${p.Turno ? " · " + esc(p.Turno.toLowerCase()) : ""} · ${txtBot(botDe(p))}${p.Vendedor_ID ? " · " + esc(nomVen(p.Vendedor_ID)) : ""}${canc && p.Motivo ? " · " + esc(p.Motivo) : ""}</span></div><div style="text-align:right;white-space:nowrap">${anomalia(p) ? `<div style="margin-bottom:6px">${anomalia(p)}</div>` : ""}<b style="font-size:14px">${soles(costoAct(p).total)}</b></div></button>`;
+}
+// ---- costo de una activación: las mismas reglas del servidor
+function costoAct(p) {
+  if (p._c) return p._c;
+  const reg = p.ID_Registro && D.registros[p.ID_Registro], g = pagoDe(p.Impulsador_ID, p.Fecha || D.hoy);
+  let imp = 0;
+  if (p.Vista !== "Cancelado" && p.Fecha) imp = reg && !(g && g.tipo === "Sueldo") ? reg.tarifa : tarifaDe(p);
+  const bot = Object.entries(lineasDe(p)).reduce((a, [c, x]) => a + Math.round(costoDe(c, p.Fecha || D.hoy) * (x.env - x.reg - x.movReg) * 100) / 100, 0);
+  return p._c = {imp, bot, total: imp + bot};
+}
+function sumaCostos(l) {
+  const t = l.reduce((a, p) => { const c = costoAct(p); return {imp: a.imp + c.imp, bot: a.bot + c.bot}; }, {imp: 0, bot: 0});
+  return {n: l.filter(p => p.Vista !== "Cancelado").length, canc: l.filter(p => p.Vista === "Cancelado").length, ...t, total: t.imp + t.bot};
+}
+function cajaSuma(titulo, l, extra) {
+  const t = sumaCostos(l);
+  return `<div class="kpi" style="background:var(--suave);margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${titulo}</span>${extra || ""}</div><b>${soles(t.total)}</b><span>${t.n} activaci${t.n === 1 ? "ón" : "ones"}${t.canc ? ` · ${t.canc} cancelada${t.canc > 1 ? "s" : ""}` : ""} · impulsadoras ${soles(t.imp)} · botellas ${soles(t.bot)}</span></div>`;
+}
+// ---- filtros: los mismos en Activaciones y Calendario (se conservan al pasar de una a otra)
+const FIL = {sup: "", imp: "", tie: "", est: ""};
+const claveTie = p => p.Sede_ID || "C:" + p.Cliente_ID;
+const estDe = p => p.Vista === "Cancelado" ? "Cancelada" : p.Cambio ? "Cambió" : "Normal";
+const hayFiltro = () => FIL.sup || FIL.imp || FIL.tie || FIL.est;
+function pasaFiltro(p) { return (!FIL.sup || p.Vendedor_ID === FIL.sup) && (!FIL.imp || p.Impulsador_ID === FIL.imp) && (!FIL.tie || claveTie(p) === FIL.tie) && (!FIL.est || estDe(p) === FIL.est); }
+function ponFiltro(k, v) { FIL[k] = v; pintar(); }
+function quitarFiltros() { Object.keys(FIL).forEach(k => FIL[k] = ""); pintar(); }
+function vFiltros() {
+  const P = D.programacion.filter(p => p.Fecha), unico = (fn, nom) => [...new Map(P.map(p => [fn(p), nom(p)])).entries()].filter(([k]) => k).sort((a, b) => a[1].localeCompare(b[1]));
+  const sel = (k, t, ops) => `<select aria-label="${t}" onchange="ponFiltro('${k}',this.value)" style="min-height:42px;padding:6px 10px;font-size:14px;${FIL[k] ? "border-color:var(--azul);color:var(--azul);font-weight:700" : ""}"><option value="">${t}: ${k === "est" ? "todos" : "todas"}</option>${ops.map(([v, n]) => `<option value="${esc(v)}" ${FIL[k] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+  return `<div class="dia" style="margin-top:10px">Supervisora</div><div class="chips" style="margin-bottom:8px"><button class="chip ${FIL.sup ? "" : "on"}" onclick="ponFiltro('sup','')">Todas</button>${D.vendedores.map(v => `<button class="chip ${FIL.sup === v.ID ? "on" : ""}" onclick="ponFiltro('sup','${v.ID}')">${esc(v.Vendedor)}</button>`).join("")}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${sel("imp", "Impulsadora", unico(p => p.Impulsador_ID, p => nomImp(p.Impulsador_ID)))}${sel("tie", "Tienda", unico(claveTie, p => tiendaDe(p.Sede_ID, p.Cliente_ID)))}${sel("est", "Estado", [["Normal", "Normal"], ["Cambió", "Cambió"], ["Cancelada", "Cancelada"]])}</div>
+  ${hayFiltro() ? `<button class="mini blanco" style="margin-top:8px" onclick="quitarFiltros()">Quitar filtros</button>` : ""}`;
+}
+const porFecha = (a, b) => (a.Fecha + tiendaDe(a.Sede_ID, a.Cliente_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID, b.Cliente_ID));
+function listaPorDia(l) {
+  let dia = "", h = "";
+  l.forEach(p => { if (p.Fecha !== dia) { dia = p.Fecha; h += `<div class="dia">${cap(diaLargo(dia))}${dia === D.hoy ? " · hoy" : ""}</div>`; } h += cardActivacion(p); });
+  return h;
 }
 function vActivaciones() {
-  const dia = S.dia || D.hoy;
-  const lista = D.programacion.filter(p => p.Fecha === dia).sort((a, b) => tiendaDe(a.Sede_ID, a.Cliente_ID).localeCompare(tiendaDe(b.Sede_ID, b.Cliente_ID)));
-  return `<p class="tt">Activaciones</p><p class="sub">Se asume que se hicieron. Toca una solo si algo cambió o para anotar botellas.</p>
-  <div class="semana"><button onclick="S.dia='${sumar(dia, -1)}';pintar()" aria-label="Día anterior">‹</button>
-  <div style="flex:1"><b>${cap(diaLargo(dia))}</b>${dia === D.hoy ? ` <span class="sub">· hoy</span>` : ""}</div>
-  <button onclick="S.dia='${sumar(dia, 1)}';pintar()" aria-label="Día siguiente">›</button></div>
-  <input type="date" value="${dia}" onchange="if(this.value){S.dia=this.value;pintar()}" aria-label="Ir a un día" style="margin:4px 0 12px;max-width:220px">
-  ${lista.length ? lista.map(cardActivacion).join("") : `<div class="vacio">No hay activaciones este día.</div>`}
-  <button class="btn blanco" onclick="nuevoImpulso('${dia}')"><i class="ti ti-plus"></i> Agregar activación este día</button>`;
+  const dia = S.dia || D.hoy, per = S.per || "dia", mes = dia.slice(0, 7) + "-01";
+  const finMes = iso(new Date(+dia.slice(0, 4), +dia.slice(5, 7), 0));
+  const [a, b] = per === "dia" ? [dia, dia] : per === "semana" ? [lunesDe(dia), sumar(lunesDe(dia), 6)] : per === "mes" ? [mes, finMes] : [S.ra || mes, S.rb || finMes];
+  const mover = n => per === "dia" ? sumar(dia, n) : per === "semana" ? sumar(dia, 7 * n) : iso(new Date(+dia.slice(0, 4), +dia.slice(5, 7) - 1 + n, 1));
+  const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= a && p.Fecha <= b && pasaFiltro(p)).sort(porFecha);
+  const tit = per === "dia" ? cap(diaLargo(dia)) + (dia === D.hoy ? " · hoy" : "") : per === "mes" ? cap(MESES[+dia.slice(5, 7) - 1]) + " " + dia.slice(0, 4) : `Del ${fCorta(a)} al ${fCorta(b)}`;
+  return `<p class="tt">Activaciones</p><p class="sub" style="margin-bottom:8px">Se asume que se hicieron. Toca una solo si algo cambió o para anotar botellas.</p>
+  <div class="chips">${[["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"], ["rango", "Rango"]].map(([k, t]) => `<button class="chip ${per === k ? "on" : ""}" onclick="S.per='${k}';pintar()">${t}</button>`).join("")}</div>
+  ${per === "rango" ? `<div style="display:flex;gap:8px"><label class="campo" style="flex:1;min-width:0"><span>Desde</span><input type="date" value="${a}" onchange="S.ra=this.value;pintar()"></label><label class="campo" style="flex:1;min-width:0"><span>Hasta</span><input type="date" value="${b}" onchange="S.rb=this.value;pintar()"></label></div>`
+    : `<div class="semana"><button onclick="S.dia='${mover(-1)}';pintar()" aria-label="Anterior">‹</button><div style="flex:1"><b>${tit}</b></div><button onclick="S.dia='${mover(1)}';pintar()" aria-label="Siguiente">›</button></div>
+  ${per === "dia" ? `<input type="date" value="${dia}" onchange="if(this.value){S.dia=this.value;pintar()}" aria-label="Ir a un día" style="margin:4px 0 4px;max-width:220px">` : ""}`}
+  ${vFiltros()}
+  ${cajaSuma(per === "rango" ? tit : hayFiltro() ? "Con estos filtros" : "Costo del periodo", lista)}
+  ${lista.length ? (per === "dia" ? lista.map(cardActivacion).join("") : listaPorDia(lista)) : `<div class="vacio">No hay activaciones ${hayFiltro() ? "con estos filtros" : "en estas fechas"}.</div>`}
+  ${per === "dia" ? `<button class="btn blanco" onclick="nuevoImpulso('${dia}')"><i class="ti ti-plus"></i> Agregar activación este día</button>` : ""}`;
 }
 
 // ============================================================ 6. FICHA DE UNA ACTIVACIÓN (cualquier fecha, todo editable)
@@ -520,25 +564,36 @@ function botellasTienda(k) {
 }
 
 // ============================================================ 10. CALENDARIO
+function marcarDia(f) { const d = new Set(S.dias || []); d.has(f) ? d.delete(f) : d.add(f); S.dias = [...d].sort(); pintarQuieto(); }
+function marcarColumna(k) {   // k = 0 lunes … 6 domingo: marca o desmarca ese día de la semana en todo el mes
+  const mes = (S.mes || D.hoy).slice(0, 7), n = new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate(), l = [];
+  for (let x = 1; x <= n; x++) { const f = mes + "-" + String(x).padStart(2, "0"); if ((fd(f).getDay() + 6) % 7 === k) l.push(f); }
+  const d = new Set(S.dias || []), todos = l.every(f => d.has(f));
+  l.forEach(f => todos ? d.delete(f) : d.add(f)); S.dias = [...d].sort(); pintarQuieto();
+}
+function pintarQuieto() { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
 function vCalendario() {
   const mes = S.mes || D.hoy.slice(0, 7) + "-01", [y, m] = mes.split("-").map(Number);
   const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
   const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;
-  const porDia = {}; D.programacion.filter(p => p.Fecha).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
+  const porDia = {}; D.programacion.filter(p => p.Fecha && pasaFiltro(p)).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
   const colDe = p => p.Vista === "Cancelado" ? "var(--rojo)" : p.Cambio ? "var(--azul)" : p.Fecha >= D.hoy ? "var(--nar)" : "var(--ver)";
-  const sel = S.dia || D.hoy;
+  const dias = S.dias || [], delMes = Object.keys(porDia).filter(f => f.slice(0, 7) === mes.slice(0, 7)).flatMap(f => porDia[f]);
   let h = `<div class="semana"><button onclick="S.mes='${iso(new Date(y, m - 2, 1))}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">${cap(MESES[m - 1])} ${y}</p><button onclick="S.mes='${iso(new Date(y, m, 1))}';pintar()" aria-label="Mes siguiente">›</button></div>
-  <p class="sub" style="margin:6px 0 10px"><span style="color:var(--nar)">●</span> por venir &nbsp;<span style="color:var(--ver)">●</span> ya pasó &nbsp;<span style="color:var(--azul)">●</span> cambió &nbsp;<span style="color:var(--rojo)">●</span> cancelada</p>
-  <div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map(d => `<div class="d">${d}</div>`).join("")}`;
+  ${vFiltros()}
+  <p class="sub" style="margin:12px 0 10px"><span style="color:var(--nar)">●</span> por venir &nbsp;<span style="color:var(--ver)">●</span> ya pasó &nbsp;<span style="color:var(--azul)">●</span> cambió &nbsp;<span style="color:var(--rojo)">●</span> cancelada<br>Toca los días para sumarlos, o la letra para toda la columna.</p>
+  <div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map((d, k) => `<button class="d" onclick="marcarColumna(${k})" aria-label="Marcar todos los ${["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"][k]}" style="border:0;background:none;padding:6px 0">${d}</button>`).join("")}`;
   for (let i = 0; i < celdas; i++) {
-    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [];
-    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${f === sel ? "sel" : ""}" onclick="S.dia='${f}';pintar()">${d.getDate()}<div class="pts">${evs.slice(0, 6).map(p => `<i style="background:${colDe(p)}"></i>`).join("")}</div></button>`;
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [], t = sumaCostos(evs).total;
+    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${dias.includes(f) ? "sel" : ""}" onclick="marcarDia('${f}')" aria-pressed="${dias.includes(f)}">${d.getDate()}<div style="font-size:11px;font-weight:700;min-height:15px">${evs.length ? Math.round(t).toLocaleString("es-PE") : ""}</div><div class="pts" style="margin-top:2px">${evs.slice(0, 6).map(p => `<i style="background:${colDe(p)}"></i>`).join("")}</div></button>`;
   }
-  h += `</div><div class="dia">${cap(diaLargo(sel))}</div>`;
-  const evs = porDia[sel] || [];
-  h += evs.length ? evs.map(cardActivacion).join("")
-    : `<div class="vacio">No hay activaciones este día.</div>`;
-  h += `<button class="btn blanco" onclick="nuevoImpulso('${sel}')"><i class="ti ti-plus"></i> Agregar activación este día</button>`;
+  h += `</div>`;
+  if (!dias.length) return h + cajaSuma(`${cap(MESES[m - 1])} completo${hayFiltro() ? " con estos filtros" : ""} (S/)`, delMes) + `<p class="tranq">Toca uno o varios días para ver su costo y sus activaciones.</p>`;
+  const l = dias.flatMap(f => porDia[f] || []).sort(porFecha);
+  const tit = dias.length === 1 ? cap(diaLargo(dias[0])) : `${dias.length} días marcados${hayFiltro() ? " con estos filtros" : ""}`;
+  h += cajaSuma(tit, l, `<button class="mini blanco" onclick="S.dias=[];pintarQuieto()">Limpiar</button>`);
+  h += l.length ? listaPorDia(l) : `<div class="vacio">No hay activaciones ${hayFiltro() ? "con estos filtros" : "esos días"}.</div>`;
+  if (dias.length === 1) h += `<button class="btn blanco" onclick="nuevoImpulso('${dias[0]}')"><i class="ti ti-plus"></i> Agregar activación este día</button>`;
   return h;
 }
 
@@ -567,7 +622,7 @@ function vCosto() {
   <button class="kpi" style="text-align:left;border:0;cursor:pointer;font:inherit;background:#FFF6E8" onclick="document.getElementById('sin-usar').scrollIntoView({behavior:'smooth'})"><span>Sin usar en tiendas (hoy)</span><b style="color:#8A5300">${su.botellas} · ${soles(su.soles)}</b></button><div class="kpi"><span>Canceladas</span><b>${r.canceladas}</b></div></div>
   <p class="sub">Impulsadoras ${soles(r.costo_impulsadoras)} + botellas ${soles(r.costo_botellas)}. Las botellas cuestan desde que se envían hasta que regresan.</p>
   <div class="dia">Por impulsadora</div>${barras(r.por_impulsador, "var(--azul)")}
-  <div class="dia">Por vendedora</div>${barras(r.por_vendedor.filter(x => x.nombre !== "-"), "var(--nar)")}
+  <div class="dia">Por supervisora</div>${barras(r.por_vendedor.filter(x => x.nombre !== "-"), "var(--nar)")}
   <div class="dia">Por tienda</div>${barras(r.por_sede, "var(--ver)")}
   <div class="dia">Botellas más usadas</div>${r.por_sku.some(x => x.botellas) ? r.por_sku.filter(x => x.botellas).sort((a, b) => b.botellas - a.botellas).slice(0, 8).map(x => `<div class="fila"><span class="nm">${esc(corto(x.nombre))}</span><span class="sub" style="margin:0">${x.botellas} botellas</span><span class="v">${soles(x.botellas_s)}</span></div>`).join("") : `<p class="sub">—</p>`}
   <div class="dia" id="sin-usar">Sin usar en tiendas · todas las fechas</div>
@@ -651,14 +706,14 @@ function vCargar() {
   if (c.res) return `<div style="text-align:center;margin-top:8vh"><div style="font-size:70px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Lista cargada</p></div>
     <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>${c.plantilla ? `<br>· ${c.res.programadas} programado${c.res.programadas === 1 ? "" : "s"} · ${c.res.hechas} ya hecho${c.res.hechas === 1 ? "" : "s"}<br>` : ""}↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
     <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
-  return `<button class="atras" onclick="ir('muestras')">← Muestras</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las vendedoras.</p>
+  return `<button class="atras" onclick="ir('muestras')">← Muestras</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las supervisoras.</p>
   <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${c.ven === v.ID ? "on" : ""}" onclick="S.carga={...(S.carga||{}),ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>
   <div class="dia">2. Elige el archivo</div>
   <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " activaciones" : ".xlsx o .xlsm"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
   ${c.errores && c.errores.length ? `<div class="dia">Hay que corregir el Excel</div><div class="caja" style="background:#FDECEA;color:#9B2C2C">${c.errores.slice(0, 10).map(esc).join("<br>")}${c.errores.length > 10 ? `<br>… y ${c.errores.length - 10} más` : ""}</div>
   <p class="sub">La tienda y la impulsadora tienen que elegirse del menú de la plantilla. Si falta una tienda, agrégala primero en Ajustes.</p>` : ""}
   ${c.filas && c.filas.length ? `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.tienda || x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}${x.turno ? " · " + esc(x.turno) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
-  ${c.plantilla ? (() => { const h = D.hoy, fut = c.filas.filter(x => x.fecha >= h).length; return `<p class="sub">Plantilla de vendedoras ✓ · ${fut} por venir (quedan programados) · ${c.filas.length - fut} ya pasaron (quedan como hechos)</p>`; })() : ""}
+  ${c.plantilla ? (() => { const h = D.hoy, fut = c.filas.filter(x => x.fecha >= h).length; return `<p class="sub">Plantilla de supervisoras ✓ · ${fut} por venir (quedan programados) · ${c.filas.length - fut} ya pasaron (quedan como hechos)</p>`; })() : ""}
   <p class="sub">Si algo ya estaba cargado, no se repite.</p>${c.errores && c.errores.length ? "" : `<button class="btn" onclick="subirLista()">Cargar ${c.filas.length} activaciones</button>`}` : ""}`;
 }
 async function leerArchivo(inp) {
@@ -698,7 +753,7 @@ function nuevoImpulso(fecha) {
   hoja(`<p class="tt" style="font-size:20px">Agregar activación</p>
   <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" autocomplete="off" placeholder="Escribe y elige"></label>
   <label class="campo"><span>Impulsadora</span>${selImp("")}</label>
-  <label class="campo"><span>¿De qué vendedora es?</span><select id="h-ven"><option value="">—</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></label>
+  <label class="campo"><span>¿De qué supervisora es?</span><select id="h-ven"><option value="">—</option>${D.vendedores.filter(activo).map(v => `<option value="${v.ID}">${esc(v.Vendedor)}</option>`).join("")}</select></label>
   <div class="chips" id="h-modo"><button class="chip on" data-m="uno">Un día</button><button class="chip" data-m="semana">Varios días</button></div>
   <label class="campo"><span id="h-l1">Día</span><input id="h-desde" type="date" value="${fecha || D.hoy}"></label>
   <div id="h-varios" style="display:none"><label class="campo"><span>Hasta</span><input id="h-hasta" type="date" value="${sumar(fecha || D.hoy, 27)}"></label>
@@ -721,14 +776,14 @@ function nuevoImpulso(fecha) {
 // ============================================================ 13. IMPULSADORAS Y TIENDAS
 function vAjustes() {
   const tab = S.tab || "imp";
-  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Vendedoras"]];
+  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"]];
   let h = `<button class="atras" onclick="ir('inicio')">← Inicio</button><p class="tt">Impulsadoras y tiendas</p>
   <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
   const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
   if (tab === "imp") h += D.impulsadores.map(i => { const g = pagoDe(i.ID, D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${textoPago(g)}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
   if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
     D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
-  if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva vendedora</button>`;
+  if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva supervisora</button>`;
   return h + tranq;
 }
 async function guardarMae(tipo, id, campos, extra = {}) {
@@ -825,7 +880,7 @@ function editarTienda(id) {
 }
 function editarVen(id) {
   const v = IX.ven[id];
-  hoja(`<p class="tt" style="font-size:20px">${v ? "Editar: " + esc(v.Vendedor) : "Nueva vendedora"}</p>
+  hoja(`<p class="tt" style="font-size:20px">${v ? "Editar: " + esc(v.Vendedor) : "Nueva supervisora"}</p>
   <label class="campo"><span>Nombre</span><input id="h-nom" value="${esc(v ? v.Vendedor : "")}"></label>
   ${v ? `<label class="campo"><span>¿Sigue activa?</span>${selActivo(v.Activo)}</label>` : ""}
   <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
