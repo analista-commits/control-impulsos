@@ -46,6 +46,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
 .prod b{font-size:13px;line-height:1.25;min-height:32px}.prod span{font-size:12px;color:var(--txt2)}
 .cnt{display:flex;align-items:center;gap:12px;font-weight:700;font-size:17px}
 .cnt button{width:36px;height:36px;border:0;border-radius:11px;background:var(--suave);color:var(--txt);font-size:20px;font-weight:700}
+.cnt3{gap:2px;margin-top:2px;font-size:15px}.cnt3 button{width:28px}.cnt3 input{width:40px;min-height:36px;padding:0;text-align:center;border-radius:10px;-moz-appearance:textfield}.cnt3 input::-webkit-inner-spin-button{display:none}
 .caja{background:#fff;border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0;box-shadow:0 2px 0 var(--sombra)}
 .caja label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.caja input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex-shrink:0}
 .tot{background:var(--suave);border-radius:16px;padding:12px 14px;font-size:14px;margin:12px 0}
@@ -187,7 +188,7 @@ function indexar() {
   IX.tiendaLabel = {}; IX.labelTienda = {};
   D.sedes.forEach(s => { const l = tiendaDe(s.ID); IX.tiendaLabel[s.ID] = l; IX.labelTienda[norm(l)] = s.ID; });
   D.programacion.forEach(p => {
-    p.Vista = p.Estado === "Realizado" ? "Realizado" : p.Estado === "Cancelado" ? "Cancelado" : (!p.Fecha ? "SinFecha" : (p.Fecha < D.hoy ? "Vencido" : "Programado"));
+    p.Vista = p.Estado === "Realizado" ? "Realizado" : p.Estado === "Cancelado" ? "Cancelado" : (!p.Fecha ? "SinFecha" : "Programado");
   });
   $("#dl-tiendas").innerHTML = D.sedes.filter(activo).map(s => `<option value="${esc(IX.tiendaLabel[s.ID])}">`).join("");
   $("#dl-sku").innerHTML = D.skus.map(s => `<option value="${esc(s.corto)}">`).join("");
@@ -209,7 +210,7 @@ const costoDe = (codigo, fecha) => vigente(D.costos[codigo], fecha) ?? 0;
 // Manda el costo por día de la impulsadora; la INVERSION de la lista solo se usa si ella no tiene costo cargado.
 // Formas de pago: Día (monto por impulso), Hora (monto por cada bloque de horas base, ej. S/ 80 por 7 h), Sueldo (fijo mensual, se reparte en los impulsos del mes)
 function pagoDe(impId, fecha) { const l = D.tarifas[impId]; if (!l) return null; fecha = fecha || D.hoy; let m = null, f = null; for (const x of l) if (x[0] <= fecha && (m === null || x[0] >= m)) { m = x[0]; f = x; } return f ? {desde: f[0], monto: f[1], tipo: f[2] || "Día", hb: f[3] || 7} : null; }
-function impulsosDelMes(impId, fecha) { const mes = (fecha || D.hoy).slice(0, 7); return D.programacion.filter(x => x.Impulsador_ID === impId && x.Fecha && x.Fecha.slice(0, 7) === mes && x.Estado !== "Cancelado").length || 1; }
+function impulsosDelMes(impId, fecha) { const mes = (fecha || D.hoy).slice(0, 7); return D.programacion.filter(x => x.Impulsador_ID === impId && x.Fecha && x.Fecha.slice(0, 7) === mes).length || 1; }   // también las canceladas: su parte del sueldo se descuenta
 function costoImp(impId, fecha, horas) {
   const g = pagoDe(impId, fecha); if (!g) return null;
   if (g.tipo === "Hora") return Math.round(g.monto * (Number(horas) || g.hb) / g.hb * 100) / 100;
@@ -230,19 +231,34 @@ function origen(p) {
   if (D.cambios.some(c => c.Clave === p.ID && c.Tabla === "Programacion" && c.Campo === "Sede_ID")) return "cambiada por " + USUARIO;
   return p.Vendedor_ID ? "lista de " + nomVen(p.Vendedor_ID) : (p.Origen === "App" ? "agregado por " + USUARIO : "");
 }
+// Botellas de una activación: lo registrado o, si no hay, el carrito. mov = usadas o regresadas después desde la tienda.
+function lineasDe(p) {
+  const reg = p.ID_Registro && D.registros[p.ID_Registro], lin = {};
+  if (reg && reg.lineas.length) reg.lineas.forEach(l => lin[l.codigo] = {env: l.llevadas || l.botellas, usa: l.botellas, reg: l.regresaron || 0});
+  else muestrasDe(p.ID).forEach(x => lin[x.codigo] = {env: x.cantidad, usa: 0, reg: 0});
+  Object.entries(lin).forEach(([c, x]) => { x.mov = movDe(p.ID, c).reduce((a, m) => a + (Number(m.Usadas) || 0) + (Number(m.Regresaron) || 0), 0); x.movReg = movDe(p.ID, c).reduce((a, m) => a + (Number(m.Regresaron) || 0), 0); });
+  return lin;
+}
+const movDe = (id, c) => (D.movimientos || []).filter(m => m.ID_Activacion === id && m.Codigo === c);
+const botDe = p => Object.values(lineasDe(p)).reduce((a, x) => a + x.env, 0);
+const txtBot = n => `${n} botella${n === 1 ? "" : "s"}`;
+// Solo se marca lo que salió de lo normal. Lo demás se asume que se hizo.
+function anomalia(p) {
+  if (p.Vista === "Cancelado") return `<span class="est e-venc">Cancelada</span>`;
+  return p.Cambio ? `<span class="est e-pend">Cambió</span>` : "";
+}
 function estadoChip(p) {
-  if (p.Vista === "Realizado") return `<span class="est e-listo">Registrado</span>`;
-  if (p.Vista === "Cancelado") return `<span class="est e-gris">No se hizo</span>`;
-  const n = nBot(muestrasDe(p.ID));
-  if (p.Vista === "Vencido") return `<span class="est e-venc">Por registrar</span>`;
-  return n ? `<span class="est e-listo">${n} botella${n > 1 ? "s" : ""}</span>` : `<span class="est e-pend">Armar</span>`;
+  if (anomalia(p)) return anomalia(p);
+  const n = botDe(p);
+  if (n) return `<span class="est e-listo">${txtBot(n)}</span>`;
+  return p.Fecha >= D.hoy ? `<span class="est e-pend">Armar</span>` : `<span class="est e-gris">Sin botellas</span>`;
 }
 
 // ============================================================ navegación
-const NAV = [["inicio", "home", "Inicio"], ["muestras", "package", "Muestras"], ["contar", "clipboard-check", "Registrar"], ["calendario", "calendar", "Calendario"], ["costo", "chart-pie", "Costo"]];
+const NAV = [["inicio", "home", "Inicio"], ["muestras", "package", "Muestras"], ["contar", "clipboard-check", "Activaciones"], ["calendario", "calendar", "Calendario"], ["costo", "chart-pie", "Costo"]];
 function ir(v, extra = {}) { S = {v, ...extra}; cerrarHoja(); pintar(); window.scrollTo(0, 0); }
 function pintarMenus() {
-  const base = {carrito: "muestras", cargar: "muestras", ajustes: "ajustes"}[S.v] || (S.v.startsWith("contar") ? "contar" : S.v);
+  const base = {carrito: "muestras", cargar: "muestras", ajustes: "ajustes", ficha: S.menu || "contar"}[S.v] || (S.v.startsWith("contar") ? "contar" : S.v);
   $("#nav").innerHTML = NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
   $("#side").innerHTML = `<p class="logo">Control de Impulsos</p>` + NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("") +
     `<div class="sep"></div><button class="${base === "ajustes" ? "on" : ""}" onclick="ir('ajustes')"><i class="ti ti-settings"></i>Impulsadoras y tiendas</button>`;
@@ -250,7 +266,7 @@ function pintarMenus() {
 function pintar() {
   pintarMenus();
   const m = $("#main"); m.className = "";
-  const vistas = {inicio: vInicio, muestras: vMuestras, carrito: vCarrito, contar: vContar, calendario: vCalendario, costo: vCosto, cargar: vCargar, ajustes: vAjustes};
+  const vistas = {inicio: vInicio, muestras: vMuestras, carrito: vCarrito, contar: vActivaciones, ficha: vFicha, calendario: vCalendario, costo: vCosto, cargar: vCargar, ajustes: vAjustes};
   m.innerHTML = (vistas[S.v] || vInicio)();
   if (S.despues) { const f = S.despues; S.despues = null; f(); }
 }
@@ -258,21 +274,19 @@ const tranq = `<p class="tranq"><i class="ti ti-shield-check"></i> Nada se borra
 
 // ============================================================ 1. INICIO
 function vInicio() {
-  const deHoy = D.programacion.filter(p => p.Fecha === D.hoy && p.Vista !== "Cancelado");
+  const deHoy = D.programacion.filter(p => p.Fecha === D.hoy);
   const lun = lunesDe(D.hoy), dom = sumar(lun, 6);
   const faltan = D.programacion.filter(p => p.Fecha && p.Fecha >= D.hoy && p.Fecha <= sumar(lun, 13) && p.Vista === "Programado" && !nBot(muestrasDe(p.ID)));
-  const venc = D.programacion.filter(p => p.Vista === "Vencido");
   const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
   const tile = (v, i, col, b, s) => `<button class="tile" onclick="ir('${v}')"><div class="ic" style="background:${col}"><i class="ti ti-${i}"></i></div><b>${b}</b><span>${s}</span></button>`;
   return `<p class="hola">Hola, ${esc(USUARIO)}</p><p class="tt">¿Qué quieres hacer?</p>
-  <div class="tiles">${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada activación")}${tile("contar", "clipboard-check", "var(--ver)", "Registrar", "cómo fue una activación")}
+  <div class="tiles">${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada activación")}${tile("contar", "clipboard-check", "var(--ver)", "Activaciones", "ver y cambiar lo que pasó")}
   ${tile("calendario", "calendar", "var(--nar)", "Calendario", "semana y mes")}${tile("costo", "chart-pie", "#7B8794", "Costo", "cuánto se gastó")}</div>
   <div class="dia">Hoy · ${diaLargo(D.hoy)}</div>
-  ${deHoy.length ? deHoy.map(p => `<button class="card" onclick="${p.Vista === "Realizado" ? `verImpulso('${p.ID}')` : `empezarContar('${p.ID}')`}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${p.Vista === "Realizado" ? estadoChip(p) : `<span class="mini verde">Registrar</span>`}</button>`).join("")
+  ${deHoy.length ? deHoy.map(cardActivacion).join("")
     : `<div class="vacio">Hoy no hay activaciones.</div>`}
   ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras')"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan muestras</b><span>${faltan.length} activaci${faltan.length > 1 ? "ones" : "ón"} de estas dos semanas</span></div><span class="mini">Armar</span></button>` : ""}
-  ${venc.length ? `<button class="card" style="background:#FDF0EE" onclick="ir('contar')"><div class="ico" style="background:#FBE1DE;color:var(--rojo)"><i class="ti ti-clock-exclamation"></i></div><div class="tx"><b>Ya pasaron y falta registrarlas</b><span>${venc.length} activaci${venc.length > 1 ? "ones" : "ón"}</span></div><span class="mini verde">Registrar</span></button>` : ""}
-  ${sinFecha.length ? `<button class="card" onclick="verImpulso('${sinFecha[0].ID}')"><div class="ico"><i class="ti ti-calendar-question"></i></div><div class="tx"><b>${sinFecha.length} sin fecha</b><span>Ponles día para que aparezcan en la semana</span></div><span class="mini blanco">Ver</span></button>` : ""}
+  ${sinFecha.length ? `<button class="card" onclick="verFicha('${sinFecha[0].ID}')"><div class="ico"><i class="ti ti-calendar-question"></i></div><div class="tx"><b>${sinFecha.length} sin fecha</b><span>Ponles día para que aparezcan en la semana</span></div><span class="mini blanco">Ver</span></button>` : ""}
   <button class="card" onclick="ir('ajustes')" style="background:none;box-shadow:none;justify-content:center;color:var(--txt2)"><i class="ti ti-settings"></i> Impulsadoras, tiendas y vendedoras</button>
   ${tranq}`;
 }
@@ -281,7 +295,7 @@ function vInicio() {
 function vMuestras() {
   const lun = S.semana || lunesDe(D.hoy), dom = sumar(lun, 6);
   const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom).sort((a, b) => (a.Fecha + tiendaDe(a.Sede_ID, a.Cliente_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID, b.Cliente_ID)));
-  const faltan = lista.filter(p => (p.Vista === "Programado") && !nBot(muestrasDe(p.ID))).length;
+  const faltan = lista.filter(p => p.Vista === "Programado" && p.Fecha >= D.hoy && !nBot(muestrasDe(p.ID))).length;
   const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
   const d1 = fd(lun), d2 = fd(dom);
   let h = `<p class="tt">Muestras de la semana</p>
@@ -296,7 +310,7 @@ function vMuestras() {
   return h;
 }
 function cardMuestra(p) {
-  const acc = p.Vista === "Realizado" || p.Vista === "Cancelado" || p.Vista === "SinFecha" ? `verImpulso('${p.ID}')` : `abrirCarrito('${p.ID}')`;
+  const acc = p.Vista === "Programado" && p.Fecha >= D.hoy ? `abrirCarrito('${p.ID}')` : `verFicha('${p.ID}')`;
   return `<button class="card" onclick="${acc}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : estadoChip(p)}</button>`;
 }
 
@@ -317,7 +331,7 @@ function vCarrito() {
     ${k ? `<div class="cnt"><button onclick="mover('${s.codigo}',-1)" aria-label="Quitar una">−</button>${k}<button onclick="mover('${s.codigo}',1)" aria-label="Agregar una">+</button></div>` : `<button class="mini" onclick="mover('${s.codigo}',1)">Agregar</button>`}</div>`; };
   const izq = `<div><button class="atras" onclick="ir('muestras',{semana:'${lunesDe(p.Fecha || D.hoy)}'})">← Volver a la semana</button>
   <p class="tt">¿Qué muestras lleva?</p>
-  <div class="card" style="cursor:default"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}${p.Fecha ? " " + fd(p.Fecha).getDate() + "/" + (fd(p.Fecha).getMonth() + 1) : ""}</span></div><button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar</button></div>
+  <div class="card" style="cursor:default"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}${p.Fecha ? " " + fd(p.Fecha).getDate() + "/" + (fd(p.Fecha).getMonth() + 1) : ""}</span></div><button class="mini blanco" onclick="verFicha('${p.ID}')">Cambiar</button></div>
   <input placeholder="Buscar botella por nombre o código…" value="${esc(S.q)}" oninput="S.q=this.value;refrescarGrid()" id="buscar" aria-label="Buscar botella" style="margin-bottom:10px">
   <div class="chips">${cats.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" onclick="S.cat='${c}';refrescarGrid()">${c}</button>`).join("")}</div>
   <div class="grid" id="grid">${vis.slice(0, tope).map(prodHtml).join("")}</div>
@@ -374,7 +388,7 @@ function cambiarImpulso(id, alVolver) {
   <label class="campo"><span>¿Por qué? (opcional)</span><input id="h-mot" placeholder="Ej: la tienda pidió cambiar"></label>
   ${p.Serie_ID ? `<div class="chips" id="h-alc"><button class="chip on" data-a="uno">Solo este día</button><button class="chip" data-a="siguientes">Este y los siguientes</button></div>` : ""}
   <button class="btn" id="h-ok">Guardar cambio</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>
-  <p class="tranq">Queda anotado quién cambió, cuándo y por qué.</p>`);
+  <p class="tranq">Queda anotado qué cambió y cuándo.</p>`);
   let alcance = "uno";
   document.querySelectorAll("#h-alc .chip").forEach(b => b.onclick = () => { alcance = b.dataset.a; document.querySelectorAll("#h-alc .chip").forEach(x => x.classList.toggle("on", x === b)); });
   $("#h-ok").onclick = async () => {
@@ -389,163 +403,120 @@ function cambiarImpulso(id, alVolver) {
   };
 }
 
-// ============================================================ VER UN IMPULSO (desde calendario / semana)
-function verImpulso(id) {
-  const p = progDe(id); if (!p) return;
-  const reg = p.ID_Registro && D.registros[p.ID_Registro];
-  const n = nBot(muestrasDe(id));
-  let acciones = "";
-  if (p.Vista === "Realizado") acciones = reg ? `<div class="caja">${reg.lineas.map(l => { const env = l.llevadas || l.botellas, nu = Math.max(0, env - l.botellas - (l.regresaron || 0)); return `<b>${esc(corto(l.sku))}</b>: enviadas ${env} · usadas ${l.botellas} · regresaron ${l.regresaron || 0}${nu ? ` · <span style="color:#8A5300">no se usaron ${nu}</span>` : ""}`; }).join("<br>") || "Sin botellas registradas"}<br><b>Costo ${soles(reg.gasto)}</b></div>
-    <button class="btn" onclick="editarRegistro('${reg.id}','${id}')"><i class="ti ti-edit"></i> Editar botellas, horas o costo</button>` : "";
-  else if (p.Vista === "Cancelado") acciones = `<div class="caja">No se hizo${p.Motivo ? ": " + esc(p.Motivo) : ""}.</div><button class="btn blanco" onclick="reprogramar('${id}')">Sí se va a hacer, volver a programar</button>`;
-  else acciones = `<button class="btn" onclick="cerrarHoja();abrirCarrito('${id}')"><i class="ti ti-package"></i> ${n ? "Ver o cambiar muestras (" + n + ")" : "Armar muestras"}</button>
-    ${p.Fecha ? `<button class="btn verde" onclick="cerrarHoja();empezarContar('${id}')"><i class="ti ti-clipboard-check"></i> Registrar cómo fue</button>` : ""}
-    <button class="btn blanco" onclick="cambiarImpulso('${id}')">${p.Fecha ? "Cambiar tienda, impulsadora o día" : "Ponerle fecha"}</button>
-    <button class="btn blanco" style="color:var(--rojo)" onclick="noSeHizo('${id}')">No se va a hacer</button>`;
-  hoja(`<p class="tt" style="font-size:20px">${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</p>
-  <p class="sub">${esc(nomImp(p.Impulsador_ID))} · ${p.Fecha ? diaLargo(p.Fecha) : "sin fecha"}${p.Actividad ? " · " + esc(p.Actividad) : ""}${origen(p) ? "<br>" + esc(cap(origen(p))) : ""}</p>
-  ${acciones}<button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
+// ============================================================ 5. ACTIVACIONES (por día; se asume que se hicieron, solo se entra a cambiar algo)
+function cardActivacion(p) {
+  const canc = p.Vista === "Cancelado";
+  return `<button class="card" onclick="verFicha('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${p.Turno ? " · " + esc(p.Turno.toLowerCase()) : ""} · ${txtBot(botDe(p))}${canc && p.Motivo ? " · " + esc(p.Motivo) : ""}</span></div>${anomalia(p) || `<i class="ti ti-chevron-right" style="color:#9AA7B2;font-size:20px"></i>`}</button>`;
 }
-// Editar una activación ya registrada: se abre con sus datos y al guardar se reemplaza (sin anular a mano, de cualquier fecha).
-function editarRegistro(regId, progId) {
-  const reg = D.registros[regId]; if (!reg) return;
-  cerrarHoja();
-  const lin = {}; reg.lineas.forEach(l => lin[l.codigo] = {env: l.llevadas || l.botellas, usa: l.botellas, reg: l.regresaron || 0});
-  empezarContar(progId, {lin, tarifa: reg.tarifa, paso: 3});
-}
-async function reprogramar(id) {
-  try { await conEspera(() => llamar("reasignar", {id, estado: "Programado", motivo: "Reprogramado por " + USUARIO})); await conEspera(cargar); cerrarHoja(); aviso("Listo, vuelve a estar programado"); pintar(); }
-  catch (e) { aviso(e.message, true); }
-}
-function noSeHizo(id, alVolver) {
-  const MOT = ["La tienda canceló", "La impulsadora faltó", "Faltó producto", "Se cambió de fecha", "Otro"];
-  hoja(`<p class="tt" style="font-size:20px">¿Por qué no se hizo?</p><p class="sub">Toca una opción.</p>
-  <div class="chips" id="h-mots">${MOT.map(m => `<button class="chip">${m}</button>`).join("")}</div>
-  <label class="campo"><span>Detalle (opcional)</span><input id="h-det"></label>
-  <button class="btn rojo" id="h-ok">Guardar: no se hizo</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
-  let mot = "";
-  document.querySelectorAll("#h-mots .chip").forEach(b => b.onclick = () => { mot = b.textContent; document.querySelectorAll("#h-mots .chip").forEach(x => x.classList.toggle("on", x === b)); });
-  $("#h-ok").onclick = async () => {
-    if (!mot) return aviso("Toca una de las opciones.", true);
-    try {
-      await conEspera(() => llamar("reasignar", {id, estado: "Cancelado", motivo: mot + ($("#h-det").value.trim() ? ": " + $("#h-det").value.trim() : "")}));
-      await conEspera(cargar); cerrarHoja(); aviso("Guardado: no se hizo");
-      if (alVolver) alVolver(); else pintar();
-    } catch (e) { aviso(e.message, true); }
-  };
+function vActivaciones() {
+  const dia = S.dia || D.hoy;
+  const lista = D.programacion.filter(p => p.Fecha === dia).sort((a, b) => tiendaDe(a.Sede_ID, a.Cliente_ID).localeCompare(tiendaDe(b.Sede_ID, b.Cliente_ID)));
+  return `<p class="tt">Activaciones</p><p class="sub">Se asume que se hicieron. Toca una solo si algo cambió o para anotar botellas.</p>
+  <div class="semana"><button onclick="S.dia='${sumar(dia, -1)}';pintar()" aria-label="Día anterior">‹</button>
+  <div style="flex:1"><b>${cap(diaLargo(dia))}</b>${dia === D.hoy ? ` <span class="sub">· hoy</span>` : ""}</div>
+  <button onclick="S.dia='${sumar(dia, 1)}';pintar()" aria-label="Día siguiente">›</button></div>
+  <input type="date" value="${dia}" onchange="if(this.value){S.dia=this.value;pintar()}" aria-label="Ir a un día" style="margin:4px 0 12px;max-width:220px">
+  ${lista.length ? lista.map(cardActivacion).join("") : `<div class="vacio">No hay activaciones este día.</div>`}
+  <button class="btn blanco" onclick="nuevoImpulso('${dia}')"><i class="ti ti-plus"></i> Agregar activación este día</button>`;
 }
 
-// ============================================================ 5-9. CONTAR (paso a paso)
-function empezarContar(id, previo) {
-  const p = progDe(id), lin = {};
-  if (previo && previo.lin) Object.assign(lin, previo.lin);
-  else muestrasDe(id).forEach(x => lin[x.codigo] = {env: x.cantidad, usa: x.cantidad, reg: 0});
-  ir("contar", {paso: (previo && previo.paso) || 2, prog: id, lin, tarifa: previo && previo.tarifa !== undefined ? previo.tarifa : tarifaDe(p), envio: nuevoId()});
+// ============================================================ 6. FICHA DE UNA ACTIVACIÓN (cualquier fecha, todo editable)
+function verFicha(id) {
+  const p = progDe(id); if (!p) return aviso("Esa activación no está en la lista de los últimos meses.", true);
+  const g = pagoDe(p.Impulsador_ID, p.Fecha), lin = {};
+  Object.entries(lineasDe(p)).forEach(([c, x]) => lin[c] = {...x});
+  const prev = S.v === "ficha" ? S.prev : S;
+  ir("ficha", {prog: id, prev, menu: {carrito: "muestras", ficha: "contar"}[prev.v] || prev.v, canc: p.Vista === "Cancelado", motivo: p.Motivo || "", imp: p.Impulsador_ID, tienda: tiendaDe(p.Sede_ID, p.Cliente_ID), fecha: p.Fecha || "", horas: p.Horas || (g && g.hb) || 7, lin});
 }
-function vContar() {
-  const paso = S.paso || 1, barra = w => `<div class="prog"><div style="width:${w}%"></div></div>`;
-  if (paso === 1) {
-    const lista = D.programacion.filter(p => (p.Vista === "Vencido" || (p.Vista === "Programado" && p.Fecha === D.hoy))).sort((a, b) => b.Fecha.localeCompare(a.Fecha));
-    return `${barra(25)}<p class="tt">¿Qué activación quieres registrar?</p><p class="sub">Toca el que corresponde.</p>
-    ${lista.length ? lista.map(p => `<button class="card" onclick="empezarContar('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${cap(diaTxt(p.Fecha))} · ${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div><span class="est ${p.Fecha === D.hoy ? "e-pend" : "e-venc"}">${p.Fecha === D.hoy ? "Hoy" : "Ya pasó"}</span></button>`).join("")
-      : `<div class="vacio">No hay activaciones pendientes de registrar. 🎉</div>`}
-    <p class="tranq">¿No está en la lista? <a href="#" onclick="contarLibre();return false" style="color:var(--azul);font-weight:700">Registrar una que no estaba programada</a></p>`;
+function volverFicha() { const x = S.prev || {v: "contar"}; S = x.v === "carrito" ? {v: "muestras", semana: x.semana} : x; pintar(); }
+function costoFicha(p) {
+  // mismo reparto que el servidor: el sueldo del mes entre las activaciones de esa impulsadora
+  const g = pagoDe(S.imp, S.fecha), reg = p.ID_Registro && D.registros[p.ID_Registro];
+  const igual = S.imp === p.Impulsador_ID && S.fecha === p.Fecha && Number(S.horas) === Number(p.Horas);
+  let t = 0;
+  if (!S.canc) {
+    if (g && g.tipo === "Sueldo") t = g.monto / (impulsosDelMes(S.imp, S.fecha) + (S.imp === p.Impulsador_ID && p.Fecha && S.fecha.slice(0, 7) === p.Fecha.slice(0, 7) ? 0 : 1));
+    else t = igual && reg ? reg.tarifa : (costoImp(S.imp, S.fecha, S.horas) ?? (Number(p.Inversion) || 0));
   }
-  const p = progDe(S.prog) || S.libre;
-  const cab = `<button class="atras" onclick="atrasContar()">← Atrás</button>`;
-  const titulo = `${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))} · ${esc(nomImp(p.Impulsador_ID))} · ${diaTxt(p.Fecha)}`;
-  if (paso === 2) return `${cab}${barra(50)}<p class="tt">¿Se hizo la activación?</p><p class="sub">${titulo}</p>
-    <button class="op" onclick="S.paso=3;pintar()"><div class="ic" style="background:var(--ver)"><i class="ti ti-check"></i></div><div><b>Sí, se hizo</b><span>Luego me dices las botellas</span></div></button>
-    ${S.libre ? "" : `<button class="op" onclick="noSeHizo('${p.ID}',()=>ir('inicio'))"><div class="ic" style="background:var(--rojo)"><i class="ti ti-x"></i></div><div><b>No se hizo</b><span>Me dices por qué y listo</span></div></button>
-    <button class="op" onclick="cambiarImpulso('${p.ID}',()=>{S.paso=3;pintar()})"><div class="ic" style="background:var(--nar)"><i class="ti ti-arrows-exchange"></i></div><div><b>Se hizo, pero cambió algo</b><span>Otra tienda, otra impulsadora u otro día</span></div></button>`}${tranq}`;
-  if (paso === 3) {
-    const ls = Object.entries(S.lin), t = totLin();
-    const cnt = (c, campo, v) => `<div style="text-align:center;font-size:11px;color:var(--txt2)">${{env: "Enviadas", usa: "Usadas", reg: "Regresaron"}[campo]}<div class="cnt" style="margin-top:2px"><button onclick="cambiarLin('${c}','${campo}',-1)" aria-label="Una menos">−</button>${v}<button onclick="cambiarLin('${c}','${campo}',1)" aria-label="Una más">+</button></div></div>`;
-    return `${cab}${barra(75)}<p class="tt">Botellas de esta activación</p><p class="sub">${ls.length ? "Enviadas = usadas + regresaron + no se usaron. Las que no regresan siguen costando (están en la tienda)." : "No se armaron muestras para esta activación. Agrega las botellas que se enviaron."}</p>
-    ${ls.map(([c, x]) => { const s = IX.sku[c] || {corto: c, tipo: "Otros"}, nu = Math.max(0, x.env - x.usa - x.reg); return `<div class="lin" style="flex-wrap:wrap">${botella(s.tipo, 40)}<div class="n">${esc(s.corto)}<span>${nu ? `<b style="color:#8A5300">no se usaron ${nu}</b> · siguen en la tienda` : "todo cuadra"}</span></div><div style="display:flex;gap:6px">${cnt(c, "env", x.env)}${cnt(c, "usa", x.usa)}${cnt(c, "reg", x.reg)}</div></div>`; }).join("")}
-    <div style="display:flex;gap:8px;margin:6px 0"><input id="otra" list="dl-sku" placeholder="+ Agregar otra botella" autocomplete="off"><button class="mini" onclick="agregarOtra()">Agregar</button></div>
-    <div class="tot">${t.env} enviada${t.env === 1 ? "" : "s"} · ${t.usa} usada${t.usa === 1 ? "" : "s"} · ${t.reg} regres${t.reg === 1 ? "ó" : "aron"}${t.nu ? ` · <b style="color:#8A5300">${t.nu} no se usaron</b>` : ""}</div>
-    <button class="btn" onclick="S.paso=4;pintar()">Seguir</button>`;
-  }
-  if (paso === 4) {
-    const ls = Object.entries(S.lin).filter(([, x]) => x.env > 0), t = totLin();
-    const bot = ls.reduce((s, [c, x]) => s + costoDe(c, p.Fecha) * (x.env - x.reg), 0);   // cuesta lo que no regresó
-    const lista = ls.filter(([, x]) => x.usa > 0).map(([c, x]) => `${x.usa} ${esc((IX.sku[c] || {}).corto || c)}`);
-    const frase = lista.length ? lista.slice(0, -1).join(", ") + (lista.length > 1 ? " y " : "") + lista[lista.length - 1] : "ninguna botella";
-    return `${cab}${barra(100)}<p class="tt">Revisa antes de guardar</p>
-    <div class="frase">${esc(nomImp(p.Impulsador_ID))} estuvo en <b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b> el <b>${diaLargo(p.Fecha)}</b> y usó <b>${frase}</b>.${t.reg ? ` Regresaron <b>${t.reg}</b> al almacén.` : ""}${t.nu ? ` <b style="color:#8A5300">${t.nu} no se usaron</b> y siguen en la tienda (cuestan hasta que regresen).` : ""}</div>
-    ${!p.Impulsador_ID ? `<label class="campo" style="margin-top:12px"><span>¿Quién fue la impulsadora?</span>${selImp("")}</label>` : ""}
-    ${bloqueTarifa(p, bot)}
-    <p class="sub" style="text-align:center">Algo está mal → <a href="#" onclick="S.paso=3;pintar();return false" style="color:var(--azul);font-weight:700">Volver a las botellas</a></p>
-    <button class="btn verde" id="g-ok" onclick="guardarConteo()">Sí, está bien. Guardar</button>`;
-  }
-  if (paso === 5) return `<div style="text-align:center;margin-top:12vh"><div style="font-size:84px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Listo, guardado</p><p class="sub">Puedes volver a abrirla cuando quieras (desde el Calendario o Muestras) y cambiar lo que sea, por ejemplo cuando regresen botellas.</p></div>
-    <button class="btn" onclick="ir('contar')">Registrar otra activación</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
-  return "";
+  const b = Object.entries(S.lin).reduce((a, [c, x]) => a + costoDe(c, S.fecha) * (x.env - x.reg - (x.movReg || 0)), 0);
+  return {t, b};
 }
-// Costo de la impulsadora en "Revisa antes de guardar", según su forma de pago
-function bloqueTarifa(p, bot) {
-  const impId = p.Impulsador_ID || ($("#h-imp") && $("#h-imp").value), g = pagoDe(impId, p.Fecha);
-  if (S.horas === undefined) S.horas = Number(p.Horas) || (g && g.hb) || 7;
-  if (g && g.tipo === "Sueldo") {
-    S.tarifa = 0;
-    const parte = costoImp(impId, p.Fecha);
-    return `<div class="tot">Costo de la activación<br>Impulsadora: sueldo fijo (${soles(g.monto)} al mes), aprox. <b>${soles(parte)}</b> por esta activación<br>+ botellas ${soles(bot)} = <b style="font-size:19px">${soles(parte + bot)}</b><br><span class="sub" style="margin:0">El sueldo se reparte entre sus activaciones del mes.</span></div>`;
-  }
-  if (g && g.tipo === "Hora") {
-    const calc = () => Math.round(g.monto * (Number(S.horas) || 0) / g.hb * 100) / 100;
-    S.tarifa = calc();
-    return `<div class="tot">Costo de la activación (${soles(g.monto)} por ${g.hb} h)<br>Horas trabajadas <input type="number" min="0" step="0.5" value="${S.horas}" style="width:90px;min-height:36px;padding:4px 8px;display:inline-block"
-      oninput="S.horas=this.value;S.tarifa=Math.round(${g.monto}*(Number(this.value)||0)/${g.hb}*100)/100;$('#tar-v').textContent=soles(S.tarifa);$('#tot-v').textContent=soles(S.tarifa+${bot})">
-      → <b id="tar-v">${soles(S.tarifa)}</b><br>+ botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(S.tarifa + bot)}</b></div>`;
-  }
-  const t = Number(S.tarifa) || 0;
-  return `<div class="tot">Costo de la activación<br>Tarifa <input type="number" min="0" step="0.01" value="${t}" style="width:110px;min-height:36px;padding:4px 8px;display:inline-block" oninput="S.tarifa=this.value;$('#tot-v').textContent=soles((Number(this.value)||0)+${bot})"> + botellas ${soles(bot)} = <b id="tot-v" style="font-size:19px">${soles(t + bot)}</b></div>`;
+function vFicha() {
+  const p = progDe(S.prog); if (!p) return `<div class="vacio">No encuentro esa activación.</div>`;
+  const ls = Object.entries(S.lin), k = costoFicha(p);
+  const cnt = (c, campo, v, t) => `<div style="text-align:center;font-size:12px;color:var(--txt2)">${t}<div class="cnt cnt3"><button onclick="cambiarLin('${c}','${campo}',-1)" aria-label="${t}: una menos">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${v}" aria-label="${t}" onchange="ponerLin('${c}','${campo}',this.value)" ><button onclick="cambiarLin('${c}','${campo}',1)" aria-label="${t}: una más">+</button></div></div>`;
+  const movs = ls.flatMap(([c]) => movDe(p.ID, c).map(m => `<div class="lin"><div class="n">${esc((IX.sku[c] || {}).corto || c)}<span>${fCorta(m.Fecha)} · ${[Number(m.Usadas) ? "se usaron " + m.Usadas : "", Number(m.Regresaron) ? "regresaron " + m.Regresaron : ""].filter(Boolean).join(" · ")}</span></div><button class="mini blanco" onclick="quitarMov('${m.ID}')">Quitar</button></div>`));
+  return `<button class="atras" onclick="volverFicha()">← Atrás</button>
+  <p class="tt">${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</p>
+  <p class="sub">${p.Fecha ? cap(diaLargo(p.Fecha)) : "Sin fecha"}${p.Turno ? " · " + esc(p.Turno.toLowerCase()) : ""}${p.Actividad ? " · " + esc(p.Actividad) : ""}${origen(p) ? " · " + esc(origen(p)) : ""}</p>
+  <div class="dia">Estado</div>
+  <div class="chips"><button class="chip ${S.canc ? "" : "on"}" onclick="S.canc=false;pintar()">Normal</button><button class="chip ${S.canc ? "on" : ""}" onclick="S.canc=true;pintar()">Cancelada</button></div>
+  ${S.canc ? `<div class="chips">${["La impulsadora no fue", "La tienda canceló", "Faltó producto", "Otro"].map(m => `<button class="chip ${S.motivo === m ? "on" : ""}" onclick="S.motivo=S.motivo==='${m}'?'':'${m}';pintar()">${m}</button>`).join("")}</div>
+  <div class="caja">Ya no cuenta la impulsadora. ${ls.length ? "Las botellas siguen en la tienda y cuestan hasta que regresen." : ""}</div>` : ""}
+  <div class="dia">Quién y dónde</div>
+  <label class="campo"><span>Impulsadora</span>${selImp(S.imp).replace("<select", `<select onchange="S.imp=this.value;pintar()"`)}</label>
+  <label class="campo"><span>Tienda</span><input id="f-tienda" list="dl-tiendas" value="${esc(S.tienda)}" autocomplete="off" onchange="S.tienda=this.value"></label>
+  <div style="display:flex;gap:10px"><label class="campo" style="flex:1;min-width:0"><span>Día</span><input type="date" value="${S.fecha}" onchange="S.fecha=this.value;pintar()"></label><label class="campo" style="width:110px"><span>Horas</span><input type="number" min="0" max="24" step="0.5" value="${S.horas}" onchange="S.horas=this.value;pintar()"></label></div>
+  ${p.Serie_ID && p.Vista === "Programado" ? `<button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar también los días siguientes</button>` : ""}
+  <div class="dia">Botellas</div>
+  ${ls.map(([c, x]) => { const b = IX.sku[c] || {corto: c, tipo: "Otros"}, q = x.env - x.usa - x.reg - (x.mov || 0); return `<div class="lin" style="flex-wrap:wrap">${botella(b.tipo, 40)}<div class="n" style="min-width:150px">${esc(b.corto)}<span>${q ? `<b style="color:#8A5300">${q === 1 ? "queda 1" : "quedan " + q} sin usar</b>` : "no queda ninguna"}${x.mov ? ` · ${x.mov} después, desde la tienda` : ""}</span></div><div style="display:flex;gap:5px">${cnt(c, "env", x.env, "Enviadas")}${cnt(c, "usa", x.usa, "Usadas")}${cnt(c, "reg", x.reg, "Regresaron")}</div></div>`; }).join("")}
+  <div style="display:flex;gap:8px;margin:6px 0"><input id="otra" list="dl-sku" placeholder="+ Agregar botella enviada" autocomplete="off"><button class="mini" onclick="agregarOtra()">Agregar</button></div>
+  ${movs.length ? `<div class="dia">Después, desde la tienda</div>${movs.join("")}` : ""}
+  <div class="tot">Impulsadora ${soles(k.t)} + botellas ${soles(k.b)} = <b style="font-size:19px;white-space:nowrap">${soles(k.t + k.b)}</b></div>
+  <button class="btn" onclick="salvarFicha()">Guardar cambios</button>`;
 }
-function atrasContar() { if (S.paso <= 2) ir(S.libre ? "contar" : "contar"); else { S.paso--; if (S.paso === 2 && S.libre) S.paso = 1; pintar(); } }
-// Botellas de una activación: enviadas (env), usadas (usa), regresaron (reg). No se usaron = env − usa − reg.
-function totLin() { const v = Object.values(S.lin), s = k => v.reduce((a, x) => a + (x[k] || 0), 0); const t = {env: s("env"), usa: s("usa"), reg: s("reg")}; t.nu = Math.max(0, t.env - t.usa - t.reg); return t; }
-function cambiarLin(c, campo, d) {
-  const x = S.lin[c]; x[campo] = Math.max(0, (x[campo] || 0) + d);
-  if (campo !== "env" && x.usa + x.reg > x.env) x.env = x.usa + x.reg;          // si pones más usadas/regresadas, sube lo enviado
-  if (campo === "env" && x.usa + x.reg > x.env) { x.usa = Math.max(0, x.env - x.reg); if (x.usa + x.reg > x.env) x.reg = x.env; }
-  if (!x.env && !x.usa && !x.reg) delete S.lin[c];
-  pintar();
+// enviadas (env), usadas (usa), regresaron (reg); mov = lo que ya se usó o regresó después desde la tienda
+function ponerLin(c, campo, v) {
+  const x = S.lin[c], n = Math.floor(Number(v));
+  if (!(n >= 0)) { aviso("Escribe un número entero.", true); return pintar(); }
+  x[campo] = n;
+  const m = x.mov || 0;
+  if (campo !== "env") x.env = Math.max(x.env, x.usa + x.reg + m);
+  else if (x.usa + x.reg + m > x.env) { x.env = x.usa + x.reg + m; aviso("No puedes enviar menos de lo que ya se usó o regresó."); }
+  if (!x.env && !m) delete S.lin[c];
+  const pos = window.scrollY; pintar(); window.scrollTo(0, pos);
 }
+function cambiarLin(c, campo, d) { ponerLin(c, campo, Math.max(0, (S.lin[c][campo] || 0) + d)); }
 function agregarOtra() {
   const v = $("#otra").value, c = IX.skuPorNombre[norm(v)] || (IX.sku[v.trim()] && v.trim());
   if (!c) return aviso("Elige la botella de la lista (escribe y toca una opción).", true);
-  if (S.lin[c]) { S.lin[c].env++; S.lin[c].usa++; } else S.lin[c] = {env: 1, usa: 1, reg: 0};
+  if (S.lin[c]) S.lin[c].env++; else S.lin[c] = {env: 1, usa: 0, reg: 0, mov: 0};
   pintar();
 }
-function contarLibre() {
-  hoja(`<p class="tt" style="font-size:20px">Registrar una activación no programada</p>
-  <label class="campo"><span>Tienda</span><input id="h-tienda" list="dl-tiendas" autocomplete="off" placeholder="Escribe y elige"></label>
-  <label class="campo"><span>Impulsadora</span>${selImp("")}</label>
-  <label class="campo"><span>Día</span><input id="h-fecha" type="date" value="${D.hoy}"></label>
-  <button class="btn" id="h-ok">Seguir</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
-  $("#h-ok").onclick = () => {
-    const sid = IX.labelTienda[norm($("#h-tienda").value)];
-    if (!sid) return aviso("Elige la tienda de la lista.", true);
-    if (!$("#h-imp").value) return aviso("Elige la impuladora.", true);
-    if (!$("#h-fecha").value) return aviso("Pon el día.", true);
-    const libre = {ID: "", Sede_ID: sid, Impulsador_ID: $("#h-imp").value, Fecha: $("#h-fecha").value, Actividad: "Impulso"};
-    cerrarHoja();
-    ir("contar", {paso: 3, prog: "", libre, lin: {}, tarifa: vigente(D.tarifas[libre.Impulsador_ID], libre.Fecha) ?? 0, envio: nuevoId()});
-  };
-}
-async function guardarConteo(extra = {}) {
-  const p = progDe(S.prog) || S.libre;
-  const imp = p.Impulsador_ID || ($("#h-imp") && $("#h-imp").value);
-  if (!imp) return aviso("Elige quién fue la impulsadora.", true);
-  const lineas = Object.entries(S.lin).map(([codigo, x]) => ({codigo, botellas: x.usa, llevadas: x.env, regresaron: x.reg}));
-  const datos = {envio: S.envio, prog_id: p.ID || "", fecha: p.Fecha, sede_id: p.Sede_ID, impulsador_id: imp, actividad: p.Actividad, tarifa: S.tarifa, horas: S.horas, lineas, usuario: USUARIO, ...extra};
+async function salvarFicha() {
+  const p = progDe(S.prog), igual = S.tienda === tiendaDe(p.Sede_ID, p.Cliente_ID), sid = igual ? p.Sede_ID : IX.labelTienda[norm(S.tienda)];
+  if (!igual && !sid) return aviso("Elige la tienda de la lista (escribe y toca una opción).", true);
+  const lineas = Object.entries(S.lin).map(([codigo, x]) => ({codigo, enviadas: x.env, usadas: x.usa, regresaron: x.reg}));
   try {
-    const r = await conEspera(() => llamar("registrar", datos));
-    if (r.confirmar) { if (confirm(r.confirmar)) return guardarConteo({...extra, [r.flag]: true}); return; }
-    await conEspera(cargar);
-    S.paso = 5; pintar();
+    await conEspera(() => llamar("guardar_ficha", {id: p.ID, cancelada: S.canc, motivo: S.motivo, sede_id: sid, impulsador_id: S.imp, fecha: S.fecha, horas: S.horas, lineas, usuario: USUARIO}));
+    await conEspera(cargar); if (S.prev) S.prev.res = null;
+    aviso("Cambios guardados"); volverFicha();
   } catch (e) { aviso(e.message, true); }
+}
+async function quitarMov(id) {
+  try { await conEspera(() => llamar("quitar_movimiento", {id})); await conEspera(cargar); if (S.prev) S.prev.res = null; const pid = S.prog, prev = S.prev; S = {v: "ficha", prev}; verFicha(pid); aviso("Quitado: las botellas vuelven a la tienda"); }
+  catch (e) { aviso(e.message, true); }
+}
+
+// ============================================================ 7. BOTELLAS QUE QUEDARON EN UNA TIENDA (sin impulsadora)
+function botellasTienda(k) {
+  const x = S.enTienda[k], env = nuevoId();
+  hoja(`<p class="tt" style="font-size:20px">Botellas en tienda</p><p class="sub">${esc(x.tienda)}</p>
+  <div class="caja"><b>${esc(corto(x.producto))}</b><br>Quedan ${x.botellas} · ${soles(x.soles)}</div>
+  <div style="display:flex;gap:10px"><label class="campo" style="flex:1"><span>Se usaron</span><input id="t-usa" type="number" min="0" max="${x.botellas}" value="0"></label><label class="campo" style="flex:1"><span>Regresaron</span><input id="t-reg" type="number" min="0" max="${x.botellas}" value="0"></label></div>
+  <label class="campo"><span>Fecha</span><input id="t-fecha" type="date" value="${D.hoy}"></label>
+  <p class="sub" id="t-queda">Quedarán ${x.botellas} en la tienda</p>
+  <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>
+  <p class="tranq">Usarlas no vuelve a costar. Si regresan, el costo baja.</p>`);
+  const queda = () => x.botellas - (Number($("#t-usa").value) || 0) - (Number($("#t-reg").value) || 0);
+  const ver = () => { const q = queda(); $("#t-queda").textContent = q < 0 ? "Solo hay " + x.botellas : q === 1 ? "Quedará 1 en la tienda" : `Quedarán ${q} en la tienda`; };
+  $("#t-usa").oninput = ver; $("#t-reg").oninput = ver;
+  $("#h-ok").onclick = async () => {
+    try {
+      await conEspera(() => llamar("consumir_tienda", {envio: env, sede_id: x.sede_id, cliente_id: x.cliente_id, codigo: x.codigo, usadas: $("#t-usa").value, regresaron: $("#t-reg").value, fecha: $("#t-fecha").value}));
+      await conEspera(cargar); cerrarHoja(); S.res = null; aviso("Guardado"); pintar();
+    } catch (e) { aviso(e.message, true); }
+  };
 }
 
 // ============================================================ 10. CALENDARIO
@@ -554,18 +525,18 @@ function vCalendario() {
   const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
   const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;
   const porDia = {}; D.programacion.filter(p => p.Fecha).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
-  const COL = {Programado: "var(--nar)", Vencido: "var(--rojo)", Realizado: "var(--ver)", Cancelado: "#B4BCC4"};
+  const colDe = p => p.Vista === "Cancelado" ? "var(--rojo)" : p.Cambio ? "var(--azul)" : p.Fecha >= D.hoy ? "var(--nar)" : "var(--ver)";
   const sel = S.dia || D.hoy;
   let h = `<div class="semana"><button onclick="S.mes='${iso(new Date(y, m - 2, 1))}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">${cap(MESES[m - 1])} ${y}</p><button onclick="S.mes='${iso(new Date(y, m, 1))}';pintar()" aria-label="Mes siguiente">›</button></div>
-  <p class="sub" style="margin:6px 0 10px"><span style="color:var(--nar)">●</span> programado &nbsp;<span style="color:var(--ver)">●</span> registrado &nbsp;<span style="color:var(--rojo)">●</span> falta registrar &nbsp;<span style="color:#B4BCC4">●</span> no se hizo</p>
+  <p class="sub" style="margin:6px 0 10px"><span style="color:var(--nar)">●</span> por venir &nbsp;<span style="color:var(--ver)">●</span> ya pasó &nbsp;<span style="color:var(--azul)">●</span> cambió &nbsp;<span style="color:var(--rojo)">●</span> cancelada</p>
   <div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map(d => `<div class="d">${d}</div>`).join("")}`;
   for (let i = 0; i < celdas; i++) {
     const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [];
-    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${f === sel ? "sel" : ""}" onclick="S.dia='${f}';pintar()">${d.getDate()}<div class="pts">${evs.slice(0, 6).map(p => `<i style="background:${COL[p.Vista] || "var(--nar)"}"></i>`).join("")}</div></button>`;
+    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${f === sel ? "sel" : ""}" onclick="S.dia='${f}';pintar()">${d.getDate()}<div class="pts">${evs.slice(0, 6).map(p => `<i style="background:${colDe(p)}"></i>`).join("")}</div></button>`;
   }
   h += `</div><div class="dia">${cap(diaLargo(sel))}</div>`;
   const evs = porDia[sel] || [];
-  h += evs.length ? evs.map(p => `<button class="card" onclick="verImpulso('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))} · ${nBot(muestrasDe(p.ID))} botellas</span></div>${estadoChip(p)}</button>`).join("")
+  h += evs.length ? evs.map(cardActivacion).join("")
     : `<div class="vacio">No hay activaciones este día.</div>`;
   h += `<button class="btn blanco" onclick="nuevoImpulso('${sel}')"><i class="ti ti-plus"></i> Agregar activación este día</button>`;
   return h;
@@ -583,7 +554,9 @@ function vCosto() {
   const prev = iso(new Date(y, m - 2, 1)).slice(0, 7), sig = iso(new Date(y, m, 1)).slice(0, 7);
   const pct = r.limite ? Math.round(100 * r.costo / r.limite) : 0, su = r.sin_usar || {botellas: 0, soles: 0, detalle: []};
   // mercadería sin usar en tienda, agrupada por tienda (para explorar qué hay y dónde)
-  const porTienda = {}; su.detalle.forEach(x => { const t = porTienda[x.tienda] = porTienda[x.tienda] || {nombre: x.tienda, gasto: 0, botellas: 0, items: []}; t.gasto += x.soles; t.botellas += x.botellas; t.items.push(x); });
+  const porTienda = {}; su.detalle.forEach(x => { const t = porTienda[x.tienda] = porTienda[x.tienda] || {nombre: x.tienda, gasto: 0, botellas: 0, items: []}; t.gasto += x.soles; t.botellas += x.botellas;
+    const k = [x.cliente_id, x.sede_id, x.codigo].join("|"), it = t.items.find(y => y.k === k); if (it) { it.botellas += x.botellas; it.soles += x.soles; } else t.items.push({...x, k}); });
+  S.enTienda = {}; Object.values(porTienda).forEach(t => t.items.forEach(x => S.enTienda[x.k] = x));
   const tiendasSU = Object.values(porTienda).sort((a, b) => b.gasto - a.gasto);
   return `<div class="semana"><button onclick="S.mesCosto='${prev}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">Costo de ${MESES[m - 1]}</p><button onclick="S.mesCosto='${sig}';pintar()" aria-label="Mes siguiente">›</button></div>
   <p class="sub">Todo a costo LP · no es venta</p>
@@ -591,17 +564,17 @@ function vCosto() {
   <div class="kpi" style="grid-column:1/-1;background:${r.quedan < 0 ? "#FDECEA" : "var(--suave)"}"><span>${r.quedan < 0 ? "Te pasaste del límite por" : "Te quedan"} · llevas el ${pct}% del límite</span><b style="${r.quedan < 0 ? "color:var(--rojo)" : ""}">${soles(Math.abs(r.quedan))}</b><div style="height:8px;background:#fff;border-radius:4px;margin-top:6px;overflow:hidden"><div style="width:${Math.min(100, pct)}%;height:100%;background:${pct > 100 ? "var(--rojo)" : pct > 85 ? "var(--nar)" : "var(--azul)"}"></div></div></div>
   <div class="kpi"><span>Activaciones del mes</span><b>${r.activaciones}</b></div><div class="kpi"><span>Impulsadoras del mes</span><b>${r.impulsadoras}</b></div>
   <div class="kpi"><span>Botellas usadas</span><b>${r.usadas}</b></div><div class="kpi"><span>Volvieron al almacén</span><b>${r.regresaron || 0}</b></div>
-  <button class="kpi" style="text-align:left;border:0;cursor:pointer;font:inherit;background:#FFF6E8" onclick="document.getElementById('sin-usar').scrollIntoView({behavior:'smooth'})"><span>Sin usar en tiendas (hoy)</span><b style="color:#8A5300">${su.botellas} · ${soles(su.soles)}</b></button><div class="kpi"><span>No se hicieron</span><b>${r.no_se_hicieron}</b></div></div>
-  <p class="sub">Impulsadoras ${soles(r.costo_impulsadoras)} + botellas ${soles(r.costo_botellas)}. Las botellas cuestan desde que se envían hasta que regresan.${r.sin_datos_botellas ? ` · <b style="color:#8A5300">${r.sin_datos_botellas} activaci${r.sin_datos_botellas > 1 ? "ones" : "ón"} sin datos de botellas</b>` : ""}</p>
+  <button class="kpi" style="text-align:left;border:0;cursor:pointer;font:inherit;background:#FFF6E8" onclick="document.getElementById('sin-usar').scrollIntoView({behavior:'smooth'})"><span>Sin usar en tiendas (hoy)</span><b style="color:#8A5300">${su.botellas} · ${soles(su.soles)}</b></button><div class="kpi"><span>Canceladas</span><b>${r.canceladas}</b></div></div>
+  <p class="sub">Impulsadoras ${soles(r.costo_impulsadoras)} + botellas ${soles(r.costo_botellas)}. Las botellas cuestan desde que se envían hasta que regresan.</p>
   <div class="dia">Por impulsadora</div>${barras(r.por_impulsador, "var(--azul)")}
   <div class="dia">Por vendedora</div>${barras(r.por_vendedor.filter(x => x.nombre !== "-"), "var(--nar)")}
   <div class="dia">Por tienda</div>${barras(r.por_sede, "var(--ver)")}
-  <div class="dia">Botellas más usadas</div>${r.por_sku.length ? r.por_sku.slice(0, 8).map(x => `<div class="fila"><span class="nm">${esc(corto(x.nombre))}</span><span class="sub" style="margin:0">${x.botellas} botellas</span><span class="v">${soles(x.botellas_s)}</span></div>`).join("") : `<p class="sub">—</p>`}
+  <div class="dia">Botellas más usadas</div>${r.por_sku.some(x => x.botellas) ? r.por_sku.filter(x => x.botellas).sort((a, b) => b.botellas - a.botellas).slice(0, 8).map(x => `<div class="fila"><span class="nm">${esc(corto(x.nombre))}</span><span class="sub" style="margin:0">${x.botellas} botellas</span><span class="v">${soles(x.botellas_s)}</span></div>`).join("") : `<p class="sub">—</p>`}
   <div class="dia" id="sin-usar">Sin usar en tiendas · todas las fechas</div>
-  ${tiendasSU.length ? tiendasSU.map(t => `<details class="fila" style="display:block"><summary style="display:flex;gap:8px;align-items:center;cursor:pointer"><span class="nm">${esc(t.nombre)}</span><div class="bar" style="width:${Math.round(100 * t.gasto / Math.max(1, tiendasSU[0].gasto))}%;background:#F2A93B"></div><span class="v">${t.botellas} · ${soles(t.gasto)}</span></summary>
-    ${t.items.map(x => `<button class="card" style="margin:6px 0 0" onclick="verImpulso('${x.id}')"><div class="tx"><b>${esc(corto(x.producto))} · ${x.botellas} botella${x.botellas > 1 ? "s" : ""}</b><span>${esc(x.impulsadora)} · ${fCorta(x.fecha)} · ${soles(x.soles)}</span></div><span class="mini blanco">Abrir</span></button>`).join("")}</details>`).join("")
+  ${tiendasSU.length ? tiendasSU.map(t => `<details class="fila" style="display:block"><summary style="display:flex;gap:8px;align-items:center;cursor:pointer"><span class="nm">${esc(t.nombre)}</span><div class="bar" style="width:${Math.round(100 * t.gasto / Math.max(1, tiendasSU[0].gasto))}%;background:#F2A93B"></div><span class="v" style="white-space:nowrap">${t.botellas} · ${soles(t.gasto)}</span></summary>
+    ${t.items.map(x => `<button class="card" style="margin:6px 0 0" onclick="botellasTienda('${x.k}')"><div class="tx"><b>${esc(corto(x.producto))} · ${txtBot(x.botellas)}</b><span>${esc(x.impulsadora)} · desde ${fCorta(x.fecha)} · ${soles(x.soles)}</span></div><span class="mini blanco">Anotar uso</span></button>`).join("")}</details>`).join("")
     : `<p class="sub">No hay botellas sin usar en las tiendas.</p>`}
-  <p class="tranq">Cuando regresen, abre la activación y súmalas en "Regresaron". El detalle completo está en el Excel de control.</p>`;
+  <p class="tranq">Toca una botella para anotar que se usó o regresó. El detalle completo está en el Excel de control.</p>`;
 }
 function editarLimite(mes, actual) {
   const [y, m] = mes.split("-").map(Number);
