@@ -739,14 +739,14 @@ const selActivo = v => `<select id="h-act"><option value="SI">Sí</option><optio
 function editarImp(id) {
   const i = IX.imp[id];
   const per = i ? periodosTarifa(i.ID) : [];
-  const hist = per.length ? per.map(x => `<div class="lin" style="box-shadow:none;background:var(--fondo);margin-bottom:6px"><div class="n">${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)} <span style="display:inline;color:var(--vero);font-weight:700">· vigente</span>`}</div><b>${textoPago(x.g)}</b></div>`).join("")
+  const hist = per.length ? per.map(x => `<div class="lin" style="box-shadow:none;background:var(--fondo);margin-bottom:6px"><div class="n">${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)} <span style="display:inline;color:var(--vero);font-weight:700">${x.desde <= D.hoy ? "· vigente" : "· por empezar"}</span>`}<b style="display:block">${textoPago(x.g)}</b></div><button class="mini blanco" onclick="fichaPago('${id}','${x.desde}')">Editar</button>${per.length > 1 ? `<button class="mini blanco" style="color:var(--rojo)" onclick="sacarPago('${id}','${x.desde}')">Quitar</button>` : ""}</div>`).join("")
     : `<p class="sub" style="margin:0">Todavía no tiene forma de pago.</p>`;
   hoja(`<p class="tt" style="font-size:20px">${i ? "Editar: " + esc(i.Impulsador) : "Nueva impulsadora"}</p>
   <label class="campo"><span>Nombre (puedes agregar apellidos)</span><input id="h-nom" value="${esc(i ? i.Impulsador : "")}"></label>
   <label class="campo"><span>Tipo</span><select id="h-tipo"><option>Interna</option><option ${i && i.Tipo === "Externa" ? "selected" : ""}>Externa</option></select></label>
   ${i ? `<label class="campo"><span>¿Sigue trabajando?</span>${selActivo(i.Activo)}</label>
   <div class="dia">Forma de pago · historial</div>${hist}
-  <button class="btn blanco" onclick="periodoTarifa('${i.ID}')"><i class="ti ti-calendar-dollar"></i> Cambiar o corregir la forma de pago</button>`
+  <button class="btn blanco" onclick="fichaPago('${i.ID}','')"><i class="ti ti-plus"></i> Agregar un pago nuevo</button>`
   : `${campoPago(null)}
   <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${D.hoy.slice(0, 8)}01"></label>`}
   <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
@@ -761,34 +761,45 @@ function campoPago(g, conDesde) {
   <label class="campo" id="h-fhb"><span>¿Cuántas horas cubre ese monto?</span><input id="h-hb" type="number" min="1" step="0.5" value="${g.hb || 7}"></label>
   ${conDesde ? `<label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${D.hoy.slice(0, 8)}01"></label>` : ""}`;
 }
-function periodoTarifa(id) {
-  const i = IX.imp[id], ini = D.hoy.slice(0, 8) + "01";
-  hoja(`<p class="tt" style="font-size:20px">Forma de pago de ${esc(i.Impulsador)}</p>
-  <p class="sub">Para un cambio, pon solo "desde". Para corregir un periodo puntual (por ejemplo, solo noviembre), pon "desde" y "hasta": después de esa fecha sigue lo que ya tenía.</p>
-  ${campoPago(pagoDe(id, D.hoy))}
-  <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${ini}"></label>
-  <label class="campo"><span>Hasta (vacío = de ahí en adelante)</span><input id="h-hasta" type="date"></label>
-  <div class="caja"><label><input type="checkbox" id="h-rec" checked><span>Aplicar también a las activaciones <b>ya registradas</b> en ese periodo</span></label></div>
-  <div class="tot" id="h-prev">Escribe el monto y las fechas.</div>
+// Un rango de pago: nuevo (desde = '') o editar el que empieza ese día. Los demás no se tocan.
+function fichaPago(id, desde) {
+  const i = IX.imp[id], per = periodosTarifa(id), k = per.findIndex(x => x.desde === desde), x = per[k];
+  hoja(`<p class="tt" style="font-size:20px">${x ? "Editar pago" : "Agregar un pago"} de ${esc(i.Impulsador)}</p>
+  <p class="sub">${x ? (x.hasta ? `Este pago vale hasta el ${fCorta(x.hasta)}, porque después empieza el siguiente.` : "Este pago vale de ahí en adelante.") : `Vale hasta que empiece el siguiente pago. Para un periodo puntual, pon también "hasta": después vuelve lo que tenía.`}</p>
+  ${campoPago(x ? x.g : pagoDe(id, D.hoy))}
+  <label class="campo"><span>Desde</span><input id="h-desde" type="date" value="${x ? x.desde : D.hoy}"></label>
+  ${x ? "" : `<label class="campo"><span>Hasta (opcional)</span><input id="h-hasta" type="date"></label>`}
+  <div class="dia">Así quedará</div><div class="caja" id="h-prev" style="margin-top:0"></div>
   <button class="btn" id="h-ok">Guardar</button><button class="btn blanco" onclick="editarImp('${id}')">Volver</button>`);
+  const leer = () => ({desde: $("#h-desde").value, hasta: x ? "" : $("#h-hasta").value, g: {monto: Number($("#h-tar").value) || 0, tipo: $("#h-tp").value, hb: Number($("#h-hb").value) || 7}});
   const prev = () => {
-    const t = $("#h-tar").value, d = $("#h-desde").value, h = $("#h-hasta").value;
-    if (t === "" || !d) return;
-    const g = {monto: Number(t), tipo: $("#h-tp").value, hb: Number($("#h-hb").value) || 7};
-    const desp = h ? pagoDe(id, sumar(h, 1)) : null;
-    const n = Object.values(D.registros || {}).filter(r => r.impulsador_id === id && r.fecha >= d && (!h || r.fecha <= h)).length;
-    $("#h-prev").innerHTML = `${esc(i.Impulsador)}: <b>${textoPago(g)}</b> ${h ? `del ${fCorta(d)} al ${fCorta(h)}` : `desde el ${fCorta(d)} en adelante`}.` +
-      (g.tipo === "Sueldo" ? "<br>El sueldo se reparte entre sus activaciones de cada mes." : "") +
-      (h ? `<br>Desde el ${fCorta(sumar(h, 1))} sigue: ${textoPago(desp)}.` : "") + (n ? `<br>${n} activaci${n > 1 ? "ones" : "ón"} ya registrada${n > 1 ? "s" : ""} en ese periodo.` : "");
+    const n = leer(); if (!n.desde) return $("#h-prev").textContent = "Pon la fecha desde.";
+    let l = per.filter((_, q) => q !== k).map(y => ({desde: y.desde, g: y.g}));
+    const previo = l.filter(y => y.desde <= n.desde).pop(), sig = l.find(y => y.desde > n.desde);
+    l.push({desde: n.desde, g: n.g, es: true});
+    if (n.hasta && previo && (!sig || sumar(n.hasta, 1) < sig.desde)) l.push({desde: sumar(n.hasta, 1), g: previo.g});
+    l.sort((a, b) => a.desde.localeCompare(b.desde));
+    const enRango = (a, b) => D.programacion.filter(p => p.Impulsador_ID === id && p.Fecha && p.Vista !== "Cancelado" && p.Fecha >= a && (!b || p.Fecha <= b)).length;
+    $("#h-prev").innerHTML = l.map((y, q) => { const h = l[q + 1] ? sumar(l[q + 1].desde, -1) : "", c = enRango(y.desde, h), tx = `${h ? `Del ${fCorta(y.desde)} al ${fCorta(h)}` : `Desde ${fCorta(y.desde)}`}: ${textoPago(y.g)}`; return y.es ? `<b>${tx} · ${c} activaci${c === 1 ? "ón" : "ones"}</b>` : tx; }).join("<br>");
   };
-  ["#h-tar", "#h-desde", "#h-hasta", "#h-hb"].forEach(s => $(s).oninput = prev); $("#h-tp").addEventListener("change", prev);
+  ["#h-tar", "#h-desde", "#h-hasta", "#h-hb"].forEach(s => { if ($(s)) $(s).oninput = prev; }); $("#h-tp").addEventListener("change", prev); setTimeout(prev, 0);
   $("#h-ok").onclick = async () => {
     if ($("#h-tar").value === "") return aviso("Escribe el monto.", true);
+    const n = leer();
     try {
-      const r = await conEspera(() => llamar("tarifa_periodo", {impulsador_id: id, tipo: $("#h-tp").value, horas_base: $("#h-hb").value, tarifa: $("#h-tar").value, desde: $("#h-desde").value, hasta: $("#h-hasta").value, recalcular: $("#h-rec").checked}));
-      await conEspera(cargar); aviso("Forma de pago guardada" + (r.recalculados ? ` · ${r.recalculados} activaci${r.recalculados > 1 ? "ones" : "ón"} actualizada${r.recalculados > 1 ? "s" : ""}` : ""));
-      S.res = null; editarImp(id); pintar();
+      const r = await conEspera(() => llamar("guardar_pago", {impulsador_id: id, original: desde, desde: n.desde, hasta: n.hasta, tipo: n.g.tipo, tarifa: $("#h-tar").value, horas_base: $("#h-hb").value}));
+      await conEspera(cargar); S.res = null; pintar(); editarImp(id); aviso("Pago guardado" + (r.recalculados ? ` · ${r.recalculados} recalculada${r.recalculados > 1 ? "s" : ""}` : ""));
     } catch (e) { aviso(e.message, true); }
+  };
+}
+function sacarPago(id, desde) {
+  const per = periodosTarifa(id), k = per.findIndex(x => x.desde === desde), x = per[k], y = per[k ? k - 1 : 1];
+  hoja(`<p class="tt" style="font-size:20px">¿Quitar este pago?</p>
+  <div class="caja"><b>${x.hasta ? `Del ${fCorta(x.desde)} al ${fCorta(x.hasta)}` : `Desde ${fCorta(x.desde)}`}: ${textoPago(x.g)}</b><br>En esas fechas pasará a ${textoPago(y.g)}.</div>
+  <button class="btn rojo" id="h-ok">Quitar</button><button class="btn blanco" onclick="editarImp('${id}')">Volver</button>`);
+  $("#h-ok").onclick = async () => {
+    try { await conEspera(() => llamar("quitar_pago", {impulsador_id: id, desde})); await conEspera(cargar); S.res = null; pintar(); editarImp(id); aviso("Pago quitado"); }
+    catch (e) { aviso(e.message, true); }
   };
 }
 function editarTienda(id) {
