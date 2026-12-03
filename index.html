@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F6FD0">
 <title>Control de Impulsos · Andes Gourmet</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-iphone-180.png">
+<meta name="apple-mobile-web-app-title" content="Impulsos AG">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.API_URL = "https://script.google.com/macros/s/AKfycbzN6m5kR0deTMBcK9MIj9533jFipmC7iGiW8Tf3YnyFg2J6t_ZjvvNkJYtqC0B-Sm02WQ/exec";</script>
@@ -64,6 +69,17 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
 .cal .c{border:0;background:#fff;border-radius:12px;min-height:54px;padding-top:5px;font-size:13px;color:var(--txt);box-shadow:0 2px 0 var(--sombra)}
 .cal .c.fuera{opacity:.35}.cal .c.hoy{outline:2px solid var(--azul)}.cal .c.sel{background:var(--azul);color:#fff}
 .pts{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:6px;padding:0 3px}.pts i{width:7px;height:7px;border-radius:50%}
+.cal .c{position:relative}.cal .c .m{font-size:10.5px;font-weight:700;min-height:14px;letter-spacing:-.2px;white-space:nowrap}
+.bc{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:3px 5px 0;background:#EEF2F6}.bc i{display:block;height:6px}
+.cal .c.sel .bc{background:rgba(255,255,255,.35)}
+.mk{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%}
+.ley{font-size:12px;color:var(--txt2);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px}.ley b{font-weight:400;white-space:nowrap}.ley span{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.btnf{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff;border-radius:16px;padding:8px 13px;font-size:14px;color:var(--txt);box-shadow:0 2px 0 var(--sombra)}
+.btnf i{font-size:18px}.btnf em{font-style:normal;background:var(--azul);color:#fff;border-radius:9px;padding:0 7px;font-size:12px;font-weight:700}
+.quita{border:0;background:var(--suave);color:var(--azulo);border-radius:14px;padding:5px 10px;font-size:12.5px;margin:6px 6px 0 0}
+.fab{position:fixed;right:18px;bottom:92px;z-index:6;border:0;background:var(--azul);color:#fff;border-radius:26px;padding:13px 18px;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--azulo),0 6px 16px rgba(30,40,50,.18)}
+.opc{width:100%;border:0;background:#fff;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 12px;border-radius:16px;margin-bottom:8px;box-shadow:0 2px 0 var(--sombra);color:var(--txt);font-size:15px}
+.opc i{font-size:24px;color:var(--azul)}.opc small{display:block;color:var(--txt2);font-size:12.5px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
 .kpi{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 0 var(--sombra)}.kpi span{font-size:13px;color:var(--txt2)}.kpi b{display:block;font-size:24px;margin-top:2px}
 .fila{display:grid;grid-template-columns:minmax(0,120px) 1fr 82px;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}
@@ -92,6 +108,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
  .side button i{font-size:22px}.side button.on{background:var(--suave);color:var(--azul);font-weight:700}
  .side .sep{height:1px;background:var(--sombra);margin:16px 6px}
  .nav,.barra-carro{display:none!important}
+ .fab{bottom:24px;right:28px}
  main{max-width:1000px;padding:28px 30px 40px;margin:0}
  main.con-carro{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}
  .panel-carro{display:flex;flex-direction:column;background:#fff;border-radius:20px;padding:18px;box-shadow:0 2px 0 var(--sombra);position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;align-self:start}
@@ -102,7 +119,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
 </head>
 <body>
 <div class="pin" id="pin" style="display:none">
- <div class="ic" style="background:var(--azul);margin:0 auto 14px;width:64px;height:64px;border-radius:20px;font-size:34px"><i class="ti ti-package"></i></div>
+ <img src="icono-192.png" alt="" width="76" height="76" style="display:block;margin:0 auto 14px;border-radius:18px;box-shadow:0 6px 16px rgba(28,74,147,.25)">
  <p class="tt">Control de Impulsos</p>
  <p class="sub">Escribe tu clave para entrar.</p>
  <input id="pin-in" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="Clave">
@@ -256,19 +273,23 @@ function estadoChip(p) {
 }
 
 // ============================================================ navegación
-const NAV = [["inicio", "home", "Inicio"], ["muestras", "package", "Muestras"], ["contar", "clipboard-check", "Agenda"], ["calendario", "calendar", "Calendario"], ["costo", "chart-pie", "Costo"]];
-function ir(v, extra = {}) { S = {v, ...extra}; cerrarHoja(); pintar(); window.scrollTo(0, 0); }
+const NAV = [["inicio", "home", "Inicio"], ["muestras", "package", "Muestras"], ["calendario", "calendar", "Calendario"], ["costo", "chart-pie", "Costo"], ["equipo", "users", "Equipo"]];
+const CAL = {vista: "mes", per: "dia"};   // Calendario: vista Mes o Lista (lo que era Agenda); se conserva al ir y volver
+function ir(v, extra = {}) {
+  if (v === "contar") { v = "calendario"; CAL.vista = "lista"; }
+  if (v === "ajustes") v = "equipo";
+  S = {v, ...extra}; cerrarHoja(); pintar(); window.scrollTo(0, 0);
+}
 function pintarMenus() {
-  const base = {carrito: "muestras", cargar: "muestras", ajustes: "ajustes", ficha: S.menu || "contar"}[S.v] || (S.v.startsWith("contar") ? "contar" : S.v);
+  const base = {carrito: "muestras", cargar: "muestras", ficha: S.menu || "calendario"}[S.v] || S.v;
   $("#nav").innerHTML = NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
-  $("#side").innerHTML = `<p class="logo">Control de Impulsos</p>` + NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("") +
-    `<div class="sep"></div><button class="${base === "ajustes" ? "on" : ""}" onclick="ir('ajustes')"><i class="ti ti-settings"></i>Impulsadoras y tiendas</button>`;
+  $("#side").innerHTML = `<p class="logo">Control de Impulsos</p>` + NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
 }
 function pintar() {
   pintarMenus();
   const m = $("#main"); m.className = "";
-  const vistas = {inicio: vInicio, muestras: vMuestras, carrito: vCarrito, contar: vActivaciones, ficha: vFicha, calendario: vCalendario, costo: vCosto, cargar: vCargar, ajustes: vAjustes};
-  m.innerHTML = (vistas[S.v] || vInicio)();
+  const vistas = {inicio: vInicio, muestras: vMuestras, carrito: vCarrito, ficha: vFicha, calendario: vCalendario, costo: vCosto, cargar: vCargar, equipo: vAjustes};
+  m.innerHTML = (vistas[S.v] || vInicio)() + (["calendario", "muestras", "equipo"].includes(S.v) ? `<button class="fab" onclick="menuAgregar()"><i class="ti ti-plus"></i> Agregar</button>` : "");
   if (S.despues) { const f = S.despues; S.despues = null; f(); }
 }
 const tranq = `<p class="tranq"><i class="ti ti-shield-check"></i> Nada se borra. Todo se puede corregir.</p>`;
@@ -281,42 +302,54 @@ function vInicio() {
   const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
   const tile = (v, i, col, b, s) => `<button class="tile" onclick="ir('${v}')"><div class="ic" style="background:${col}"><i class="ti ti-${i}"></i></div><b>${b}</b><span>${s}</span></button>`;
   return `<p class="hola">Hola, ${esc(USUARIO)}</p><p class="tt">¿Qué quieres hacer?</p>
-  <div class="tiles">${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada activación")}${tile("contar", "clipboard-check", "var(--ver)", "Agenda", "impulsos y activaciones")}
-  ${tile("calendario", "calendar", "var(--nar)", "Calendario", "semana y mes")}${tile("costo", "chart-pie", "#7B8794", "Costo", "cuánto se gastó")}</div>
+  <div class="tiles">${tile("calendario", "calendar", "var(--nar)", "Calendario", "impulsos y activaciones, por mes o en lista")}${tile("muestras", "package", "var(--azul)", "Muestras", "qué botellas lleva cada una")}
+  ${tile("costo", "chart-pie", "#7B8794", "Costo", "cuánto se gastó")}${tile("equipo", "users", "var(--ver)", "Equipo", "impulsadoras, tiendas y supervisoras")}</div>
   <div class="dia">Hoy · ${diaLargo(D.hoy)}</div>
   ${deHoy.length ? deHoy.map(cardActivacion).join("")
     : `<div class="vacio">Hoy no hay activaciones.</div>`}
-  ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras')"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan muestras</b><span>${faltan.length} activaci${faltan.length > 1 ? "ones" : "ón"} de estas dos semanas</span></div><span class="mini">Armar</span></button>` : ""}
+  ${faltan.length ? `<button class="card" style="background:#FFF6E8" onclick="ir('muestras',{grupo:'faltan'})"><div class="ico" style="background:#FDEBD0;color:#8A5300"><i class="ti ti-alert-triangle"></i></div><div class="tx"><b>Faltan botellas</b><span>${faltan.length} de estas dos semanas todavía no tienen botellas</span></div><span class="mini">Ver</span></button>` : ""}
   ${sinFecha.length ? `<button class="card" onclick="verFicha('${sinFecha[0].ID}')"><div class="ico"><i class="ti ti-calendar-question"></i></div><div class="tx"><b>${sinFecha.length} sin fecha</b><span>Ponles día para que aparezcan en la semana</span></div><span class="mini blanco">Ver</span></button>` : ""}
-  <button class="card" onclick="ir('ajustes')" style="background:none;box-shadow:none;justify-content:center;color:var(--txt2)"><i class="ti ti-settings"></i> Impulsadoras, tiendas y supervisoras</button>
   ${tranq}`;
 }
 
 // ============================================================ 2. MUESTRAS DE LA SEMANA
+// grupos de Muestras: faltan botellas (de hoy en adelante, sin ninguna) · con botellas · sin usar en tienda (quedan en la tienda)
+const quedanDe = p => Object.values(lineasDe(p)).reduce((a, x) => a + Math.max(0, x.env - x.usa - x.reg - (x.mov || 0)), 0);
+const GRUPOS = {todas: ["Todas", () => true], faltan: ["Faltan botellas", p => p.Vista !== "Cancelado" && p.Fecha >= D.hoy && !botDe(p)],
+  con: ["Con botellas", p => botDe(p) > 0], quedan: ["Sin usar en tienda", p => p.Fecha < D.hoy && quedanDe(p) > 0]};
 function vMuestras() {
-  const lun = S.semana || lunesDe(D.hoy), dom = sumar(lun, 6);
-  const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom).sort((a, b) => (a.Fecha + tiendaDe(a.Sede_ID, a.Cliente_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID, b.Cliente_ID)));
-  const faltan = lista.filter(p => p.Vista === "Programado" && p.Fecha >= D.hoy && !nBot(muestrasDe(p.ID))).length;
-  const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha");
+  const lun = S.semana || lunesDe(D.hoy), dom = sumar(lun, 6), g = S.grupo || "todas";
+  const semana = D.programacion.filter(p => p.Fecha && p.Fecha >= lun && p.Fecha <= dom && pasaFiltro(p)).sort(porFecha);
+  const lista = semana.filter(GRUPOS[g][1]);
+  const faltan = semana.filter(GRUPOS.faltan[1]).length;
+  const sinFecha = D.programacion.filter(p => p.Vista === "SinFecha" && pasaFiltro(p));
   const d1 = fd(lun), d2 = fd(dom);
   let h = `<p class="tt">Muestras de la semana</p>
   <div class="semana"><button onclick="S.semana='${sumar(lun, -7)}';pintar()" aria-label="Semana anterior">‹</button>
   <div style="flex:1"><b>${cap(DIAS[1])} ${d1.getDate()}${d1.getMonth() !== d2.getMonth() ? " de " + MESES[d1.getMonth()] : ""} al domingo ${d2.getDate()} de ${MESES[d2.getMonth()]}</b><br><span class="sub">${faltan ? `<b style="color:#8A5300">faltan ${faltan}</b>` : lista.length ? `<b style="color:var(--vero)">todo listo</b>` : "sin activaciones"}</span></div>
-  <button onclick="S.semana='${sumar(lun, 7)}';pintar()" aria-label="Semana siguiente">›</button></div>`;
-  if (sinFecha.length) h += `<div class="dia">Sin fecha</div>` + sinFecha.map(cardMuestra).join("");
+  <button onclick="S.semana='${sumar(lun, 7)}';pintar()" aria-label="Semana siguiente">›</button></div>
+  ${barraFiltros(false)}
+  <div class="chips" style="margin-top:10px">${Object.entries(GRUPOS).map(([k, [t, fn]]) => `<button class="chip ${g === k ? "on" : ""}" onclick="S.grupo='${k}';pintarQuieto()">${t} ${semana.filter(fn).length}</button>`).join("")}</div>`;
+  if (sinFecha.length && g === "todas") h += `<div class="dia">Sin fecha</div>` + sinFecha.map(cardMuestra).join("");
   let dia = "";
   lista.forEach(p => { if (p.Fecha !== dia) { dia = p.Fecha; h += `<div class="dia">${cap(diaTxt(dia))}${["hoy", "ayer", "mañana"].includes(diaTxt(dia)) ? " · " + diaLargo(dia) : ""}</div>`; } h += cardMuestra(p); });
-  if (!lista.length && !sinFecha.length) h += `<div class="vacio" style="margin-top:10px">No hay activaciones esta semana.<br>Carga la lista de una supervisora o agrega una.</div>`;
-  h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="mini blanco" onclick="ir('cargar')"><i class="ti ti-upload"></i> Cargar lista</button><button class="mini blanco" onclick="nuevoImpulso()"><i class="ti ti-plus"></i> Agregar día de trabajo</button></div>`;
-  return h;
+  if (!lista.length && !(sinFecha.length && g === "todas")) h += `<div class="vacio" style="margin-top:10px">${semana.length ? "Nada en este grupo esta semana." : `No hay activaciones esta semana${hayFiltro() ? " con estos filtros" : ""}.<br>Toca + Agregar para cargar una lista o agregar un día.`}</div>`;
+  return h + `<div style="height:60px"></div>`;
+}
+function chipMuestra(p) {
+  if (p.Vista === "Cancelado") return `<span class="est e-venc">Cancelada</span>`;
+  const n = botDe(p), q = p.Fecha < D.hoy ? quedanDe(p) : 0;
+  if (q) return `<span class="est e-pend">${q === 1 ? "Queda 1" : "Quedan " + q} sin usar</span>`;
+  if (n) return `<span class="est e-listo">${txtBot(n)}</span>`;
+  return p.Fecha >= D.hoy ? `<span class="mini">Agregar botellas</span>` : `<span class="est e-gris">Sin botellas</span>`;
 }
 function cardMuestra(p) {
-  const acc = p.Vista === "Programado" && p.Fecha >= D.hoy ? `abrirCarrito('${p.ID}')` : `verFicha('${p.ID}')`;
-  return `<button class="card" onclick="${acc}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : estadoChip(p)}</button>`;
+  return `<button class="card" onclick="verFicha('${p.ID}')"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</b><span>${esc(nomImp(p.Impulsador_ID))}${origen(p) ? " · " + esc(origen(p)) : ""}</span></div>${p.Vista === "SinFecha" ? `<span class="est e-venc">Poner fecha</span>` : chipMuestra(p)}</button>`;
 }
 
 // ============================================================ 3. CARRITO
-function abrirCarrito(id) {
+function abrirCarrito(id) { return verFicha(id); }   // las botellas se anotan en la ficha (la misma del calendario)
+function abrirCarritoViejo(id) {
   const c = {}; muestrasDe(id).forEach(x => c[x.codigo] = x.cantidad);
   ir("carrito", {prog: id, cart: c, cat: "Todos", q: "", copiar: false, semana: S.semana});
 }
@@ -437,16 +470,40 @@ const claveTie = p => p.Sede_ID || "C:" + p.Cliente_ID;
 const estDe = p => p.Vista === "Cancelado" ? "Cancelada" : p.Cambio ? "Cambió" : "Normal";
 const hayFiltro = () => FIL.sup || FIL.imp || FIL.tie || FIL.est || FIL.tipo || (FIL.ver && FIL.ver !== "todo");
 function pasaFiltro(p) { return (!FIL.sup || p.Vendedor_ID === FIL.sup) && (!FIL.imp || p.Impulsador_ID === FIL.imp) && (!FIL.tie || claveTie(p) === FIL.tie) && (!FIL.est || estDe(p) === FIL.est) && (!FIL.tipo || p.Tipo === FIL.tipo); }
-function ponFiltro(k, v) { FIL[k] = v; pintar(); }
-function quitarFiltros() { Object.keys(FIL).forEach(k => FIL[k] = ""); pintar(); }
-function vFiltros() {
+let hojaFiltros = false;
+function ponFiltro(k, v) { FIL[k] = v; pintarQuieto(); if (hojaFiltros) abrirFiltros(); }
+function quitarFiltros() { Object.keys(FIL).forEach(k => FIL[k] = ""); pintarQuieto(); if (hojaFiltros) abrirFiltros(); }
+const nFiltros = conVer => ["sup", "imp", "tie", "est", "tipo"].filter(k => FIL[k]).length + (conVer && FIL.ver && FIL.ver !== "todo" ? 1 : 0);
+function etiquetasFiltro(conVer) {
+  const t = [];
+  if (FIL.sup) t.push(["sup", nomVen(FIL.sup)]);
+  if (FIL.imp) t.push(["imp", nomImp(FIL.imp)]);
+  if (FIL.tie) { const p = D.programacion.find(x => claveTie(x) === FIL.tie); t.push(["tie", p ? tiendaDe(p.Sede_ID, p.Cliente_ID) : "Tienda"]); }
+  if (FIL.est) t.push(["est", FIL.est]);
+  if (FIL.tipo) t.push(["tipo", FIL.tipo === "Impulso" ? "Impulsos" : "Activaciones"]);
+  if (conVer && FIL.ver && FIL.ver !== "todo") t.push(["ver", "Ver: " + VER[FIL.ver][1]]);
+  return t.map(([k, x]) => `<button class="quita" onclick="ponFiltro('${k}','')" aria-label="Quitar filtro ${esc(x)}">${esc(x)} ✕</button>`).join("");
+}
+// botón "Filtros" + etiquetas de lo que está filtrado (conVer: también "Ver costo de")
+function barraFiltros(conVer, extra) {
+  const n = nFiltros(conVer);
+  return `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btnf" onclick="abrirFiltros(${conVer})"><i class="ti ti-adjustments-horizontal"></i> Filtros${n ? ` <em>${n}</em>` : ""}</button>${extra || ""}</div>${n ? `<div>${etiquetasFiltro(conVer)}</div>` : ""}`;
+}
+function abrirFiltros(conVer) {
+  if (conVer === undefined) conVer = hojaFiltros === "ver";
+  hojaFiltros = conVer ? "ver" : "sin";
+  hoja(`<p class="tt" style="font-size:20px">Filtros</p><p class="sub">Sirven en Calendario (Mes y Lista) y en Muestras.</p>${vFiltros(conVer)}
+  <div style="display:flex;gap:10px;margin-top:8px"><button class="btn blanco" style="flex:1" onclick="quitarFiltros()">Quitar filtros</button><button class="btn" style="flex:1" onclick="cerrarFiltros()">Listo</button></div>`);
+  $("#capa .velo").onclick = e => { if (e.target === e.currentTarget) cerrarFiltros(); };
+}
+function cerrarFiltros() { hojaFiltros = false; cerrarHoja(); }
+function vFiltros(conVer = true) {
   const P = D.programacion.filter(p => p.Fecha), unico = (fn, nom) => [...new Map(P.map(p => [fn(p), nom(p)])).entries()].filter(([k]) => k).sort((a, b) => a[1].localeCompare(b[1]));
   const sel = (k, t, ops) => `<select aria-label="${t}" onchange="ponFiltro('${k}',this.value)" style="min-height:42px;padding:6px 10px;font-size:14px;${FIL[k] ? "border-color:var(--azul);color:var(--azul);font-weight:700" : ""}"><option value="">${t}: ${k === "est" ? "todos" : "todas"}</option>${ops.map(([v, n]) => `<option value="${esc(v)}" ${FIL[k] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
   return `<div class="dia" style="margin-top:10px">Supervisora</div><div class="chips" style="margin-bottom:8px"><button class="chip ${FIL.sup ? "" : "on"}" onclick="ponFiltro('sup','')">Todas</button>${D.vendedores.map(v => `<button class="chip ${FIL.sup === v.ID ? "on" : ""}" onclick="ponFiltro('sup','${v.ID}')">${esc(v.Vendedor)}</button>`).join("")}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${sel("imp", "Impulsadora", unico(p => p.Impulsador_ID, p => nomImp(p.Impulsador_ID)))}${sel("tie", "Tienda", unico(claveTie, p => tiendaDe(p.Sede_ID, p.Cliente_ID)))}${sel("est", "Estado", [["Normal", "Normal"], ["Cambió", "Cambió"], ["Cancelada", "Cancelada"]])}</div>
   <div class="dia" style="margin-top:10px">Tipo</div><div class="chips" style="margin-bottom:4px">${[["", "Todos"], ["Impulso", "Impulsos"], ["Activación", "Activaciones"]].map(([k, t]) => `<button class="chip ${FIL.tipo === k ? "on" : ""}" onclick="ponFiltro('tipo','${k}')">${t}</button>`).join("")}</div>
-  <div class="dia" style="margin-top:6px">Ver costo de</div><div class="chips" style="margin-bottom:4px">${Object.entries(VER).map(([k, [, t]]) => `<button class="chip ${(FIL.ver || "todo") === k ? "on" : ""}" onclick="ponFiltro('ver','${k}')">${k === "todo" ? "Todo" : t}</button>`).join("")}</div>
-  ${hayFiltro() ? `<button class="mini blanco" style="margin-top:4px" onclick="quitarFiltros()">Quitar filtros</button>` : ""}`;
+  ${conVer ? `<div class="dia" style="margin-top:6px">Ver costo de</div><div class="chips" style="margin-bottom:4px">${Object.entries(VER).map(([k, [, t]]) => `<button class="chip ${(FIL.ver || "todo") === k ? "on" : ""}" onclick="ponFiltro('ver','${k}')">${k === "todo" ? "Todo" : t}</button>`).join("")}</div>` : ""}`;
 }
 const porFecha = (a, b) => (a.Fecha + tiendaDe(a.Sede_ID, a.Cliente_ID)).localeCompare(b.Fecha + tiendaDe(b.Sede_ID, b.Cliente_ID));
 function listaPorDia(l) {
@@ -455,21 +512,19 @@ function listaPorDia(l) {
   return h;
 }
 function vActivaciones() {
-  const dia = S.dia || D.hoy, per = S.per || "dia", mes = dia.slice(0, 7) + "-01";
+  const dia = CAL.dia || D.hoy, per = CAL.per || "dia", mes = dia.slice(0, 7) + "-01";
   const finMes = iso(new Date(+dia.slice(0, 4), +dia.slice(5, 7), 0));
-  const [a, b] = per === "dia" ? [dia, dia] : per === "semana" ? [lunesDe(dia), sumar(lunesDe(dia), 6)] : per === "mes" ? [mes, finMes] : [S.ra || mes, S.rb || finMes];
+  const [a, b] = per === "dia" ? [dia, dia] : per === "semana" ? [lunesDe(dia), sumar(lunesDe(dia), 6)] : per === "mes" ? [mes, finMes] : [CAL.ra || mes, CAL.rb || finMes];
   const mover = n => per === "dia" ? sumar(dia, n) : per === "semana" ? sumar(dia, 7 * n) : iso(new Date(+dia.slice(0, 4), +dia.slice(5, 7) - 1 + n, 1));
   const lista = D.programacion.filter(p => p.Fecha && p.Fecha >= a && p.Fecha <= b && pasaFiltro(p)).sort(porFecha);
   const tit = per === "dia" ? cap(diaLargo(dia)) + (dia === D.hoy ? " · hoy" : "") : per === "mes" ? cap(MESES[+dia.slice(5, 7) - 1]) + " " + dia.slice(0, 4) : `Del ${fCorta(a)} al ${fCorta(b)}`;
-  return `<p class="tt">Agenda</p><p class="sub" style="margin-bottom:8px">Se asume que se hicieron. Toca una solo si algo cambió o para anotar botellas.</p>
-  <div class="chips">${[["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"], ["rango", "Rango"]].map(([k, t]) => `<button class="chip ${per === k ? "on" : ""}" onclick="S.per='${k}';pintar()">${t}</button>`).join("")}</div>
-  ${per === "rango" ? `<div style="display:flex;gap:8px"><label class="campo" style="flex:1;min-width:0"><span>Desde</span><input type="date" value="${a}" onchange="S.ra=this.value;pintar()"></label><label class="campo" style="flex:1;min-width:0"><span>Hasta</span><input type="date" value="${b}" onchange="S.rb=this.value;pintar()"></label></div>`
-    : `<div class="semana"><button onclick="S.dia='${mover(-1)}';pintar()" aria-label="Anterior">‹</button><div style="flex:1"><b>${tit}</b></div><button onclick="S.dia='${mover(1)}';pintar()" aria-label="Siguiente">›</button></div>
-  ${per === "dia" ? `<input type="date" value="${dia}" onchange="if(this.value){S.dia=this.value;pintar()}" aria-label="Ir a un día" style="margin:4px 0 4px;max-width:220px">` : ""}`}
-  ${vFiltros()}
-  ${cajaSuma(per === "rango" ? tit : hayFiltro() ? "Con estos filtros" : "Costo del periodo", lista)}
+  return `<div class="chips" style="margin-top:12px">${[["dia", "Día"], ["semana", "Semana"], ["rango", "Rango"]].map(([k, t]) => `<button class="chip ${per === k ? "on" : ""}" onclick="CAL.per='${k}';pintar()">${t}</button>`).join("")}</div>
+  ${per === "rango" ? `<div style="display:flex;gap:8px"><label class="campo" style="flex:1;min-width:0"><span>Desde</span><input type="date" value="${a}" onchange="CAL.ra=this.value;pintar()"></label><label class="campo" style="flex:1;min-width:0"><span>Hasta</span><input type="date" value="${b}" onchange="CAL.rb=this.value;pintar()"></label></div>`
+    : `<div class="semana"><button onclick="CAL.dia='${mover(-1)}';pintar()" aria-label="Anterior">‹</button><div style="flex:1"><b>${tit}</b></div><button onclick="CAL.dia='${mover(1)}';pintar()" aria-label="Siguiente">›</button></div>
+  ${per === "dia" ? `<input type="date" value="${dia}" onchange="if(this.value){CAL.dia=this.value;pintar()}" aria-label="Ir a un día" style="margin:4px 0 4px;max-width:220px">` : ""}`}
+  ${cajaSuma(per === "rango" ? tit : per === "dia" ? "Costo del día" : "Costo de la semana", lista)}
   ${lista.length ? (per === "dia" ? lista.map(cardActivacion).join("") : listaPorDia(lista)) : `<div class="vacio">No hay activaciones ${hayFiltro() ? "con estos filtros" : "en estas fechas"}.</div>`}
-  ${per === "dia" ? `<button class="btn blanco" onclick="nuevoImpulso('${dia}')"><i class="ti ti-plus"></i> Agregar día de trabajo</button>` : ""}`;
+  <div style="height:60px"></div>`;
 }
 
 // ============================================================ 6. FICHA DE UNA ACTIVACIÓN (cualquier fecha, todo editable)
@@ -478,10 +533,10 @@ function verFicha(id) {
   const g = pagoDe(p.Impulsador_ID, p.Fecha), lin = {};
   Object.entries(lineasDe(p)).forEach(([c, x]) => lin[c] = {...x});
   const prev = S.v === "ficha" ? S.prev : S;
-  ir("ficha", {prog: id, prev, menu: {carrito: "muestras", ficha: "contar"}[prev.v] || prev.v, canc: p.Vista === "Cancelado", motivo: p.Motivo || "", imp: p.Impulsador_ID, tipo: p.Tipo || "Impulso", act: p.Actividad || "", turno: p.Turno || "",
+  ir("ficha", {prog: id, prev, menu: {carrito: "muestras", ficha: "calendario", inicio: "calendario"}[prev.v] || prev.v, copiar: false, canc: p.Vista === "Cancelado", motivo: p.Motivo || "", imp: p.Impulsador_ID, tipo: p.Tipo || "Impulso", act: p.Actividad || "", turno: p.Turno || "",
     pagoModo: p.Pago_Modo || "", pagoMonto: p.Pago_Monto ?? "", gastos: gastosDe(id).map(x => ({...x})), tienda: tiendaDe(p.Sede_ID, p.Cliente_ID), fecha: p.Fecha || "", horas: p.Horas || (g && g.hb) || 7, lin});
 }
-function volverFicha() { const x = S.prev || {v: "contar"}; S = x.v === "carrito" ? {v: "muestras", semana: x.semana} : x; pintar(); }
+function volverFicha() { const x = S.prev || {v: "calendario"}; S = x.v === "carrito" ? {v: "muestras", semana: x.semana} : x; pintar(); }
 function costoFicha(p) {
   // mismo reparto que el servidor: el sueldo del mes entre las activaciones de esa impulsadora
   const g = pagoDe(S.imp, S.fecha), reg = p.ID_Registro && D.registros[p.ID_Registro];
@@ -525,7 +580,8 @@ function vFicha() {
   ${p.Serie_ID && p.Vista === "Programado" ? `<button class="mini blanco" onclick="cambiarImpulso('${p.ID}')">Cambiar también los días siguientes</button>` : ""}
   <div class="dia">Botellas</div>
   ${ls.map(([c, x]) => { const b = IX.sku[c] || {corto: c, tipo: "Otros"}, q = x.env - x.usa - x.reg - (x.mov || 0); return `<div class="lin" style="flex-wrap:wrap">${botella(b.tipo, 40)}<div class="n" style="min-width:150px">${esc(b.corto)}<span>${q ? `<b style="color:#8A5300">${q === 1 ? "queda 1" : "quedan " + q} sin usar</b>` : "no queda ninguna"}${x.mov ? ` · ${x.mov} después, desde la tienda` : ""}</span></div><div style="display:flex;gap:5px">${cnt(c, "env", x.env, "Enviadas")}${cnt(c, "usa", x.usa, "Usadas")}${cnt(c, "reg", x.reg, "Regresaron")}</div></div>`; }).join("")}
-  <div style="display:flex;gap:8px;margin:6px 0"><input id="otra" list="dl-sku" placeholder="+ Agregar botella enviada" autocomplete="off"><button class="mini" onclick="agregarOtra()">Agregar</button></div>
+  <button class="btn blanco" style="margin-top:4px" onclick="elegirBotella()"><i class="ti ti-search"></i> Agregar botellas</button>
+  ${(() => { const o = otrosDias(p); return o.length && ls.length ? `<div class="caja"><label><input type="checkbox" ${S.copiar ? "checked" : ""} onchange="S.copiar=this.checked"><span>Enviar las mismas botellas a los otros ${o.length} día${o.length > 1 ? "s" : ""} de ${esc(nomImp(p.Impulsador_ID))} en esta tienda (${o.slice(0, 6).map(x => diaTxt(x.Fecha)).join(", ")}${o.length > 6 ? "…" : ""})</span></label></div>` : ""; })()}
   ${movs.length ? `<div class="dia">Después, desde la tienda</div>${movs.join("")}` : ""}
   <div class="tot">Impulsadora ${soles(k.t)} + botellas ${soles(k.b)}${S.tipo === "Activación" ? ` + otros ${soles(k.o)}` : ""} = <b style="font-size:19px;white-space:nowrap">${soles(k.t + k.b + k.o)}</b></div>
   <button class="btn" onclick="salvarFicha()">Guardar cambios</button>`;
@@ -542,6 +598,23 @@ function ponerLin(c, campo, v) {
   const pos = window.scrollY; pintar(); window.scrollTo(0, pos);
 }
 function cambiarLin(c, campo, d) { ponerLin(c, campo, Math.max(0, (S.lin[c][campo] || 0) + d)); }
+// buscador de botellas (el mismo catálogo de antes), dentro de la ficha
+function elegirBotella() {
+  S.bq = S.bq || ""; S.bcat = S.bcat || "Todos";
+  const pintarB = () => {
+    const q = norm(S.bq), vis = D.skus.filter(s => (S.bcat === "Todos" || s.tipo === S.bcat) && (!q || norm(s.sku).includes(q))).slice(0, 40);
+    $("#b-lista").innerHTML = vis.map(s => { const k = (S.lin[s.codigo] || {}).env || 0; return `<div class="lin">${botella(s.tipo, 38)}<div class="n">${esc(s.corto)}<span>Costo ${soles(costoDe(s.codigo, S.fecha || D.hoy))}${k ? ` · <b style="color:var(--azul)">${k} enviada${k > 1 ? "s" : ""}</b>` : ""}</span></div><button class="mini" onclick="sumarBotella('${s.codigo}')">+1</button></div>`; }).join("") || `<div class="vacio">No encontré botellas con ese nombre.</div>`;
+    document.querySelectorAll("#b-cats .chip").forEach(b => b.classList.toggle("on", b.dataset.c === S.bcat));
+  };
+  hoja(`<p class="tt" style="font-size:20px">Agregar botellas</p>
+  <input id="b-q" placeholder="Buscar botella por nombre o código…" value="${esc(S.bq)}" style="margin-bottom:10px" aria-label="Buscar botella">
+  <div class="chips" id="b-cats">${["Todos", "Tinto", "Blanco", "Rosado", "Espumante", "Otros"].map(c => `<button class="chip" data-c="${c}">${c}</button>`).join("")}</div>
+  <div id="b-lista"></div><button class="btn" onclick="cerrarHoja();pintarQuieto()">Listo</button>`);
+  $("#b-q").oninput = e => { S.bq = e.target.value; pintarB(); };
+  document.querySelectorAll("#b-cats .chip").forEach(b => b.onclick = () => { S.bcat = b.dataset.c; pintarB(); });
+  window.__pintarB = pintarB; pintarB();
+}
+function sumarBotella(c) { if (S.lin[c]) S.lin[c].env++; else S.lin[c] = {env: 1, usa: 0, reg: 0, mov: 0}; window.__pintarB && window.__pintarB(); }
 function agregarOtra() {
   const v = $("#otra").value, c = IX.skuPorNombre[norm(v)] || (IX.sku[v.trim()] && v.trim());
   if (!c) return aviso("Elige la botella de la lista (escribe y toca una opción).", true);
@@ -555,8 +628,10 @@ async function salvarFicha() {
   try {
     await conEspera(() => llamar("guardar_ficha", {id: p.ID, cancelada: S.canc, motivo: S.motivo, sede_id: sid, impulsador_id: S.imp, fecha: S.fecha, horas: S.horas, lineas, usuario: USUARIO,
       tipo: S.tipo, actividad: S.act, turno: S.turno, pago_modo: S.pagoModo, pago_monto: S.pagoMonto, gastos: S.gastos}));
+    const otros = S.copiar ? otrosDias(p).map(x => x.ID) : [];
+    if (otros.length) await conEspera(() => llamar("guardar_muestras", {prog_id: otros[0], copiar_a: otros.slice(1), items: lineas.map(x => ({codigo: x.codigo, cantidad: x.enviadas}))}));
     await conEspera(cargar); if (S.prev) S.prev.res = null;
-    aviso("Cambios guardados"); volverFicha();
+    aviso(otros.length ? `Cambios guardados (y botellas en ${otros.length} día${otros.length > 1 ? "s" : ""} más)` : "Cambios guardados"); volverFicha();
   } catch (e) { aviso(e.message, true); }
 }
 async function quitarMov(id) {
@@ -594,29 +669,40 @@ function marcarColumna(k) {   // k = 0 lunes … 6 domingo: marca o desmarca ese
   l.forEach(f => todos ? d.delete(f) : d.add(f)); S.dias = [...d].sort(); pintarQuieto();
 }
 function pintarQuieto() { const y = window.scrollY; pintar(); window.scrollTo(0, y); }
+// Calendario = una sola pantalla con dos vistas: Mes (cuadrícula) y Lista (día, semana o rango)
 function vCalendario() {
+  const sw = `<button class="chip ${CAL.vista === "mes" ? "on" : ""}" onclick="CAL.vista='mes';pintar()">Mes</button><button class="chip ${CAL.vista === "lista" ? "on" : ""}" onclick="CAL.vista='lista';pintar()">Lista</button>`;
+  if (CAL.vista === "lista") return `<p class="tt">Calendario</p><p class="sub" style="margin-bottom:6px">Se asume que se hicieron. Toca una solo si algo cambió o para anotar botellas.</p>${barraFiltros(true, sw)}${vActivaciones()}`;
+  return vCalendarioCuadro().replace("<!--sw-->", sw);
+}
+function vCalendarioCuadro() {
   const mes = S.mes || D.hoy.slice(0, 7) + "-01", [y, m] = mes.split("-").map(Number);
   const primero = new Date(y, m - 1, 1), inicio = new Date(y, m - 1, 1 - ((primero.getDay() + 6) % 7));
   const celdas = Math.ceil(((primero.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;
   const porDia = {}; D.programacion.filter(p => p.Fecha && pasaFiltro(p)).forEach(p => (porDia[p.Fecha] = porDia[p.Fecha] || []).push(p));
-  const colDe = p => p.Vista === "Cancelado" ? "var(--rojo)" : p.Cambio ? "var(--azul)" : p.Fecha >= D.hoy ? "var(--nar)" : "var(--ver)";
   const dias = S.dias || [], delMes = Object.keys(porDia).filter(f => f.slice(0, 7) === mes.slice(0, 7)).flatMap(f => porDia[f]);
-  let h = `<div class="semana"><button onclick="S.mes='${iso(new Date(y, m - 2, 1))}';pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">${cap(MESES[m - 1])} ${y}</p><button onclick="S.mes='${iso(new Date(y, m, 1))}';pintar()" aria-label="Mes siguiente">›</button></div>
-  ${vFiltros()}
-  <p class="sub" style="margin:12px 0 10px"><span style="color:var(--nar)">●</span> por venir &nbsp;<span style="color:var(--ver)">●</span> ya pasó &nbsp;<span style="color:var(--azul)">●</span> cambió &nbsp;<span style="color:var(--rojo)">●</span> cancelada<br>Toca los días para sumarlos, o la letra para toda la columna.</p>
+  // barra de composición: impulsadoras (azul) + botellas (naranja) + otros gastos (verde); el largo es el costo frente al día más caro del mes
+  const ver = FIL.ver || "todo", SEG = [["imp", "var(--azul)"], ["bot", "var(--nar)"], ["otros", "var(--ver)"]].filter(([k]) => ver === "todo" || ver === k);
+  const costoDia = {}; Object.keys(porDia).forEach(f => costoDia[f] = sumaCostos(porDia[f]));
+  const tope = Math.max(1, ...Object.keys(costoDia).filter(f => f.slice(0, 7) === mes.slice(0, 7)).map(f => valor(costoDia[f])));
+  let h = `<div class="semana"><button onclick="S.mes='${iso(new Date(y, m - 2, 1))}';S.dias=[];pintar()" aria-label="Mes anterior">‹</button><p class="tt" style="flex:1;margin:0">${cap(MESES[m - 1])} ${y}</p><button onclick="S.mes='${iso(new Date(y, m, 1))}';S.dias=[];pintar()" aria-label="Mes siguiente">›</button></div>
+  ${barraFiltros(true, "<!--sw-->")}
+  <p class="ley"><b><span style="background:var(--azul)"></span>impulsadoras</b><b><span style="background:var(--nar)"></span>botellas</b><b><span style="background:var(--ver)"></span>otros gastos</b><b><span style="background:var(--rojo);border-radius:50%;width:8px;height:8px"></span>cancelada</b><b><span style="background:var(--azul);border-radius:50%;width:8px;height:8px"></span>cambió</b></p>
+  <p class="sub" style="margin:4px 0 10px">Toca los días para sumarlos, o la letra para toda la columna.</p>
   <div class="cal">${["L", "M", "M", "J", "V", "S", "D"].map((d, k) => `<button class="d" onclick="marcarColumna(${k})" aria-label="Marcar todos los ${["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"][k]}" style="border:0;background:none;padding:6px 0">${d}</button>`).join("")}`;
   for (let i = 0; i < celdas; i++) {
-    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [], t = valor(sumaCostos(evs));
-    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${dias.includes(f) ? "sel" : ""}" onclick="marcarDia('${f}')" aria-pressed="${dias.includes(f)}">${d.getDate()}<div style="font-size:11px;font-weight:700;min-height:15px">${evs.length ? Math.round(t).toLocaleString("es-PE") : ""}</div><div class="pts" style="margin-top:2px">${evs.slice(0, 6).map(p => `<i style="background:${colDe(p)}"></i>`).join("")}</div></button>`;
+    const d = new Date(inicio); d.setDate(inicio.getDate() + i); const f = iso(d), evs = porDia[f] || [], c = costoDia[f], t = c ? valor(c) : 0;
+    const mk = evs.some(p => p.Vista === "Cancelado") ? `<span class="mk" style="background:var(--rojo)"></span>` : evs.some(p => p.Cambio) ? `<span class="mk" style="background:var(--azul);box-shadow:0 0 0 1.5px #fff"></span>` : "";
+    const barra = t > 0 ? `<div class="bc">${SEG.map(([k, col]) => c[k] > 0 ? `<i style="width:${Math.max(4, 100 * c[k] / tope)}%;background:${col}"></i>` : "").join("")}</div>` : "";
+    h += `<button class="c ${d.getMonth() !== m - 1 ? "fuera" : ""} ${f === D.hoy ? "hoy" : ""} ${dias.includes(f) ? "sel" : ""}" onclick="marcarDia('${f}')" aria-pressed="${dias.includes(f)}" aria-label="${diaLargo(f)}${evs.length ? ": " + soles(t) : ""}">${mk}${d.getDate()}<div class="m">${evs.length ? (t > 0 ? "S/" + Math.round(t).toLocaleString("es-PE") : "—") : ""}</div>${barra}</button>`;
   }
   h += `</div>`;
-  if (!dias.length) return h + cajaSuma(`${cap(MESES[m - 1])} completo${hayFiltro() ? " con estos filtros" : ""} (S/)`, delMes) + `<p class="tranq">Toca uno o varios días para ver su costo y sus activaciones.</p>`;
+  if (!dias.length) return h + cajaSuma(`${cap(MESES[m - 1])} completo${hayFiltro() ? " con estos filtros" : ""} (S/)`, delMes) + `<div style="height:70px"></div>`;
   const l = dias.flatMap(f => porDia[f] || []).sort(porFecha);
   const tit = dias.length === 1 ? cap(diaLargo(dias[0])) : `${dias.length} días marcados${hayFiltro() ? " con estos filtros" : ""}`;
   h += cajaSuma(tit, l, `<button class="mini blanco" onclick="S.dias=[];pintarQuieto()">Limpiar</button>`);
   h += l.length ? listaPorDia(l) : `<div class="vacio">No hay activaciones ${hayFiltro() ? "con estos filtros" : "esos días"}.</div>`;
-  if (dias.length === 1) h += `<button class="btn blanco" onclick="nuevoImpulso('${dias[0]}')"><i class="ti ti-plus"></i> Agregar día de trabajo</button>`;
-  return h;
+  return h + `<div style="height:60px"></div>`;
 }
 
 // ============================================================ 11. COSTO
@@ -769,8 +855,21 @@ async function subirLista() {
   } catch (e) { aviso(e.message, true); }
 }
 
+// ============================================================ + AGREGAR (siempre a la mano)
+function menuAgregar() {
+  const f = (S.v === "calendario" && (S.dias || []).length === 1) ? S.dias[0] : CAL.vista === "lista" && S.v === "calendario" ? (CAL.dia || D.hoy) : "";
+  const op = (i, t, s, fn) => `<button class="opc" onclick="${fn}"><i class="ti ti-${i}"></i><div><b style="font-weight:600">${t}</b><small>${s}</small></div></button>`;
+  hoja(`<p class="tt" style="font-size:20px">Agregar</p>
+  ${op("calendar-plus", "Día de trabajo", "Un turno más para cualquier impulsadora", `nuevoImpulso('${f}')`)}
+  ${op("confetti", "Activación", "Aniversario, ruleta… con pago y otros gastos", `nuevoImpulso('${f}','Activación')`)}
+  ${op("user-plus", "Impulsadora nueva", "Nombre y forma de pago (S/ 80 por 7 h)", "cerrarHoja();editarImp('')")}
+  ${op("building-store", "Tienda nueva", "Razón social y sede", "cerrarHoja();editarTienda('')")}
+  ${op("file-spreadsheet", "Cargar lista de una supervisora", "La plantilla de Karin o Nathaly", "ir('cargar')")}
+  <button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
+}
+
 // ============================================================ AGREGAR IMPULSO (uno o varios días)
-function nuevoImpulso(fecha) {
+function nuevoImpulso(fecha, tipoIni) {
   const L = [["L", 1], ["M", 2], ["M", 3], ["J", 4], ["V", 5], ["S", 6], ["D", 0]];
   hoja(`<p class="tt" style="font-size:20px">Agregar día de trabajo</p><p class="sub">Para cualquier impulsadora, aunque no sea activación.</p>
   <label class="campo"><span>Impulsadora</span>${selImp("")}</label>
@@ -803,6 +902,7 @@ function nuevoImpulso(fecha) {
   document.querySelectorAll("#h-dias .chip").forEach(b => b.onclick = () => { const d = +b.dataset.d; dias.has(d) ? dias.delete(d) : dias.add(d); b.classList.toggle("on", dias.has(d)); });
   $("#h-imp").onchange = () => { const g = pagoDe($("#h-imp").value, $("#h-desde").value); if (g && g.tipo === "Hora") $("#h-horas").value = g.hb; ver(); };
   $("#h-desde").oninput = ver; $("#h-horas").oninput = ver;
+  if (tipoIni === "Activación") { document.querySelector('#h-tipo .chip[data-v="Activación"]').click(); document.querySelector("#capa .tt").textContent = "Agregar activación"; }
   $("#h-ok").onclick = async () => {
     const sid = IX.labelTienda[norm($("#h-tienda").value)];
     if (!$("#h-imp").value) return aviso("Elige la impulsadora.", true);
@@ -821,14 +921,14 @@ function nuevoImpulso(fecha) {
 function vAjustes() {
   const tab = S.tab || "imp";
   const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"]];
-  let h = `<button class="atras" onclick="ir('inicio')">← Inicio</button><p class="tt">Impulsadoras y tiendas</p>
+  let h = `<p class="tt">Equipo</p><p class="sub">Impulsadoras (y su forma de pago), tiendas y supervisoras.</p>
   <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
   const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
   if (tab === "imp") h += D.impulsadores.map(i => { const g = pagoDe(i.ID, D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${textoPago(g)}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
   if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
     D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
   if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva supervisora</button>`;
-  return h + tranq;
+  return h + tranq + `<div style="height:60px"></div>`;
 }
 async function guardarMae(tipo, id, campos, extra = {}) {
   try { await conEspera(() => llamar("guardar_maestro", {tipo, id, campos, ...extra})); await conEspera(cargar); cerrarHoja(); aviso("Guardado"); pintar(); }
