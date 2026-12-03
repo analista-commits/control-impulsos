@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -85,6 +85,21 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
 .fila{display:grid;grid-template-columns:minmax(0,120px) 1fr 82px;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}
 .fila .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fila .v{text-align:right;font-weight:700}
 .bar{height:12px;border-radius:7px;background:var(--azul);min-width:4px}
+.lm{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 0 var(--sombra);margin-bottom:12px}
+.lm .cab{display:flex;align-items:center;gap:10px}.lm .av{width:36px;height:36px;border-radius:50%;background:var(--suave);color:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.lm .cab b{display:block;font-size:16px}.lm .cab span{font-size:12.5px;color:var(--txt2)}
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;margin-top:10px}
+.mes{border:1px solid #E2E8F0;background:#fff;border-radius:12px;padding:7px 4px;text-align:center;color:var(--txt);font-size:12px}
+.mes small{display:block;color:var(--txt2);font-size:11.5px}.mes b{display:block;font-size:18px;line-height:1.25}
+.mes.hoy{border:1.5px solid var(--azul);background:#EEF4FD}.mes.falta{border:1.5px dashed #CBD5E1;color:#8896A3;background:none}
+.compo{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 6px;background:#EEF1F5}.compo i{display:block;height:10px}
+.marc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.marc div{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:9px 4px;text-align:center}.marc b{display:block;font-size:22px;line-height:1.2}.marc span{font-size:12px;color:var(--txt2)}
+.cam{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #EEF2F6;font-size:13.5px}.cam:last-child{border-bottom:0}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.t-quita{background:#FBEDEC;color:#9B3A32}.t-cambia{background:#EAF1FB;color:#24569F}.t-nueva{background:#E7F5EF;color:#1F7A5C}.t-queda{background:#FEF6E7;color:#8A5A12}
+details.mas summary{cursor:pointer;color:var(--azul);font-size:13px;padding:8px 10px;list-style:none}
+.toast button{border:0;background:none;color:#7FD0FF;font-weight:700;font-size:14px;margin-left:14px;padding:0}
 .subir{display:flex;gap:14px;align-items:center;border:2px dashed var(--sombra);border-radius:18px;padding:16px;background:#fff;cursor:pointer}
 .nav{position:fixed;left:10px;right:10px;bottom:10px;z-index:5;display:flex;justify-content:space-around;background:#fff;border-radius:20px;padding:8px 2px;box-shadow:0 4px 20px rgba(30,40,50,.12);max-width:620px;margin:0 auto}
 .nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#9AA7B2;min-width:58px;padding:2px 0}
@@ -172,6 +187,12 @@ function llamar(accion, datos) {
 function aviso(msg, mal) {
   const t = $("#toast"); t.textContent = msg; t.className = "toast" + (mal ? " mal" : ""); t.style.display = "block";
   clearTimeout(aviso._t); aviso._t = setTimeout(() => t.style.display = "none", mal ? 7000 : 3200);
+}
+// aviso con botón "Deshacer" (8 segundos)
+function avisoDeshacer(msg, fn) {
+  const t = $("#toast"); t.className = "toast"; t.textContent = msg; t.style.display = "block";
+  const b = document.createElement("button"); b.textContent = "Deshacer"; b.onclick = () => { t.style.display = "none"; fn(); }; t.appendChild(b);
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.style.display = "none", 8000);
 }
 async function conEspera(fn) {
   $("#cargando").style.display = "flex";
@@ -281,7 +302,7 @@ function ir(v, extra = {}) {
   S = {v, ...extra}; cerrarHoja(); pintar(); window.scrollTo(0, 0);
 }
 function pintarMenus() {
-  const base = {carrito: "muestras", cargar: "muestras", ficha: S.menu || "calendario"}[S.v] || S.v;
+  const base = {carrito: "muestras", cargar: "equipo", ficha: S.menu || "calendario"}[S.v] || S.v;
   $("#nav").innerHTML = NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
   $("#side").innerHTML = `<p class="logo">Control de Impulsos</p>` + NAV.map(([k, i, l]) => `<button class="${base === k ? "on" : ""}" onclick="ir('${k}')"><i class="ti ti-${i}"></i>${l}</button>`).join("");
 }
@@ -556,7 +577,7 @@ function vFicha() {
   const ls = Object.entries(S.lin), k = costoFicha(p);
   const cnt = (c, campo, v, t) => `<div style="text-align:center;font-size:12px;color:var(--txt2)">${t}<div class="cnt cnt3"><button onclick="cambiarLin('${c}','${campo}',-1)" aria-label="${t}: una menos">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${v}" aria-label="${t}" onchange="ponerLin('${c}','${campo}',this.value)" ><button onclick="cambiarLin('${c}','${campo}',1)" aria-label="${t}: una más">+</button></div></div>`;
   const movs = ls.flatMap(([c]) => movDe(p.ID, c).map(m => `<div class="lin"><div class="n">${esc((IX.sku[c] || {}).corto || c)}<span>${fCorta(m.Fecha)} · ${[Number(m.Usadas) ? "se usaron " + m.Usadas : "", Number(m.Regresaron) ? "regresaron " + m.Regresaron : ""].filter(Boolean).join(" · ")}</span></div><button class="mini blanco" onclick="quitarMov('${m.ID}')">Quitar</button></div>`));
-  return `<button class="atras" onclick="volverFicha()">← Atrás</button>
+  return `<div style="display:flex;justify-content:space-between;align-items:center"><button class="atras" onclick="volverFicha()">← Atrás</button><button class="atras" style="font-size:24px;padding:0 4px" onclick="menuFicha()" aria-label="Más opciones"><i class="ti ti-dots"></i></button></div>
   <p class="tt">${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))}</p>
   <p class="sub">${p.Fecha ? cap(diaLargo(p.Fecha)) : "Sin fecha"}${p.Turno ? " · " + esc(p.Turno.toLowerCase()) : ""}${p.Actividad ? " · " + esc(p.Actividad) : ""}${origen(p) ? " · " + esc(origen(p)) : ""}</p>
   <div class="dia">Estado</div>
@@ -632,6 +653,19 @@ async function salvarFicha() {
     if (otros.length) await conEspera(() => llamar("guardar_muestras", {prog_id: otros[0], copiar_a: otros.slice(1), items: lineas.map(x => ({codigo: x.codigo, cantidad: x.enviadas}))}));
     await conEspera(cargar); if (S.prev) S.prev.res = null;
     aviso(otros.length ? `Cambios guardados (y botellas en ${otros.length} día${otros.length > 1 ? "s" : ""} más)` : "Cambios guardados"); volverFicha();
+  } catch (e) { aviso(e.message, true); }
+}
+// ··· de la ficha: Eliminar va aparte de Cancelar (cancelar = no fue; eliminar = se agregó por error)
+function menuFicha() {
+  const p = progDe(S.prog);
+  hoja(`<p class="tt" style="font-size:20px">Más opciones</p><p class="sub">${esc(tiendaDe(p.Sede_ID, p.Cliente_ID))} · ${p.Fecha ? diaLargo(p.Fecha) : "sin fecha"}</p>
+  <button class="opc" onclick="eliminarAct('${p.ID}')"><i class="ti ti-trash" style="color:var(--rojo)"></i><div><b style="font-weight:600;color:var(--rojoo)">Eliminar</b><small>Se agregó por error: deja de existir, no cuesta ni cuenta. Si no fue, usa "Cancelada".</small></div></button>
+  <button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
+}
+async function eliminarAct(id) {
+  try {
+    await conEspera(() => llamar("eliminar_activacion", {id})); await conEspera(cargar); LM = null; cerrarHoja(); if (S.prev) S.prev.res = null; volverFicha();
+    avisoDeshacer("Activación eliminada", async () => { try { await conEspera(() => llamar("eliminar_activacion", {id, deshacer: true})); await conEspera(cargar); LM = null; pintarQuieto(); aviso("Volvió a la lista"); } catch (e) { aviso(e.message, true); } });
   } catch (e) { aviso(e.message, true); }
 }
 async function quitarMov(id) {
@@ -811,10 +845,18 @@ function leerLista(buf) {
 }
 function vCargar() {
   const c = S.carga || {};
+  if (c.hecho) return `<div style="text-align:center;margin-top:6vh"><div style="font-size:64px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Cambios aplicados</p></div>
+    ${c.hecho.map(r => `<div class="caja"><b>${esc(nomVen(r.ven))} · ${mesNom(r.mes)} · versión ${r.version}</b><br>+${r.nuevas} nuevas · ${r.cambian} cambian · −${r.quitan} se quitan${r.quedan ? ` · ${r.quedan} con datos se quedan` : ""} · ${r.iguales} sin cambios</div>`).join("")}
+    <button class="btn" onclick="ir('equipo',{tab:'listas'})">Ver listas del mes</button><button class="btn blanco" onclick="ir('calendario')">Ir al calendario</button>`;
+  if (c.grupos) return `<button class="atras" onclick="ir('equipo',{tab:'listas'})">← Listas del mes</button><p class="tt">Cargar lista</p>
+    <label class="subir" style="margin-bottom:4px"><div class="ic" style="background:var(--azul)"><i class="ti ti-file-spreadsheet"></i></div><div><b>${esc(c.archivo)}</b><br><span class="sub">Plantilla del mes · toca para elegir otro archivo</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
+    ${(REV = c.grupos).map((g, k) => tarjetaRevision(g, k)).join("")}
+    ${c.grupos.some(hayCambios) ? `<button class="btn verde" onclick="aplicarListas()">Aplicar cambios</button>` : `<div class="vacio">No hay cambios: es igual a la lista vigente.</div>`}
+    <p class="tranq"><i class="ti ti-shield-check"></i> Lo que cambiaste en la app no se toca. Si algo sale mal, en Listas del mes puedes volver a la versión anterior.</p>`;
   if (c.res) return `<div style="text-align:center;margin-top:8vh"><div style="font-size:70px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Lista cargada</p></div>
     <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>${c.plantilla ? `<br>· ${c.res.programadas} programado${c.res.programadas === 1 ? "" : "s"} · ${c.res.hechas} ya hecho${c.res.hechas === 1 ? "" : "s"}<br>` : ""}↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
     <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
-  return `<button class="atras" onclick="ir('muestras')">← Muestras</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las supervisoras.</p>
+  return `<button class="atras" onclick="ir('equipo',{tab:'listas'})">← Listas del mes</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las supervisoras.</p>
   <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${c.ven === v.ID ? "on" : ""}" onclick="S.carga={...(S.carga||{}),ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>
   <div class="dia">2. Elige el archivo</div>
   <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " activaciones" : ".xlsx o .xlsm"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
@@ -833,7 +875,101 @@ async function leerArchivo(inp) {
     if (!filas.length && !errores.length) return aviso("No encontré las columnas RAZÓN SOCIAL (o CLIENTE) y FECHA en ese archivo.", true);
     const deFila = plantilla && filas.find(x => x.vendedor_id);
     const ven = (deFila && deFila.vendedor_id) || (S.carga && S.carga.ven) || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
-    S.carga = {ven, archivo: f.name, filas, plantilla, errores}; pintar();
+    // plantilla del mes: cada supervisora y mes es una lista; se compara con la vigente antes de aplicar
+    let grupos = null;
+    if (plantilla && !errores.length && filas.length) {
+      const gr = {};
+      filas.forEach(x => { const v = x.vendedor_id || ven, m = x.fecha.slice(0, 7), k = v + "|" + m; (gr[k] = gr[k] || {ven: v, mes: m, filas: [], quitar: true}).filas.push(x); });
+      grupos = Object.values(gr).sort((a, b) => (a.mes + nomVen(a.ven)).localeCompare(b.mes + nomVen(b.ven)));
+      if (grupos.some(g => !g.ven)) { grupos = null; S.carga = {ven, archivo: f.name, filas, plantilla, errores: ["No sé de qué supervisora es: toca su nombre arriba y vuelve a elegir el archivo."]}; return pintar(); }
+      for (const g of grupos) g.res = await conEspera(() => llamar("revisar_lista", {vendedor_id: g.ven, mes: g.mes, filas: g.filas}));
+    }
+    S.carga = {ven, archivo: f.name, filas, plantilla, errores, grupos}; pintar(); window.scrollTo(0, 0);
+  } catch (e) { aviso(e.message, true); }
+}
+// ============================================================ LISTAS DEL MES (una vigente por supervisora y mes, con versiones)
+let LM = null, REV = [];
+const mesNom = m => MESES[+m.slice(5, 7) - 1] + (m.slice(0, 4) !== D.hoy.slice(0, 4) ? " " + m.slice(0, 4) : "");
+const diaCorto = f => ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][fd(f).getDay()] + " " + fd(f).getDate();
+const cuandoTxt = c => !c ? "" : (c.slice(0, 10) === D.hoy ? "hoy " : c.slice(8, 10) + "/" + c.slice(5, 7) + " ") + c.slice(11, 16);
+const hayCambios = g => { const r = g.res; return r.nuevas.length || r.cambian.some(x => !x.protegida) || (g.quitar !== false && r.quitan.some(x => !x.protegida)); };
+const fila1 = x => `${esc(nomImp(x.Impulsador_ID))} · ${esc(tiendaDe(x.Sede_ID, x.Cliente_ID))} · ${diaCorto(x.Fecha)}`;
+function queCambia(c) {
+  return c.que.map(q => q === "horas" ? `${c.de.Horas} → ${c.a.Horas} h` : q === "turno" ? `${esc(c.de.Turno || "sin turno")} → ${esc(c.a.Turno || "sin turno")}` : `${esc(nomImp(c.de.Impulsador_ID))} → ${esc(nomImp(c.a.Impulsador_ID))}`).join(" · ");
+}
+// Revisión antes de aplicar: barra de proporción, tres marcadores y el detalle de lo que se quita o cambia
+function tarjetaRevision(g, k) {
+  const r = g.res, cam = r.cambian.filter(x => !x.protegida), qui = r.quitan.filter(x => !x.protegida), qued = r.cambian.filter(x => x.protegida).concat(r.quitan.filter(x => x.protegida));
+  const tot = r.iguales + r.nuevas.length + cam.length + qui.length || 1, seg = (n, c) => n ? `<i style="flex:${n};background:${c}"></i>` : "";
+  const det = [...qui.map(x => `<div class="cam"><span class="tag t-quita">Se quita</span><div style="flex:1;min-width:0">${fila1(x.de)}</div></div>`),
+    ...cam.map(x => `<div class="cam"><span class="tag t-cambia">Cambia</span><div style="flex:1;min-width:0">${fila1(x.a)} <span style="color:var(--txt2)">${queCambia(x)}</span></div></div>`)];
+  const nue = r.nuevas.map(x => `<div class="cam"><span class="tag t-nueva">Nueva</span><div style="flex:1;min-width:0">${fila1(x)} <span style="color:var(--txt2)">${x.Horas} h</span></div></div>`);
+  return `<div class="dia" style="margin-top:18px">${esc(nomVen(g.ven))} · ${mesNom(g.mes)}${r.version ? ` · reemplaza a la v${r.version}` : " · primera lista del mes"}</div>
+  <div class="compo">${seg(r.iguales, "#CBD5E1")}${seg(r.nuevas.length, "var(--ver)")}${seg(cam.length, "var(--azul)")}${seg(qui.length, "#C0564D")}</div>
+  <div class="ley" style="margin:0"><b><span style="background:#CBD5E1"></span>${r.iguales} igual</b><b><span style="background:var(--ver)"></span>${r.nuevas.length} nueva${r.nuevas.length === 1 ? "" : "s"}</b><b><span style="background:var(--azul)"></span>${cam.length} cambia${cam.length === 1 ? "" : "n"}</b><b><span style="background:#C0564D"></span>${qui.length} se quita${qui.length === 1 ? "" : "n"}</b></div>
+  <div class="marc"><div><b style="color:#1F7A5C">+${r.nuevas.length}</b><span>nueva${r.nuevas.length === 1 ? "" : "s"}</span></div><div><b style="color:var(--azul)">${cam.length}</b><span>cambia${cam.length === 1 ? "" : "n"}</span></div><div><b style="color:#B4423A">${qui.length ? "−" + qui.length : 0}</b><span>se quita${qui.length === 1 ? "" : "n"}</span></div></div>
+  ${det.length || nue.length ? `<div class="caja" style="padding:0;overflow:hidden">${det.join("")}${nue.length ? (det.length ? `<details class="mas"><summary>Ver las ${nue.length} nuevas</summary>${nue.join("")}</details>` : nue.slice(0, 6).join("") + (nue.length > 6 ? `<details class="mas"><summary>Ver ${nue.length - 6} más</summary>${nue.slice(6).join("")}</details>` : "")) : ""}</div>` : ""}
+  ${qui.length ? `<div class="caja"><label><input type="checkbox" ${g.quitar !== false ? "checked" : ""} onchange="REV[${k}].quitar=this.checked"><span>${qui.length === 1 ? "Quitar la que ya no está" : `Quitar las ${qui.length} que ya no están`} en la lista</span></label></div>` : ""}
+  ${qued.length ? `<div class="caja" style="background:#FEF6E7;color:#7A4A00">${qued.length === 1 ? "1 tiene" : qued.length + " tienen"} botellas o cambios hechos en la app: se ${qued.length === 1 ? "queda" : "quedan"} como ${qued.length === 1 ? "está" : "están"}.<br><span style="font-size:12.5px">${qued.slice(0, 4).map(x => fila1(x.de)).join("<br>")}${qued.length > 4 ? "<br>…" : ""}</span></div>` : ""}
+  <p class="sub" style="margin:4px 2px 0">${r.iguales} sin cambios${r.actuales ? ` · hoy hay ${r.actuales} de esta lista` : ""}</p>`;
+}
+async function aplicarListas() {
+  const c = S.carga, hecho = [];
+  try {
+    for (const g of c.grupos) {
+      if (!hayCambios(g)) continue;
+      const r = await conEspera(() => llamar("aplicar_lista", {vendedor_id: g.ven, mes: g.mes, archivo: c.archivo, filas: g.filas, quitar: g.quitar !== false}));
+      hecho.push({ven: g.ven, mes: g.mes, ...r});
+    }
+    LM = null; await conEspera(cargar); S.carga = {hecho}; pintar(); window.scrollTo(0, 0);
+  } catch (e) { aviso(e.message, true); }
+}
+async function cargarListas() {
+  if (cargarListas.v) return; cargarListas.v = true;
+  try { LM = await llamar("listas_mes", {}); } catch (e) { aviso(e.message, true); LM = {versiones: [], actuales: {}}; } finally { cargarListas.v = false; }
+  if (S.v === "equipo" && S.tab === "listas") pintarQuieto();
+}
+function vListas() {
+  if (!LM) { setTimeout(cargarListas, 0); return `<div class="vacio">Cargando las listas…</div>`; }
+  const sig = (() => { const d = fd(D.hoy.slice(0, 8) + "01"); d.setMonth(d.getMonth() + 1); return iso(d).slice(0, 7); })();
+  const meses = [...new Set([...LM.versiones.map(v => v.Mes), D.hoy.slice(0, 7), sig])].sort().slice(-4);
+  return `<p class="sub" style="margin-top:-4px">Una lista vigente por supervisora y mes. Si subes otra, la reemplaza (v2, v3…): nunca se duplica. Toca un mes para ver su historial.</p>` +
+    D.vendedores.filter(activo).map(v => {
+      const vs = m => LM.versiones.filter(x => x.Vendedor_ID === v.ID && x.Mes === m).sort((a, b) => b.Version - a.Version);
+      const hoyC = LM.versiones.filter(x => x.Vendedor_ID === v.ID && String(x.Cargada_el || "").slice(0, 10) === D.hoy).sort((a, b) => b.Version - a.Version)[0];
+      const falta = meses.filter(m => m >= D.hoy.slice(0, 7) && !(LM.actuales[v.ID + "|" + m]));
+      const estado = hoyC ? `<span style="color:var(--naro)">${mesNom(hoyC.Mes)} cambió hoy · v${hoyC.Version}</span>` : falta.length ? `falta la lista de ${falta.map(mesNom).join(" y ")}` : "al día";
+      return `<div class="lm"><div class="cab"><div class="av">${esc(v.Vendedor.charAt(0))}</div><div><b>${esc(v.Vendedor)}</b><span>${estado}</span></div></div>
+      <div class="meses">${meses.map(m => {
+        const n = LM.actuales[v.ID + "|" + m] || 0, ult = vs(m)[0];
+        if (!ult && !n) return `<button class="mes falta" onclick="ir('cargar')"><small>${cap(mesNom(m))}</small>+ subir</button>`;
+        const hoy = ult && String(ult.Cargada_el || "").slice(0, 10) === D.hoy;
+        return `<button class="mes ${hoy ? "hoy" : ""}" onclick="historialLista('${v.ID}','${m}')"><small>${cap(mesNom(m))}</small><b>${n}</b><small>${ult ? (ult.Estado === "Quitada" ? "quitada" : "v" + ult.Version) : ""}</small></button>`;
+      }).join("")}</div></div>`;
+    }).join("") + `<button class="btn blanco" onclick="ir('cargar')"><i class="ti ti-upload"></i> Subir la lista de un mes</button>`;
+}
+function historialLista(ven, mes) {
+  const vs = LM.versiones.filter(x => x.Vendedor_ID === ven && x.Mes === mes).sort((a, b) => b.Version - a.Version), n = LM.actuales[ven + "|" + mes] || 0;
+  hoja(`<p class="tt" style="font-size:20px">Historial · ${esc(nomVen(ven))} · ${mesNom(mes)}</p><p class="sub">${n} activaciones de esta lista hoy.</p>
+  <div class="caja" style="padding:0;overflow:hidden">${vs.map((v, i) => `<div class="cam" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>v${v.Version}</b>${i === 0 ? ` <span class="tag ${v.Estado === "Quitada" ? "t-quita" : "t-nueva"}">${v.Estado === "Quitada" ? "quitada" : "vigente"}</span>` : ""}<br>
+    <span style="color:var(--txt2);font-size:12.5px">${cuandoTxt(v.Cargada_el)} · ${esc(v.Archivo || "")}<br>${v.Nota ? esc(v.Nota) : `+${v.Nuevas || 0} nuevas · ${v.Cambian || 0} cambian · −${v.Quitan || 0} se quitan${Number(v.Quedan) ? ` · ${v.Quedan} con datos se quedan` : ""}`}</span></div>
+    ${i > 0 && v.ID && v.Estado !== "Quitada" ? `<button class="mini blanco" onclick="revisarVersion('${ven}','${mes}','${v.ID}')">Volver a esta</button>` : ""}</div>`).join("")}</div>
+  <button class="btn" onclick="cerrarHoja();ir('cargar')"><i class="ti ti-upload"></i> Subir una lista nueva</button>
+  ${n ? `<button class="atras" style="color:var(--rojo);margin-top:12px" onclick="revisarVersion('${ven}','${mes}','')"><i class="ti ti-trash"></i> Quitar la lista de ${mesNom(mes)}</button>` : ""}
+  <button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
+}
+// Volver a una versión (vid) o quitar la lista ('' ): también muestra antes qué cambiará
+async function revisarVersion(ven, mes, vid) {
+  try {
+    const d = vid ? {vendedor_id: ven, mes, version_id: vid} : {vendedor_id: ven, mes, quitar_todo: true};
+    const g = {ven, mes, quitar: true, res: await conEspera(() => llamar("revisar_lista", d))};
+    REV = [g];
+    hoja(`<p class="tt" style="font-size:20px">${vid ? "Volver a una versión anterior" : "Quitar la lista de " + mesNom(mes)}</p>${tarjetaRevision(g, 0)}
+    ${hayCambios(g) ? `<button class="btn ${vid ? "verde" : "rojo"}" id="h-ok">${vid ? "Aplicar cambios" : "Quitar"}</button>` : `<div class="vacio">No hay nada que cambiar.</div>`}<button class="btn blanco" onclick="cerrarHoja()">Cancelar</button>`);
+    if ($("#h-ok")) $("#h-ok").onclick = async () => {
+      try { const r = await conEspera(() => llamar("aplicar_lista", {...d, quitar: g.quitar !== false})); LM = null; await conEspera(cargar); cerrarHoja(); aviso(`Listo: versión ${r.version}`); pintar(); }
+      catch (e) { aviso(e.message, true); }
+    };
   } catch (e) { aviso(e.message, true); }
 }
 async function subirLista() {
@@ -920,13 +1056,14 @@ function nuevoImpulso(fecha, tipoIni) {
 // ============================================================ 13. IMPULSADORAS Y TIENDAS
 function vAjustes() {
   const tab = S.tab || "imp";
-  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"]];
+  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"], ["listas", "Listas del mes"]];
   let h = `<p class="tt">Equipo</p><p class="sub">Impulsadoras (y su forma de pago), tiendas y supervisoras.</p>
   <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
   const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
   if (tab === "imp") h += D.impulsadores.map(i => { const g = pagoDe(i.ID, D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${textoPago(g)}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
   if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
     D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
+  if (tab === "listas") return h + vListas() + `<div style="height:60px"></div>`;
   if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva supervisora</button>`;
   return h + tranq + `<div style="height:60px"></div>`;
 }
