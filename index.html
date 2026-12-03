@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -97,7 +97,21 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 110px}
 .marc div{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:9px 4px;text-align:center}.marc b{display:block;font-size:22px;line-height:1.2}.marc span{font-size:12px;color:var(--txt2)}
 .cam{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #EEF2F6;font-size:13.5px}.cam:last-child{border-bottom:0}
 .tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
-.t-quita{background:#FBEDEC;color:#9B3A32}.t-cambia{background:#EAF1FB;color:#24569F}.t-nueva{background:#E7F5EF;color:#1F7A5C}.t-queda{background:#FEF6E7;color:#8A5A12}
+.mes.on{border:1.5px solid var(--azul);background:#EEF4FD}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px;text-align:center}
+.nums div{background:var(--fondo);border-radius:10px;padding:6px 2px;font-size:11px;color:var(--txt2)}.nums b{display:block;font-size:17px;color:var(--txt)}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.mcal .h{font-size:11px;font-weight:700;color:var(--txt2);text-align:center}
+.mcal .d{height:38px;border-radius:9px;background:var(--fondo);font-size:11px;color:#8896A3;padding:3px 4px;position:relative}
+.mcal .d.v{background:none}.mcal .d.x,.mcal .d.ig{background:var(--suave);color:var(--azulo)}
+.mcal .d em{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--azul);border-radius:7px;min-width:18px;text-align:center;padding:0 4px;line-height:17px}
+.mcal .d.nu{background:#D6F0E7;color:var(--vero);outline:1.5px solid var(--ver)}.mcal .d.nu em{background:var(--ver)}
+.mcal .d.ca{background:#FDEBD0;color:#8A5300;outline:1.5px solid var(--nar)}.mcal .d.ca em{background:var(--naro)}
+.mcal .d.qu{background:#FBE1DE;color:var(--rojo);outline:1.5px solid var(--rojo)}.mcal .d.qu em{background:var(--rojo)}
+.tfila{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #EEF1F4;font-size:13px}.tfila:first-child{border-top:0}.tfila span:last-child{color:var(--txt2);text-align:right}
+.okv{background:#EAF6F1;color:var(--vero);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px;margin:10px 0}.okv i{font-size:18px}
+.nota{font-size:12.5px;color:var(--txt2);margin:8px 2px 0;display:flex;gap:6px}.nota i{color:var(--azul);font-size:16px}
+.t-quita{background:#FBEDEC;color:#9B3A32}.t-cambia{background:#FDEBD0;color:#8A5300}.t-nueva{background:#E7F5EF;color:#1F7A5C}.t-queda{background:#FEF6E7;color:#8A5A12}
 details.mas summary{cursor:pointer;color:var(--azul);font-size:13px;padding:8px 10px;list-style:none}
 .toast button{border:0;background:none;color:#7FD0FF;font-weight:700;font-size:14px;margin-left:14px;padding:0}
 .subir{display:flex;gap:14px;align-items:center;border:2px dashed var(--sombra);border-radius:18px;padding:16px;background:#fff;cursor:pointer}
@@ -793,7 +807,8 @@ function cargarXLSX() {
 }
 // Plantilla de las vendedoras (plantillas\Plantilla_Impulsos_Vendedoras.xlsx): hoja LISTA con menús.
 // La tienda viene como "RAZÓN SOCIAL · Sede" (o "· sede por confirmar"), igual que el menú; nada se inventa.
-function leerPlantilla(wb) {
+// venSel: solo se leen las filas de esa supervisora; las de las otras se cuentan en 'otras' y no se tocan
+function leerPlantilla(wb, venSel) {
   const hojaL = wb.Sheets["LISTA"]; if (!hojaL) return null;
   const m = XLSX.utils.sheet_to_json(hojaL, {header: 1, raw: true, defval: ""});
   const cab = (m[0] || []).map(v => norm(v));
@@ -809,22 +824,24 @@ function leerPlantilla(wb) {
   const imp = {};
   D.impulsadores.forEach(i => [i.Impulsador, ...String(i.Alias || "").split(";")].forEach(n => { if (n.trim()) imp[norm(n)] = i.ID; }));
   const ven = {}; D.vendedores.forEach(v => ven[norm(v.Vendedor)] = v.ID);
-  const filas = [], errores = [];
+  const filas = [], errores = [], otras = {};
   m.slice(1).forEach((r, k) => {
     const g = j => j < 0 ? "" : r[j], fila = k + 2;
     if (![C.f, C.t, C.i].some(j => String(g(j)).trim())) return;
+    const vId = ven[norm(g(C.v))] || "";
+    if (venSel && vId && vId !== venSel) { otras[vId] = (otras[vId] || 0) + 1; return; }
     let f = g(C.f); f = f instanceof Date ? iso(new Date(f.getTime() + 12 * 3600e3)) : "";
-    const t = tiendas[norm(g(C.t))], i = imp[norm(g(C.i))], vId = ven[norm(g(C.v))] || "";
+    const t = tiendas[norm(g(C.t))], i = imp[norm(g(C.i))];
     const mal = [!f && "fecha", !t && "tienda", !i && "impulsadora"].filter(Boolean);
     if (mal.length) { errores.push(`Fila ${fila}: revisa ${mal.join(", ")}`); return; }
     filas.push({fecha: f, vendedor_id: vId, ...t, impulsador_id: i, turno: String(g(C.tu)).trim(), horas: Number(g(C.h)) || 7,
       actividad: String(g(C.a)).trim() || "Impulso", tienda: String(g(C.t)).trim(), responsable: String(g(C.i)).trim()});
   });
-  return {filas, errores};
+  return {filas, errores, otras};
 }
-function leerLista(buf) {
+function leerLista(buf, venSel) {
   const wb = XLSX.read(buf, {type: "array", cellDates: true}), filas = [];
-  const pl = leerPlantilla(wb); if (pl) return pl;
+  const pl = leerPlantilla(wb, venSel); if (pl) return pl;
   for (const nombre of wb.SheetNames) {
     const m = XLSX.utils.sheet_to_json(wb.Sheets[nombre], {header: 1, raw: true, defval: ""});
     let cab = -1, mapa = {};
@@ -843,48 +860,100 @@ function leerLista(buf) {
   }
   return filas;
 }
+// Cargar lista: primero se elige la supervisora y se ve lo que ya tiene cargado (meses, versión, calendario);
+// luego se sube SU Excel (solo se lee su hoja) y se revisa qué cambia antes de aplicar.
 function vCargar() {
   const c = S.carga || {};
   if (c.hecho) return `<div style="text-align:center;margin-top:6vh"><div style="font-size:64px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Cambios aplicados</p></div>
     ${c.hecho.map(r => `<div class="caja"><b>${esc(nomVen(r.ven))} · ${mesNom(r.mes)} · versión ${r.version}</b><br>+${r.nuevas} nuevas · ${r.cambian} cambian · −${r.quitan} se quitan${r.quedan ? ` · ${r.quedan} con datos se quedan` : ""} · ${r.iguales} sin cambios</div>`).join("")}
-    <button class="btn" onclick="ir('equipo',{tab:'listas'})">Ver listas del mes</button><button class="btn blanco" onclick="ir('calendario')">Ir al calendario</button>`;
-  if (c.grupos) return `<button class="atras" onclick="ir('equipo',{tab:'listas'})">← Listas del mes</button><p class="tt">Cargar lista</p>
-    <label class="subir" style="margin-bottom:4px"><div class="ic" style="background:var(--azul)"><i class="ti ti-file-spreadsheet"></i></div><div><b>${esc(c.archivo)}</b><br><span class="sub">Plantilla del mes · toca para elegir otro archivo</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
+    <button class="btn" onclick="S.carga={ven:'${c.hecho[0] ? c.hecho[0].ven : ""}',mesV:'${c.hecho[0] ? c.hecho[0].mes : ""}'};pintar();window.scrollTo(0,0)">Ver lo cargado</button><button class="btn blanco" onclick="ir('calendario')">Ir al calendario</button>`;
+  if (c.grupos) {
+    const otras = c.otras ? D.vendedores.filter(v => activo(v) && v.ID !== c.ven).map(v => { const n = c.otras[v.ID] || 0, H = esc(String(v.Vendedor).toUpperCase());
+      return n ? `La hoja <b>${H}</b> traía ${n} fila${n === 1 ? "" : "s"}: no se leen (se cargan cuando subas la lista de ${esc(v.Vendedor)}).` : `La hoja <b>${H}</b> venía vacía: no se toca nada de ${esc(v.Vendedor)}.`; }).join("<br>") : "";
+    return `<button class="atras" onclick="S.carga={ven:'${c.ven}'};pintar()">← Cargar lista</button><p class="tt">Cargar lista</p>
+    <label class="subir" style="margin-bottom:4px"><div class="ic" style="background:var(--azul)"><i class="ti ti-file-spreadsheet"></i></div><div><b>${esc(c.archivo)}</b><br><span class="sub">${esc(nomVen(c.ven))} · toca para elegir otro archivo</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
     ${(REV = c.grupos).map((g, k) => tarjetaRevision(g, k)).join("")}
+    <div class="okv"><i class="ti ti-shield-check"></i><span>${otras ? otras + "<br>" : ""}Lo que cambiaste a mano en la app (botellas, cancelaciones) no se toca.</span></div>
     ${c.grupos.some(hayCambios) ? `<button class="btn verde" onclick="aplicarListas()">Aplicar cambios</button>` : `<div class="vacio">No hay cambios: es igual a la lista vigente.</div>`}
-    <p class="tranq"><i class="ti ti-shield-check"></i> Lo que cambiaste en la app no se toca. Si algo sale mal, en Listas del mes puedes volver a la versión anterior.</p>`;
+    <button class="btn blanco" onclick="S.carga={ven:'${c.ven}'};pintar()">Cancelar</button><div style="height:40px"></div>`;
+  }
   if (c.res) return `<div style="text-align:center;margin-top:8vh"><div style="font-size:70px;color:var(--ver);line-height:1"><i class="ti ti-circle-check"></i></div><p class="tt">Lista cargada</p></div>
-    <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>${c.plantilla ? `<br>· ${c.res.programadas} programado${c.res.programadas === 1 ? "" : "s"} · ${c.res.hechas} ya hecho${c.res.hechas === 1 ? "" : "s"}<br>` : ""}↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
-    <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="ir('inicio')">Volver al inicio</button>`;
-  return `<button class="atras" onclick="ir('equipo',{tab:'listas'})">← Listas del mes</button><p class="tt">Cargar lista</p><p class="sub">El Excel que mandan las supervisoras.</p>
-  <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${c.ven === v.ID ? "on" : ""}" onclick="S.carga={...(S.carga||{}),ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>
-  <div class="dia">2. Elige el archivo</div>
-  <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " activaciones" : ".xlsx o .xlsm"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
-  ${c.errores && c.errores.length ? `<div class="dia">Hay que corregir el Excel</div><div class="caja" style="background:#FDECEA;color:#9B2C2C">${c.errores.slice(0, 10).map(esc).join("<br>")}${c.errores.length > 10 ? `<br>… y ${c.errores.length - 10} más` : ""}</div>
-  <p class="sub">La tienda y la impulsadora tienen que elegirse del menú de la plantilla. Si falta una tienda, agrégala primero en Ajustes.</p>` : ""}
-  ${c.filas && c.filas.length ? `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.tienda || x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}${x.turno ? " · " + esc(x.turno) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
-  ${c.plantilla ? (() => { const h = D.hoy, fut = c.filas.filter(x => x.fecha >= h).length; return `<p class="sub">Plantilla de supervisoras ✓ · ${fut} por venir (quedan programados) · ${c.filas.length - fut} ya pasaron (quedan como hechos)</p>`; })() : ""}
-  <p class="sub">Si algo ya estaba cargado, no se repite.</p>${c.errores && c.errores.length ? "" : `<button class="btn" onclick="subirLista()">Cargar ${c.filas.length} activaciones</button>`}` : ""}`;
+    <div class="caja">✓ ${c.res.nuevas} impulso${c.res.nuevas === 1 ? "" : "s"} nuevo${c.res.nuevas === 1 ? "" : "s"}<br>↺ ${c.res.repetidas} ya estaba${c.res.repetidas === 1 ? "" : "n"} (no se repiten)${c.res.sin_fecha ? `<br><span style="color:#8A5300">! ${c.res.sin_fecha} sin fecha: pónsela desde Muestras</span>` : ""}${c.res.clientes_nuevos + c.res.sedes_nuevas ? `<br>+ ${c.res.sedes_nuevas || c.res.clientes_nuevos} tienda${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"} nueva${(c.res.sedes_nuevas || c.res.clientes_nuevos) === 1 ? "" : "s"}` : ""}</div>
+    <button class="btn" onclick="ir('muestras')">Armar las muestras</button><button class="btn blanco" onclick="S.carga={ven:'${c.ven || ""}'};pintar()">Volver a Cargar lista</button>`;
+  const ven = c.ven, nom = ven ? esc(nomVen(ven)) : "";
+  let h = `<p class="tt">Cargar lista</p><p class="sub">La programación del mes que manda cada supervisora.</p>
+  <div class="dia">1. ¿De quién es?</div><div class="chips">${D.vendedores.filter(activo).map(v => `<button class="chip ${ven === v.ID ? "on" : ""}" onclick="S.carga={ven:'${v.ID}'};pintar()">${esc(v.Vendedor)}</button>`).join("")}</div>`;
+  if (!ven) return h + `<p class="nota"><i class="ti ti-info-circle"></i><span>Toca su nombre para ver lo que ya tiene cargado y subir su lista.</span></p>`;
+  const otrasN = D.vendedores.filter(v => activo(v) && v.ID !== ven).map(v => esc(v.Vendedor));
+  h += cargadoDe(ven, c) + `<div class="dia">2. Sube la lista nueva de ${nom}</div>
+  <label class="subir"><div class="ic" style="background:var(--azul)"><i class="ti ti-upload"></i></div><div><b>${c.archivo ? esc(c.archivo) : "Toca aquí para elegir el Excel"}</b><br><span class="sub">${c.filas ? "leído: " + c.filas.length + " activaciones" : "Plantilla mensual (.xlsx)"}</span></div><input type="file" accept=".xlsx,.xlsm,.xls" class="sr" onchange="leerArchivo(this)"></label>
+  <p class="nota"><i class="ti ti-info-circle"></i><span>Solo se lee la hoja <b>${nom.toUpperCase()}</b>.${otrasN.length ? ` Lo de ${otrasN.join(" y ")} no se toca, aunque su hoja venga vacía.` : ""}</span></p>`;
+  if (c.errores && c.errores.length) h += `<div class="dia">Hay que corregir el Excel</div><div class="caja" style="background:#FDECEA;color:#9B2C2C">${c.errores.slice(0, 10).map(esc).join("<br>")}${c.errores.length > 10 ? `<br>… y ${c.errores.length - 10} más` : ""}</div>
+  <p class="sub">La tienda y la impulsadora tienen que elegirse del menú de la plantilla. Si falta una tienda, agrégala primero en Equipo.</p>`;
+  // cronograma antiguo (no es la plantilla del mes): se carga como antes, sin versiones
+  if (c.filas && c.filas.length && !c.plantilla) h += `<div class="dia">3. Revisa</div><div class="caja">${c.filas.slice(0, 8).map(x => `${x.fecha ? fd(x.fecha).getDate() + "/" + (fd(x.fecha).getMonth() + 1) : "<span style='color:#8A5300'>sin fecha</span>"} · ${esc(x.tienda || x.cliente)}${x.responsable ? " · " + esc(x.responsable) : ""}`).join("<br>")}${c.filas.length > 8 ? `<br>… y ${c.filas.length - 8} más` : ""}</div>
+  <p class="sub">Si algo ya estaba cargado, no se repite.</p><button class="btn" onclick="subirLista()">Cargar ${c.filas.length} activaciones</button>`;
+  return h + `<div style="height:40px"></div>`;
+}
+const ORIG_LISTA = /^(Lista|Asistencia|Cronograma):/;
+const deLista = (ven, mes) => D.programacion.filter(p => p.Estado !== "Eliminado" && p.Vendedor_ID === ven && ORIG_LISTA.test(p.Origen || "") && String(p.Fecha || "").slice(0, 7) === mes);
+function miniCal(mes, celda) {
+  const d1 = fd(mes + "-01"), dias = new Date(d1.getFullYear(), d1.getMonth() + 1, 0).getDate(), off = (d1.getDay() + 6) % 7;
+  let h = ["L", "M", "K", "J", "V", "S", "D"].map(x => `<div class="h">${x}</div>`).join("") + `<div class="d v"></div>`.repeat(off);
+  for (let i = 1; i <= dias; i++) { const f = mes + "-" + String(i).padStart(2, "0"), x = celda(f); h += `<div class="d ${x ? x.cls : ""}">${i}${x ? `<em>${x.txt}</em>` : ""}</div>`; }
+  return `<div class="mcal">${h}</div>`;
+}
+const cuandoLargo = c => !c ? "" : (c.slice(0, 10) === D.hoy ? "hoy" : "el " + diaCorto(c.slice(0, 10)) + "/" + +c.slice(5, 7)) + (c.length > 11 ? " a las " + c.slice(11, 16) : "");
+// Lo que ya está cargado de una supervisora: un cuadro por mes y, del mes elegido, su versión, totales y calendario
+function cargadoDe(ven, c) {
+  const nom = esc(nomVen(ven)), tit = `<div class="dia">Lo que ya está cargado de ${nom}</div>`;
+  if (!LM) { setTimeout(cargarListas, 0); return tit + `<div class="vacio">Cargando…</div>`; }
+  const sig = (() => { const d = fd(D.hoy.slice(0, 8) + "01"); d.setMonth(d.getMonth() + 1); return iso(d).slice(0, 7); })(), mesHoy = D.hoy.slice(0, 7);
+  const conActs = D.programacion.filter(p => p.Vendedor_ID === ven && p.Estado !== "Eliminado" && p.Fecha && ORIG_LISTA.test(p.Origen || "")).map(p => p.Fecha.slice(0, 7));
+  const meses = [...new Set([...LM.versiones.filter(v => v.Vendedor_ID === ven).map(v => v.Mes), ...conActs, mesHoy, sig])].sort().slice(-4);
+  const vs = m => LM.versiones.filter(x => x.Vendedor_ID === ven && x.Mes === m).sort((a, b) => b.Version - a.Version), cnt = m => deLista(ven, m).length;
+  const sel = c.mesV && meses.includes(c.mesV) ? c.mesV : cnt(mesHoy) ? mesHoy : [...meses].reverse().find(cnt) || mesHoy;
+  const cuadros = `<div class="meses" style="margin-top:0">${meses.map(m => {
+    const n = cnt(m), u = vs(m)[0], pie = u ? (u.Estado === "Quitada" ? "quitada" : "v" + u.Version) : n ? "v1" : "sin lista";
+    return `<button class="mes ${m === sel ? "on" : !n ? "falta" : ""}" onclick="S.carga={ven:'${ven}',mesV:'${m}'};pintarQuieto()"><small>${cap(mesNom(m))}</small><b>${n || "—"}</b><small>${pie}</small></button>`;
+  }).join("")}</div>`;
+  const acts = deLista(ven, sel), u = vs(sel)[0], hist = vs(sel).length;
+  const enlace = `<button class="atras" style="color:var(--azul);margin:10px 0 0;font-weight:600" onclick="historialLista('${ven}','${sel}')"><i class="ti ti-history"></i> ${hist > 1 ? `Versiones anteriores (${hist - 1}) · volver a una` : "Historial · quitar la lista"}</button>`;
+  if (!acts.length) return tit + cuadros + `<div class="caja"><b>${cap(mesNom(sel))}</b><p class="sub" style="margin:4px 0 0">${u && u.Estado === "Quitada" ? "La lista se quitó " + cuandoLargo(u.Cargada_el) + "." : "Todavía no hay lista de este mes."}</p>${hist ? enlace : ""}</div>`;
+  const porDia = {}, tiendas = {}, imps = new Set();
+  acts.forEach(p => { porDia[p.Fecha] = (porDia[p.Fecha] || 0) + 1; imps.add(p.Impulsador_ID); const t = tiendaDe(p.Sede_ID, p.Cliente_ID); (tiendas[t] = tiendas[t] || new Set()).add(p.Fecha); });
+  const filas = Object.entries(tiendas).sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
+    .map(([t, fs]) => `<div class="tfila"><span>${esc(t)}</span><span>${[...fs].sort().map(diaCorto).join(" · ")}</span></div>`);
+  return tit + cuadros + `<div class="caja">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${cap(mesNom(sel))} ${sel.slice(0, 4) === D.hoy.slice(0, 4) ? sel.slice(0, 4) : ""}</b><span class="tag t-nueva">vigente · v${u ? u.Version : 1}</span></div>
+    <div style="color:var(--txt2);font-size:12.5px;margin-top:2px"><i class="ti ti-clock"></i> ${u && u.Cargada_el ? "Subida " + cuandoLargo(u.Cargada_el) : "Subida antes del historial"}${u && u.Archivo ? " · " + esc(u.Archivo) : ""}</div>
+    <div class="nums"><div><b>${acts.length}</b>activaciones</div><div><b>${Object.keys(porDia).length}</b>días</div><div><b>${filas.length}</b>tiendas</div><div><b>${imps.size}</b>impulsadoras</div></div>
+    ${miniCal(sel, f => porDia[f] ? {cls: "x", txt: porDia[f]} : null)}
+    <div class="ley"><b><span style="background:var(--azul)"></span>número = activaciones ese día</b></div>
+    <div style="margin-top:10px">${filas.slice(0, 4).join("")}${filas.length > 4 ? `<details class="mas" style="margin:0"><summary style="padding:7px 0">+ ${filas.length - 4} tienda${filas.length - 4 === 1 ? "" : "s"} más</summary>${filas.slice(4).join("")}</details>` : ""}</div>
+    ${enlace}</div>`;
 }
 async function leerArchivo(inp) {
   const f = inp.files[0]; if (!f) return;
+  const venSel = (S.carga || {}).ven;
   try {
     await conEspera(cargarXLSX);
-    const leido = leerLista(await f.arrayBuffer());
+    const leido = leerLista(await f.arrayBuffer(), venSel);
+    inp.value = "";
     const plantilla = !Array.isArray(leido), filas = plantilla ? leido.filas : leido, errores = plantilla ? leido.errores : [];
+    if (plantilla && !venSel) return aviso("Primero toca de quién es la lista.", true);
+    if (plantilla && !filas.length && !errores.length) return aviso(`La hoja ${String(nomVen(venSel)).toUpperCase()} no trae marcas. Revisa que sea el Excel de ${nomVen(venSel)}.`, true);
     if (!filas.length && !errores.length) return aviso("No encontré las columnas RAZÓN SOCIAL (o CLIENTE) y FECHA en ese archivo.", true);
-    const deFila = plantilla && filas.find(x => x.vendedor_id);
-    const ven = (deFila && deFila.vendedor_id) || (S.carga && S.carga.ven) || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
-    // plantilla del mes: cada supervisora y mes es una lista; se compara con la vigente antes de aplicar
+    const ven = venSel || (D.vendedores.find(v => norm(f.name).includes(norm(v.Vendedor))) || {}).ID;
+    // plantilla del mes: cada mes de esa supervisora es una lista; se compara con la vigente antes de aplicar
     let grupos = null;
-    if (plantilla && !errores.length && filas.length) {
+    if (plantilla && !errores.length) {
       const gr = {};
-      filas.forEach(x => { const v = x.vendedor_id || ven, m = x.fecha.slice(0, 7), k = v + "|" + m; (gr[k] = gr[k] || {ven: v, mes: m, filas: [], quitar: true}).filas.push(x); });
-      grupos = Object.values(gr).sort((a, b) => (a.mes + nomVen(a.ven)).localeCompare(b.mes + nomVen(b.ven)));
-      if (grupos.some(g => !g.ven)) { grupos = null; S.carga = {ven, archivo: f.name, filas, plantilla, errores: ["No sé de qué supervisora es: toca su nombre arriba y vuelve a elegir el archivo."]}; return pintar(); }
-      for (const g of grupos) g.res = await conEspera(() => llamar("revisar_lista", {vendedor_id: g.ven, mes: g.mes, filas: g.filas}));
+      filas.forEach(x => { const m = x.fecha.slice(0, 7); (gr[m] = gr[m] || {ven, mes: m, filas: [], quitar: true}).filas.push(x); });
+      grupos = Object.values(gr).sort((a, b) => a.mes.localeCompare(b.mes));
+      for (const g of grupos) g.res = await conEspera(() => llamar("revisar_lista", {vendedor_id: ven, mes: g.mes, filas: g.filas}));
     }
-    S.carga = {ven, archivo: f.name, filas, plantilla, errores, grupos}; pintar(); window.scrollTo(0, 0);
+    S.carga = {ven, mesV: (S.carga || {}).mesV, archivo: f.name, filas, plantilla, errores, grupos, otras: plantilla ? leido.otras : null}; pintar(); window.scrollTo(0, 0);
   } catch (e) { aviso(e.message, true); }
 }
 // ============================================================ LISTAS DEL MES (una vigente por supervisora y mes, con versiones)
@@ -900,16 +969,25 @@ function queCambia(c) {
 // Revisión antes de aplicar: barra de proporción, tres marcadores y el detalle de lo que se quita o cambia
 function tarjetaRevision(g, k) {
   const r = g.res, cam = r.cambian.filter(x => !x.protegida), qui = r.quitan.filter(x => !x.protegida), qued = r.cambian.filter(x => x.protegida).concat(r.quitan.filter(x => x.protegida));
-  const tot = r.iguales + r.nuevas.length + cam.length + qui.length || 1, seg = (n, c) => n ? `<i style="flex:${n};background:${c}"></i>` : "";
-  const det = [...qui.map(x => `<div class="cam"><span class="tag t-quita">Se quita</span><div style="flex:1;min-width:0">${fila1(x.de)}</div></div>`),
-    ...cam.map(x => `<div class="cam"><span class="tag t-cambia">Cambia</span><div style="flex:1;min-width:0">${fila1(x.a)} <span style="color:var(--txt2)">${queCambia(x)}</span></div></div>`)];
-  const nue = r.nuevas.map(x => `<div class="cam"><span class="tag t-nueva">Nueva</span><div style="flex:1;min-width:0">${fila1(x)} <span style="color:var(--txt2)">${x.Horas} h</span></div></div>`);
+  const quitar = g.quitar !== false, nq = quitar ? qui.length : 0;
+  // calendario de cómo queda el mes: igual / nueva / cambia / se quita
+  const cnt = {}, nu = {}, ca = {}, qu = {};
+  deLista(g.ven, g.mes).forEach(p => cnt[p.Fecha] = (cnt[p.Fecha] || 0) + 1);
+  r.nuevas.forEach(x => nu[x.Fecha] = (nu[x.Fecha] || 0) + 1); cam.forEach(x => ca[x.a.Fecha] = 1);
+  if (quitar) qui.forEach(x => qu[x.de.Fecha] = (qu[x.de.Fecha] || 0) + 1);
+  const celda = f => { const fin = (cnt[f] || 0) + (nu[f] || 0) - (qu[f] || 0);
+    return nu[f] ? {cls: "nu", txt: "+" + nu[f]} : qu[f] ? {cls: "qu", txt: "−" + qu[f]} : ca[f] ? {cls: "ca", txt: fin} : fin > 0 ? {cls: "ig", txt: fin} : null; };
+  const fin = r.actuales + r.nuevas.length - nq;
+  const det = [...r.nuevas.map(x => `<div class="cam"><span class="tag t-nueva">Nueva</span><div style="flex:1;min-width:0">${fila1(x)} <span style="color:var(--txt2)">${x.Turno ? esc(x.Turno.toLowerCase()) + " " : ""}${x.Horas} h</span></div></div>`),
+    ...cam.map(x => `<div class="cam"><span class="tag t-cambia">Cambia</span><div style="flex:1;min-width:0">${fila1(x.a)}<br><span style="color:var(--txt2);font-size:12.5px">${queCambia(x)}</span></div></div>`),
+    ...qui.map(x => `<div class="cam"><span class="tag t-quita">Se quita</span><div style="flex:1;min-width:0">${fila1(x.de)}</div></div>`)];
   return `<div class="dia" style="margin-top:18px">${esc(nomVen(g.ven))} · ${mesNom(g.mes)}${r.version ? ` · reemplaza a la v${r.version}` : " · primera lista del mes"}</div>
-  <div class="compo">${seg(r.iguales, "#CBD5E1")}${seg(r.nuevas.length, "var(--ver)")}${seg(cam.length, "var(--azul)")}${seg(qui.length, "#C0564D")}</div>
-  <div class="ley" style="margin:0"><b><span style="background:#CBD5E1"></span>${r.iguales} igual</b><b><span style="background:var(--ver)"></span>${r.nuevas.length} nueva${r.nuevas.length === 1 ? "" : "s"}</b><b><span style="background:var(--azul)"></span>${cam.length} cambia${cam.length === 1 ? "" : "n"}</b><b><span style="background:#C0564D"></span>${qui.length} se quita${qui.length === 1 ? "" : "n"}</b></div>
-  <div class="marc"><div><b style="color:#1F7A5C">+${r.nuevas.length}</b><span>nueva${r.nuevas.length === 1 ? "" : "s"}</span></div><div><b style="color:var(--azul)">${cam.length}</b><span>cambia${cam.length === 1 ? "" : "n"}</span></div><div><b style="color:#B4423A">${qui.length ? "−" + qui.length : 0}</b><span>se quita${qui.length === 1 ? "" : "n"}</span></div></div>
-  ${det.length || nue.length ? `<div class="caja" style="padding:0;overflow:hidden">${det.join("")}${nue.length ? (det.length ? `<details class="mas"><summary>Ver las ${nue.length} nuevas</summary>${nue.join("")}</details>` : nue.slice(0, 6).join("") + (nue.length > 6 ? `<details class="mas"><summary>Ver ${nue.length - 6} más</summary>${nue.slice(6).join("")}</details>` : "")) : ""}</div>` : ""}
-  ${qui.length ? `<div class="caja"><label><input type="checkbox" ${g.quitar !== false ? "checked" : ""} onchange="REV[${k}].quitar=this.checked"><span>${qui.length === 1 ? "Quitar la que ya no está" : `Quitar las ${qui.length} que ya no están`} en la lista</span></label></div>` : ""}
+  <div class="marc"><div><b style="color:#1F7A5C">+${r.nuevas.length}</b><span>nueva${r.nuevas.length === 1 ? "" : "s"}</span></div><div><b style="color:var(--naro)">${cam.length}</b><span>cambia${cam.length === 1 ? "" : "n"}</span></div><div><b style="color:#B4423A">${nq ? "−" + nq : 0}</b><span>se quita${nq === 1 ? "" : "n"}</span></div></div>
+  <div class="caja"><b style="font-size:14px">Así queda ${mesNom(g.mes)}</b> <span style="color:var(--txt2);font-size:12.5px">· ${fin} activaciones (antes ${r.actuales})</span>
+  ${miniCal(g.mes, celda)}
+  <div class="ley"><b><span style="background:var(--suave)"></span>igual</b><b><span style="background:var(--ver)"></span>nueva</b><b><span style="background:var(--nar)"></span>cambia</b><b><span style="background:var(--rojo)"></span>se quita</b></div></div>
+  ${det.length ? `<div class="caja" style="padding:0;overflow:hidden">${det.slice(0, 8).join("")}${det.length > 8 ? `<details class="mas"><summary>Ver ${det.length - 8} más</summary>${det.slice(8).join("")}</details>` : ""}</div>` : ""}
+  ${qui.length ? `<div class="caja"><label><input type="checkbox" ${quitar ? "checked" : ""} onchange="REV[${k}].quitar=this.checked;if(S.v==='cargar'&&S.carga&&S.carga.grupos===REV)pintarQuieto()"><span>${qui.length === 1 ? "Quitar la que ya no está" : `Quitar las ${qui.length} que ya no están`} en la lista</span></label></div>` : ""}
   ${qued.length ? `<div class="caja" style="background:#FEF6E7;color:#7A4A00">${qued.length === 1 ? "1 tiene" : qued.length + " tienen"} botellas o cambios hechos en la app: se ${qued.length === 1 ? "queda" : "quedan"} como ${qued.length === 1 ? "está" : "están"}.<br><span style="font-size:12.5px">${qued.slice(0, 4).map(x => fila1(x.de)).join("<br>")}${qued.length > 4 ? "<br>…" : ""}</span></div>` : ""}
   <p class="sub" style="margin:4px 2px 0">${r.iguales} sin cambios${r.actuales ? ` · hoy hay ${r.actuales} de esta lista` : ""}</p>`;
 }
@@ -927,7 +1005,7 @@ async function aplicarListas() {
 async function cargarListas() {
   if (cargarListas.v) return; cargarListas.v = true;
   try { LM = await llamar("listas_mes", {}); } catch (e) { aviso(e.message, true); LM = {versiones: [], actuales: {}}; } finally { cargarListas.v = false; }
-  if (S.v === "equipo" && S.tab === "listas") pintarQuieto();
+  if (S.v === "cargar") pintarQuieto();
 }
 function vListas() {
   if (!LM) { setTimeout(cargarListas, 0); return `<div class="vacio">Cargando las listas…</div>`; }
@@ -954,7 +1032,7 @@ function historialLista(ven, mes) {
   <div class="caja" style="padding:0;overflow:hidden">${vs.map((v, i) => `<div class="cam" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>v${v.Version}</b>${i === 0 ? ` <span class="tag ${v.Estado === "Quitada" ? "t-quita" : "t-nueva"}">${v.Estado === "Quitada" ? "quitada" : "vigente"}</span>` : ""}<br>
     <span style="color:var(--txt2);font-size:12.5px">${cuandoTxt(v.Cargada_el)} · ${esc(v.Archivo || "")}<br>${v.Nota ? esc(v.Nota) : `+${v.Nuevas || 0} nuevas · ${v.Cambian || 0} cambian · −${v.Quitan || 0} se quitan${Number(v.Quedan) ? ` · ${v.Quedan} con datos se quedan` : ""}`}</span></div>
     ${i > 0 && v.ID && v.Estado !== "Quitada" ? `<button class="mini blanco" onclick="revisarVersion('${ven}','${mes}','${v.ID}')">Volver a esta</button>` : ""}</div>`).join("")}</div>
-  <button class="btn" onclick="cerrarHoja();ir('cargar')"><i class="ti ti-upload"></i> Subir una lista nueva</button>
+  <button class="btn" onclick="cerrarHoja();ir('cargar',{carga:{ven:'${ven}',mesV:'${mes}'}})"><i class="ti ti-upload"></i> Subir una lista nueva</button>
   ${n ? `<button class="atras" style="color:var(--rojo);margin-top:12px" onclick="revisarVersion('${ven}','${mes}','')"><i class="ti ti-trash"></i> Quitar la lista de ${mesNom(mes)}</button>` : ""}
   <button class="btn blanco" onclick="cerrarHoja()">Cerrar</button>`);
 }
@@ -1055,16 +1133,16 @@ function nuevoImpulso(fecha, tipoIni) {
 
 // ============================================================ 13. IMPULSADORAS Y TIENDAS
 function vAjustes() {
+  if (S.tab === "listas") S.tab = "ven";   // las listas del mes ahora se ven en Cargar lista
   const tab = S.tab || "imp";
-  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"], ["listas", "Listas del mes"]];
+  const tabs = [["imp", "Impulsadoras"], ["tie", "Tiendas"], ["ven", "Supervisoras"]];
   let h = `<p class="tt">Equipo</p><p class="sub">Impulsadoras (y su forma de pago), tiendas y supervisoras.</p>
   <div class="chips">${tabs.map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" onclick="S.tab='${k}';pintar()">${l}</button>`).join("")}</div>`;
   const ed = (fn, id) => `<button class="mini blanco" onclick="${fn}('${id}')">Editar</button>`;
   if (tab === "imp") h += D.impulsadores.map(i => { const g = pagoDe(i.ID, D.hoy); return `<div class="card" style="${activo(i) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user"></i></div><div class="tx"><b>${esc(i.Impulsador)}</b><span>${esc(i.Tipo || "")} · ${textoPago(g)}${activo(i) ? "" : " · inactiva"}</span></div>${ed("editarImp", i.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarImp('')"><i class="ti ti-plus"></i> Nueva impulsadora</button>`;
   if (tab === "tie") h += `<input placeholder="Buscar tienda…" oninput="S.qt=this.value;const p=window.scrollY;pintar();window.scrollTo(0,p);const b=document.querySelector('#qt');b.focus();b.setSelectionRange(b.value.length,b.value.length)" id="qt" value="${esc(S.qt || "")}" style="margin-bottom:10px">` +
     D.sedes.filter(s => !S.qt || norm(tiendaDe(s.ID) + " " + (IX.cli[s.Cliente_ID] || {}).Cliente).includes(norm(S.qt))).map(s => { const c = IX.cli[s.Cliente_ID] || {}; return `<div class="card" style="${activo(s) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-building-store"></i></div><div class="tx"><b>${esc(tiendaDe(s.ID))}</b><span>${esc(c.Cliente || "")}${s.Direccion ? " · " + esc(s.Direccion) : ""}${c.Canal && c.Canal !== "Por definir" ? " · " + esc(c.Canal) : ""}</span></div>${ed("editarTienda", s.ID)}</div>`; }).join("") + `<button class="btn blanco" onclick="editarTienda('')"><i class="ti ti-plus"></i> Nueva tienda</button>`;
-  if (tab === "listas") return h + vListas() + `<div style="height:60px"></div>`;
-  if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva supervisora</button>`;
+  if (tab === "ven") h += D.vendedores.map(v => `<div class="card" style="${activo(v) ? "" : "opacity:.55"}"><div class="ico"><i class="ti ti-user-star"></i></div><div class="tx"><b>${esc(v.Vendedor)}</b><span>${D.programacion.filter(p => p.Vendedor_ID === v.ID).length} activaciones</span></div>${ed("editarVen", v.ID)}</div>`).join("") + `<button class="btn" onclick="ir('cargar')"><i class="ti ti-file-spreadsheet"></i> Cargar lista de una supervisora</button><button class="btn blanco" onclick="editarVen('')"><i class="ti ti-plus"></i> Nueva supervisora</button>`;
   return h + tranq + `<div style="height:60px"></div>`;
 }
 async function guardarMae(tipo, id, campos, extra = {}) {
